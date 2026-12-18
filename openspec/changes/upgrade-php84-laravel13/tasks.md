@@ -2,7 +2,7 @@
 
 ## 1. 建立基準
 
-- [ ] 1.1 [後端] 從 master 開實作分支，在含 GD 的容器（`cfdive-test-gd`）跑 `php artisan test`，把通過數與 assertion 數記在 PR 描述裡；完成條件：有數字可以比對
+- [ ] 1.1 [後端] 從 master 開實作分支，在含 GD 的容器（`cfdive-test-gd`）跑 `php artisan test`，把全套測試的通過數與 assertion 數記在 PR 描述裡；另外分別對 `tests/Unit/Enums/BookingStatusTest.php`、`tests/Unit/Models/BookingTransitionTest.php` 各跑一次 `php artisan test <檔案>`，記下各自的測試數與 assertion 數（給 3.1 比對用）；完成條件：全套與兩個檔案各自都有數字
 - [ ] 1.2 [後端] `php artisan l5-swagger:generate`，把 `storage/api-docs/api-docs.json` 另存成 `/tmp/api-docs.before.json`（不進版控）；完成條件：檔案存在
 
 ## 2. PHP 8.4 與執行環境一致性
@@ -15,17 +15,18 @@
 
 ## 3. 升級 Laravel 12
 
-- [ ] 3.1 [後端] `tests/Unit/Enums/BookingStatusTest.php:30`、`tests/Unit/Models/BookingTransitionTest.php:132` 的 `@dataProvider` 改成 `#[DataProvider('...')]`，provider 方法改成 `public static`；完成條件：這兩個檔案的測試數與 assertion 數和 1.1 相同
+- [ ] 3.1 [後端] `tests/Unit/Enums/BookingStatusTest.php:30`、`tests/Unit/Models/BookingTransitionTest.php:132` 的 `@dataProvider` 改成 `#[DataProvider('...')]`，provider 方法改成 `public static`；完成條件：分別對這兩個檔案跑 `php artisan test <檔案>`，各自的測試數與 assertion 數和 1.1 記下的同檔案基準相同
 - [ ] 3.2 [後端] `composer.json`：`laravel/framework ^12.0`、`phpunit/phpunit ^11.0`，`composer update -W`；依 Laravel 12 升級指南與錯誤訊息調整 `config/*`、`bootstrap/*`；完成條件：在容器內跑全部測試，通過數與第 2 組相同、沒有新的 deprecation 輸出，commit
 
 ## 4. 升級 Laravel 13
 
 - [ ] 4.1 [後端] `composer.json`：`laravel/framework ^13.0`、`phpunit/phpunit ^12.0`、`laravel/tinker ^3.0`、`darkaonline/l5-swagger ^11.0`，`composer update -W`；依 Laravel 13 升級指南調整設定；完成條件：`composer install` 成功、`php artisan about` 顯示 13.x
-- [ ] 4.2 [整合測試] `tests/Feature/ReviewTest.php` 新增：(a) 2 則 3 星 + 1 則 5 星，`data.summary.distribution` 恰為 `{"1":0,"2":0,"3":2,"4":0,"5":1}`；(b) 把 `cache.stores.array.serialize` 設為 true，連續呼叫兩次，兩次的 distribution 都等於上述值，第二次請求不執行含 `GROUP BY` 的查詢（證明真的命中快取），並且 `Cache::get("offer_review_distribution_{id}")` 的型別是 `array`、不是物件（對應 api-cache-layer「多種星等時各星等數值對應正確」「命中快取時回傳內容與未命中時一致」）；完成條件：修 Controller 前執行，兩個測試都失敗。(b) 的紅燈要確認是因為序列化（型別斷言或還原失敗），不是只被 merge bug 擋下來；只看到 merge bug 的紅燈時，依 design D2 排查
+- [ ] 4.1a [後端] `config/cache.php` 明確加上 `'serializable_classes' => false`（design D3），並新增測試斷言 `config('cache.serializable_classes') === false`（放在 4.3 的快取測試檔即可）；完成條件：測試通過，而且把設定刪掉或改成白名單陣列時測試會失敗
+- [ ] 4.2 [整合測試] `tests/Feature/ReviewTest.php` 新增：(a) 2 則 3 星 + 1 則 5 星，`data.summary.distribution` 恰為 `{"1":0,"2":0,"3":2,"4":0,"5":1}`；(b) 把 `cache.stores.array.serialize` 設為 true，連續呼叫兩次，兩次的 distribution 都等於上述值，第二次請求不執行含 `GROUP BY` 的查詢（證明真的命中快取），並且 `Cache::get("offer_review_distribution_{id}")` 的型別是 `array`、不是物件（對應 api-cache-layer「多種星等時各星等數值對應正確」「命中快取時回傳內容與未命中時一致」）；完成條件：4.1a 完成後、修 Controller 前執行，兩個測試都失敗。(b) 的紅燈要確認是因為序列化（型別斷言或還原失敗），不是只被 merge bug 擋下來；只看到 merge bug 的紅燈時，依 design D2 排查
 - [ ] 4.3 [整合測試] `tests/Feature/DivingOfferVisibilityTest.php`（或新的 `DivingOfferCacheTest.php`）新增：`cache.stores.array.serialize` 設為 true，建 2 門公開課程，以相同參數連續呼叫 `GET /api/diving-offers` 兩次，兩次都回 200、`data` 長度 2、body 完全相同，而且第二次請求不執行 `diving_offers` 查詢（`DB::enableQueryLog` 計數，證明真的命中快取）（對應 api-cache-layer「課程列表快取／命中快取時回傳內容與未命中時一致」）；完成條件：修 Controller 前執行會失敗，沒看到紅燈就依 design D2 排查
 - [ ] 4.3a [整合測試] 補上 api-cache-layer 既有 Scenario 原本缺的測試（MODIFIED 區塊照規定帶進來的 4 個）：(a) 課程列表相同參數第二次請求不執行 `diving_offers` 查詢（`DB::enableQueryLog` 計數）；(b) 已審核的 provider 分別做 `POST`、`PUT`、`DELETE /api/provider/offers`：每個動作前先請求一次列表把快取暖好（並斷言快取已存在），動作成功後再請求列表，斷言分別看得到新課程、看得到修改後的標題、刪掉的課程已經不在列表裡；(c) 評價分布第二次請求不執行含 `GROUP BY` 的查詢；(d) member 新增、修改、刪除評價後，`Cache::has("offer_review_distribution_{id}")` 為 false；完成條件：在 4.4 前後都通過（這些是既有行為，不需要紅燈）
-- [ ] 4.4 [後端] `ReviewController::index` 的 distribution 閉包改成 `collect([1=>0,...,5=>0])->replace($distRaw)->all()`；`DivingOfferController::index` 的 `items` 改成 `->values()->all()`；完成條件：4.2、4.3 通過，既有的 `test_public_list_returns_distribution_with_all_keys` 與 api-cache-layer 其他既有 Scenario 對應的測試仍然通過
-- [ ] 4.5 [後端] 在容器內跑全部測試，執行 `composer audit` 並把結果貼在 PR 描述；完成條件：通過數 = 第 3 組 + 4.2、4.3、4.3a 新增的數量，沒有新的 deprecation，commit
+- [ ] 4.4 [後端] `ReviewController::publicList` 的 distribution 閉包改成 `collect([1=>0,...,5=>0])->replace($distRaw)->all()`；`DivingOfferController::index` 的 `items` 改成 `->values()->all()`；完成條件：4.2、4.3 通過，既有的 `test_public_list_returns_distribution_with_all_keys` 與 api-cache-layer 其他既有 Scenario 對應的測試仍然通過
+- [ ] 4.5 [後端] 在容器內跑全部測試，執行 `composer audit` 並把結果貼在 PR 描述；完成條件：通過數 = 第 3 組 + 4.1a、4.2、4.3、4.3a 新增的數量，沒有新的 deprecation，commit
 - [ ] 4.6 [後端] `php artisan l5-swagger:generate`，與 1.2 的 before 檔 diff；完成條件：沒有差異，或差異只有排序與格式，或剩下的差異已經回報使用者並取得同意
 - [ ] 4.7 [後端] 對本次改到的 PHP 檔執行 `./vendor/bin/pint --test <檔案>`；完成條件：通過（不通過就另開 style commit，整個檔案 pint）
 

@@ -34,12 +34,13 @@ PHP、L12、L13 各自至少一個 commit，每個 commit 都要讓 `php artisan
 
 在相關 Feature 測試裡把 `cache.stores.array.serialize` 設成 `true`，讓測試走跟 Redis 一樣的 serialize／unserialize 路徑。
 - **替代方案**：測試改用 Redis。缺點：CI 沒有 Redis service，而且 `phpunit.xml` 是刻意固定 array 的。
-- **待實作時驗證（不影響 spec 與 tasks）**：L13 的 `serializable_classes` 是否作用在 array store 上。驗證方法：在 L13 階段**先**寫好測試、**還沒**修 Controller 時跑一次，必須看到失敗（紅燈）。沒有看到紅燈時依序排查：(1) `config/cache.php` 沒有這個 key 時預設值沒生效 → 照 L13 骨架在 `config/cache.php` 明確加上 `'serializable_classes' => false`；(2) array store 不受這個設定影響 → 在該測試內暫時切到 `file` store。必須先看到紅燈才算測試有效。
+- **待實作時驗證（不影響 spec 與 tasks）**：L13 的 `serializable_classes` 是否作用在 array store 上。驗證方法：在 L13 階段**先**寫好測試、**還沒**修 Controller 時跑一次，必須看到失敗（紅燈）。此時 `config/cache.php` 已經依 D3 明確設成 `false`。紅燈的原因要是「反序列化後不是預期的陣列」（快取型別斷言或還原失敗），不能只是被 distribution 的 merge bug 擋下來。沒有看到序列化造成的紅燈時，代表 array store 不受這個設定影響，改在該測試內暫時切到 `file` store。必須先看到紅燈才算測試有效。
 - 序列化測試只放在兩個快取端點的測試中，不改全域 `phpunit.xml`，避免影響其他測試的行為。
 
 ### D3. 快取改存陣列，而不是開白名單
 
 閉包回傳 `->all()`（課程列表的 `items`）與純陣列（評價分布），不在 `config/cache.php` 加 `serializable_classes` 白名單。
+- `config/cache.php` 是 L11 留下來的，沒有 `serializable_classes`。L13 新版骨架雖然設成 `false`，但升級框架不會改既有的設定檔，缺少這個 key 時框架不一定會套用限制（我無法從本機的 L11 vendor 查證，所以不依賴預設值）。因此**明確加上** `'serializable_classes' => false`，並用測試斷言 `config('cache.serializable_classes') === false`，避免之後有人刪掉或改成白名單時沒人發現。
 - **理由**：白名單等於放寬 L13 為了防止反序列化攻擊而加的預設值；改存陣列不放寬任何安全設定，改動也只有兩行。
 - 評價分布順便把 `merge()` 改成 `replace()`，修正數字鍵被重新編號的 bug（使用者決定一起修，見 proposal）。
 
@@ -59,7 +60,7 @@ PHP、L12、L13 各自至少一個 commit，每個 commit 都要讓 `php artisan
 - **輸入驗證**：沒有新增或修改外部輸入，既有 `$request->validate()` 與 query 參數處理不變
 - **資料庫存取**：兩處快取閉包內的查詢不變（Eloquent／Query Builder；評價分布既有的 `selectRaw('rating, COUNT(*) as cnt')` 沒有拼接使用者輸入，維持原樣）。沒有新增查詢，也沒有 N+1 變化
 - **權限**：沒有新增或修改路由；`GET /api/diving-offers`、`GET /api/diving-offers/{id}/reviews` 仍然是公開端點，`visibleToPublic` 範圍不變
-- **反序列化**：維持 L13 預設 `serializable_classes = false`（D3），不開白名單，降低快取被汙染時的物件注入風險
+- **反序列化**：在 `config/cache.php` 明確設定 `serializable_classes = false`，並有測試鎖住（D3），不開白名單，降低快取被汙染時的物件注入風險
 - **相依套件**：`composer update -W` 之後要看 `composer audit` 的結果，有已知漏洞要回報
 
 ## Risks / Trade-offs
@@ -84,4 +85,4 @@ PHP、L12、L13 各自至少一個 commit，每個 commit 都要讓 `php artisan
 
 ## Open Questions
 
-- L13 的 `serializable_classes` 預設在 `config/cache.php` 沒有這個 key 時是否生效：實作時以 D2 的紅燈測試確認。不論結果如何都會改存陣列；唯一差別是要不要在 `config/cache.php` 明確寫出這個 key，D2 已經列出處理方式。
+- L13 的 `serializable_classes` 限制是否作用在 array store 上：實作時以 D2 的紅燈測試確認，結果只影響測試要用 array 還是 file store，不影響做法。
