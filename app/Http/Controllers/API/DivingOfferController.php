@@ -3,21 +3,47 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
+use App\Http\Pagination\PageQuery;
 use App\Models\DivingOffer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Validator;
 
 class DivingOfferController extends Controller
 {
     public function index(Request $request)
     {
-        $perPage = min((int) $request->query('per_page', 12), 50);
-        $cacheKey = 'diving_offers_'.md5(serialize($request->all()));
+        $validator = Validator::make($request->query(), [
+            'q' => 'nullable|string|max:100',
+            'region' => 'nullable|string|max:100',
+            'tag' => 'nullable|string|max:100',
+        ]);
 
-        $result = Cache::tags(['diving_offers'])->remember($cacheKey, 180, function () use ($request, $perPage) {
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => '驗證失敗',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $validated = $validator->validated();
+        $perPage = PageQuery::resolvePerPage($request->query('per_page'), 12);
+        $page = PageQuery::resolvePage($request->query('page'));
+
+        // key 只含正規化後的參數，無關參數與變形的分頁值才不會各自產生新快取
+        $cacheKey = 'diving_offers_'.md5(serialize([
+            'q' => $validated['q'] ?? null,
+            'region' => $validated['region'] ?? null,
+            'tag' => $validated['tag'] ?? null,
+            'per_page' => $perPage,
+            'page' => $page,
+        ]));
+
+        $result = Cache::tags(['diving_offers'])->remember($cacheKey, 180, function () use ($validated, $perPage, $page) {
             $query = DivingOffer::query()->visibleToPublic();
 
-            if ($q = $request->query('q')) {
+            if ($q = $validated['q'] ?? null) {
                 $query->where(function ($sub) use ($q) {
                     $sub->where('title', 'like', "%{$q}%")
                         ->orWhere('location', 'like', "%{$q}%")
@@ -25,15 +51,15 @@ class DivingOfferController extends Controller
                 });
             }
 
-            if ($region = $request->query('region')) {
+            if ($region = $validated['region'] ?? null) {
                 $query->where('region', $region);
             }
 
-            if ($tag = $request->query('tag')) {
+            if ($tag = $validated['tag'] ?? null) {
                 $query->where('tag', 'like', "%{$tag}%");
             }
 
-            $paginated = $query->paginate($perPage);
+            $paginated = $query->paginate($perPage, ['*'], 'page', $page);
 
             return [
                 'items' => collect($paginated->items())->map(fn ($o) => $this->formatOffer($o, false))->values()->all(),

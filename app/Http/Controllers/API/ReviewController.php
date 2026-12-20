@@ -4,6 +4,7 @@ namespace App\Http\Controllers\API;
 
 use App\Enums\BookingStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Pagination\PageQuery;
 use App\Models\Booking;
 use App\Models\DivingOffer;
 use App\Models\Review;
@@ -23,7 +24,7 @@ class ReviewController extends Controller
     {
         $offer = DivingOffer::visibleToPublic()->findOrFail($offerId);
         $user = $request->user();
-        $perPage = min((int) $request->query('per_page', 20), 50);
+        $perPage = PageQuery::resolvePerPage($request->query('per_page'), 20);
         $sort = $request->query('sort', 'helpful');
 
         $query = Review::with('votes')->where('diving_offer_id', $offer->id);

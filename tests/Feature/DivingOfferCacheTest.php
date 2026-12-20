@@ -67,7 +67,9 @@ class DivingOfferCacheTest extends TestCase
 
     private function listCacheKey(): string
     {
-        return 'diving_offers_'.md5(serialize([]));
+        return 'diving_offers_'.md5(serialize([
+            'q' => null, 'region' => null, 'tag' => null, 'per_page' => 12, 'page' => 1,
+        ]));
     }
 
     // ── 設定 ─────────────────────────────────────────────────
@@ -120,6 +122,64 @@ class DivingOfferCacheTest extends TestCase
         $queries = $this->countOfferQueriesWhile(fn () => $this->getJson('/api/diving-offers')->assertOk());
 
         $this->assertSame(0, $queries);
+    }
+
+    // ── cache key 只由正規化參數組成 ─────────────────────────
+
+    public function test_unrelated_query_parameters_share_the_same_cache(): void
+    {
+        // 任意加無關參數就產生新快取，等於讓每次請求都打到資料庫
+        $this->createOffer($this->createApprovedProvider(), 'Course A');
+        $this->getJson('/api/diving-offers')->assertOk();
+
+        foreach (['x=1', 'x=2'] as $query) {
+            $queries = $this->countOfferQueriesWhile(fn () => $this->getJson("/api/diving-offers?{$query}")->assertOk());
+
+            $this->assertSame(0, $queries, $query);
+        }
+    }
+
+    public function test_per_page_values_clamped_to_the_same_number_share_the_same_cache(): void
+    {
+        $this->createOffer($this->createApprovedProvider(), 'Course A');
+        $this->getJson('/api/diving-offers?per_page=50')->assertOk();
+
+        foreach (['per_page=51', 'per_page=999'] as $query) {
+            $queries = $this->countOfferQueriesWhile(fn () => $this->getJson("/api/diving-offers?{$query}")->assertOk());
+
+            $this->assertSame(0, $queries, $query);
+        }
+    }
+
+    public function test_different_pages_do_not_share_the_same_cache(): void
+    {
+        // key 若用原始 page 字串或漏掉 page，第 2 頁會拿到第 1 頁的快取內容
+        $provider = $this->createApprovedProvider();
+        $this->createOffer($provider, 'Course A');
+        $second = $this->createOffer($provider, 'Course B');
+        $this->createOffer($provider, 'Course C');
+        $this->getJson('/api/diving-offers?per_page=1&page=2abc')->assertOk();
+
+        $response = $this->getJson('/api/diving-offers?per_page=1&page=2')->assertOk();
+
+        $this->assertSame(2, $response->json('meta.current_page'));
+        $this->assertSame($second->id, $response->json('data.0.id'));
+    }
+
+    public function test_page_values_normalized_to_the_same_number_share_the_same_cache(): void
+    {
+        // key 若用原始 page 字串，page=2abc、2abd… 每種寫法都會各自產生新快取
+        $provider = $this->createApprovedProvider();
+        $this->createOffer($provider, 'Course A');
+        $this->createOffer($provider, 'Course B');
+        $this->createOffer($provider, 'Course C');
+        $this->getJson('/api/diving-offers?per_page=1&page=2abc')->assertOk();
+
+        foreach (['page=1', 'page=0', 'page=abc'] as $query) {
+            $queries = $this->countOfferQueriesWhile(fn () => $this->getJson("/api/diving-offers?per_page=1&{$query}")->assertOk());
+
+            $this->assertSame(0, $queries, $query);
+        }
     }
 
     // ── 教練異動課程後清除快取 ───────────────────────────────

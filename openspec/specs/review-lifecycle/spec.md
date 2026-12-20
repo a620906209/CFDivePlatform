@@ -63,7 +63,7 @@ Member SHALL 能刪除自己的評價，Admin SHALL 能刪除任何評價。
 - **THEN** 系統回傳 403
 
 ### Requirement: 評價公開顯示（匿名）
-任何人（含未登入）SHALL 能查看課程評價列表，評價人統一顯示為「匿名潛水者」。Provider 在 Coach Portal 亦可查看自己課程的評價（只讀）。評價列表 SHALL 支援分頁，預設每頁 20 筆，最大 50 筆。
+任何人（含未登入）SHALL 能查看課程評價列表，評價人統一顯示為「匿名潛水者」。Provider 在 Coach Portal 亦可查看自己課程的評價（只讀）。評價列表 SHALL 支援分頁，預設每頁 20 筆，最大 50 筆。`per_page` SHALL 截斷到 1–50：不是整數（含非數字、小數、陣列）時使用預設值 20，小於 1 時視為 1，大於 50 時視為 50，不回傳錯誤。
 
 #### Scenario: 取得評價列表（含 summary，含分頁）
 - **WHEN** 任何人送出 `GET /api/diving-offers/{id}/reviews?sort=helpful|rating|newest&page=1&per_page=20`
@@ -72,6 +72,16 @@ Member SHALL 能刪除自己的評價，Admin SHALL 能刪除任何評價。
 #### Scenario: per_page 超出上限時截斷
 - **WHEN** 請求帶有 `per_page=200`
 - **THEN** 系統以 `per_page=50` 處理，不回傳錯誤
+
+#### Scenario: per_page 為負數或 0 時視為 1
+- **GIVEN** 某公開課程有 3 則評價
+- **WHEN** 未登入客戶端分別送出 `GET /api/diving-offers/{id}/reviews?per_page=-1` 與 `?per_page=0`
+- **THEN** 兩次都回傳 HTTP 200，`data.reviews` 長度為 1，`data.meta.per_page` 為 1、`data.meta.total` 為 3
+
+#### Scenario: per_page 不是整數時使用預設值
+- **GIVEN** 某公開課程有 21 則評價
+- **WHEN** 未登入客戶端分別送出 `GET /api/diving-offers/{id}/reviews?per_page=abc` 與 `?per_page[]=5`
+- **THEN** 兩次都回傳 HTTP 200，`data.reviews` 長度為 20，`data.meta.per_page` 為 20
 
 #### Scenario: 三種排序
 - **WHEN** `sort=helpful`（預設）

@@ -329,6 +329,100 @@ class ReviewTest extends TestCase
         $this->assertEquals($r2->id, $ids[0]);
     }
 
+    // ── 公開列表分頁參數 ─────────────────────────────────────
+
+    private function createReviews(DivingOffer $offer, int $count): array
+    {
+        $reviews = [];
+        for ($i = 0; $i < $count; $i++) {
+            $reviews[] = $this->createReview($this->createMember(), $offer);
+        }
+
+        return $reviews;
+    }
+
+    public function test_public_list_per_page_above_limit_is_capped_at_50(): void
+    {
+        $offer = $this->createOffer();
+        $this->createReview($this->createMember(), $offer);
+
+        $response = $this->getJson("/api/diving-offers/{$offer->id}/reviews?per_page=200")->assertOk();
+
+        $this->assertSame(50, $response->json('data.meta.per_page'));
+    }
+
+    public function test_public_list_per_page_below_one_is_treated_as_one(): void
+    {
+        // 負數曾讓查詢沒有 LIMIT，等於一次回傳全部評價
+        $offer = $this->createOffer();
+        $this->createReviews($offer, 3);
+
+        foreach (['-1', '0'] as $perPage) {
+            $response = $this->getJson("/api/diving-offers/{$offer->id}/reviews?per_page={$perPage}")->assertOk();
+
+            $this->assertCount(1, $response->json('data.reviews'), "per_page={$perPage}");
+            $this->assertSame(1, $response->json('data.meta.per_page'));
+            $this->assertSame(3, $response->json('data.meta.total'));
+        }
+    }
+
+    public function test_public_list_non_integer_per_page_falls_back_to_default(): void
+    {
+        $offer = $this->createOffer();
+        $this->createReviews($offer, 21);
+
+        foreach (['per_page=abc', 'per_page[]=5'] as $query) {
+            $response = $this->getJson("/api/diving-offers/{$offer->id}/reviews?{$query}")->assertOk();
+
+            $this->assertCount(20, $response->json('data.reviews'), $query);
+            $this->assertSame(20, $response->json('data.meta.per_page'), $query);
+        }
+    }
+
+    public function test_public_list_returns_summary_and_pagination_meta_for_anonymous_user(): void
+    {
+        $offer = $this->createOffer();
+        $this->createReviews($offer, 3);
+
+        $response = $this->getJson("/api/diving-offers/{$offer->id}/reviews?per_page=2&page=2")->assertOk();
+
+        $response->assertJsonStructure(['data' => ['summary' => ['average', 'total', 'distribution']]]);
+        $this->assertSame(
+            ['current_page' => 2, 'last_page' => 2, 'per_page' => 2, 'total' => 3],
+            $response->json('data.meta')
+        );
+        $reviews = $response->json('data.reviews');
+        $this->assertCount(1, $reviews);
+        foreach ($reviews as $review) {
+            $this->assertSame('匿名潛水者', $review['reviewer_name']);
+            $this->assertArrayNotHasKey('is_mine', $review);
+            $this->assertFalse($review['has_voted']);
+        }
+    }
+
+    public function test_public_list_loads_votes_with_a_single_query(): void
+    {
+        // votes 若逐筆 lazy load，評價越多查詢越多
+        $offer = $this->createOffer();
+        $viewer = $this->createMember();
+        $reviews = $this->createReviews($offer, 3);
+        foreach ($reviews as $review) {
+            ReviewVote::create(['review_id' => $review->id, 'member_id' => $viewer->id, 'created_at' => now()]);
+        }
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $response = $this->actingAs($viewer)->getJson("/api/diving-offers/{$offer->id}/reviews")->assertOk();
+        $voteQueries = collect(DB::getQueryLog())
+            ->filter(fn ($query) => stripos($query['query'], 'review_votes') !== false)
+            ->count();
+
+        $this->assertSame(1, $voteQueries);
+        foreach ($response->json('data.reviews') as $review) {
+            $this->assertTrue($review['has_voted']);
+        }
+    }
+
     // ── 新增評價 ──────────────────────────────────────────────
 
     public function test_guest_cannot_create_review(): void
