@@ -17,6 +17,7 @@ use OpenApi\Annotations as OA;
  * @OA\Schema(
  *     schema="PaginationMeta",
  *     type="object",
+ *
  *     @OA\Property(property="current_page", type="integer", example=1),
  *     @OA\Property(property="last_page", type="integer", example=5),
  *     @OA\Property(property="per_page", type="integer", example=15),
@@ -26,6 +27,7 @@ use OpenApi\Annotations as OA;
  * @OA\Schema(
  *     schema="ApiErrorResponse",
  *     type="object",
+ *
  *     @OA\Property(property="status", type="boolean", example=false),
  *     @OA\Property(property="message", type="string", example="操作失敗"),
  *     @OA\Property(property="errors", type="object", nullable=true)
@@ -34,6 +36,7 @@ use OpenApi\Annotations as OA;
  * @OA\Schema(
  *     schema="DivingOffer",
  *     type="object",
+ *
  *     @OA\Property(property="id", type="integer", example=1),
  *     @OA\Property(property="provider_id", type="integer", example=3),
  *     @OA\Property(property="title", type="string", example="基礎開放水域課程"),
@@ -52,6 +55,7 @@ use OpenApi\Annotations as OA;
  * @OA\Schema(
  *     schema="Review",
  *     type="object",
+ *
  *     @OA\Property(property="id", type="integer", example=1),
  *     @OA\Property(property="offer_id", type="integer", example=1),
  *     @OA\Property(property="rating", type="integer", minimum=1, maximum=5, example=4),
@@ -65,6 +69,7 @@ use OpenApi\Annotations as OA;
  * @OA\Schema(
  *     schema="CourseSchedule",
  *     type="object",
+ *
  *     @OA\Property(property="id", type="integer", example=1),
  *     @OA\Property(property="offer_id", type="integer", example=1),
  *     @OA\Property(property="start_date", type="string", format="date", example="2025-07-01"),
@@ -77,6 +82,7 @@ use OpenApi\Annotations as OA;
  * @OA\Schema(
  *     schema="Booking",
  *     type="object",
+ *
  *     @OA\Property(property="id", type="integer", example=1),
  *     @OA\Property(property="member_id", type="integer", example=5),
  *     @OA\Property(property="offer_id", type="integer", example=1),
@@ -99,34 +105,40 @@ class PublicApiDoc
      *     description="支援關鍵字、地區、標籤篩選，回傳分頁結果",
      *     operationId="listDivingOffers",
      *     tags={"公開課程"},
+     *
      *     @OA\Parameter(name="q", in="query", description="關鍵字搜尋（最多 100 字元）", @OA\Schema(type="string", maxLength=100)),
      *     @OA\Parameter(name="region", in="query", description="地區篩選（最多 100 字元）", @OA\Schema(type="string", maxLength=100, example="墾丁")),
      *     @OA\Parameter(name="tag", in="query", description="標籤篩選（最多 100 字元）", @OA\Schema(type="string", maxLength=100, example="OWD")),
      *     @OA\Parameter(name="per_page", in="query", description="每頁筆數（預設 12，範圍 1–50，超出範圍會截斷）", @OA\Schema(type="integer", default=12, minimum=1, maximum=50)),
      *     @OA\Parameter(name="page", in="query", description="頁碼", @OA\Schema(type="integer", default=1)),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="查詢成功",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="status", type="boolean", example=true),
      *             @OA\Property(
      *                 property="data",
      *                 type="array",
+     *
      *                 @OA\Items(ref="#/components/schemas/DivingOffer")
      *             ),
+     *
      *             @OA\Property(property="meta", ref="#/components/schemas/PaginationMeta")
      *         )
      *     ),
+     *
      *     @OA\Response(
      *         response=422,
      *         description="q、region、tag 不是字串或超過 100 字元",
+     *
      *         @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse")
      *     )
      * )
      */
-    public function listDivingOffers()
-    {
-    }
+    public function listDivingOffers() {}
 
     /**
      * 取得單一潛水課程
@@ -137,31 +149,36 @@ class PublicApiDoc
      *     description="回傳課程詳情，包含封面圖片與相簿",
      *     operationId="getDivingOffer",
      *     tags={"公開課程"},
+     *
      *     @OA\Parameter(
      *         name="id",
      *         in="path",
      *         required=true,
      *         description="課程 ID",
+     *
      *         @OA\Schema(type="integer")
      *     ),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="取得成功",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="status", type="boolean", example=true),
      *             @OA\Property(property="data", ref="#/components/schemas/DivingOffer")
      *         )
      *     ),
+     *
      *     @OA\Response(
      *         response=404,
      *         description="課程不存在",
+     *
      *         @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse")
      *     )
      * )
      */
-    public function getDivingOffer()
-    {
-    }
+    public function getDivingOffer() {}
 
     /**
      * 取得課程評價列表
@@ -172,14 +189,18 @@ class PublicApiDoc
      *     description="回傳評分摘要、分頁評價列表與分頁 meta",
      *     operationId="listOfferReviews",
      *     tags={"公開課程"},
+     *
      *     @OA\Parameter(name="id", in="path", required=true, description="課程 ID", @OA\Schema(type="integer")),
      *     @OA\Parameter(name="sort", in="query", description="排序方式（newest / helpful）", @OA\Schema(type="string", enum={"newest","helpful"}, default="newest")),
      *     @OA\Parameter(name="page", in="query", description="頁碼", @OA\Schema(type="integer", default=1)),
      *     @OA\Parameter(name="per_page", in="query", description="每頁筆數（預設 20，範圍 1–50，超出範圍會截斷）", @OA\Schema(type="integer", default=20, minimum=1, maximum=50)),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="取得成功",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="status", type="boolean", example=true),
      *             @OA\Property(
      *                 property="data",
@@ -200,22 +221,24 @@ class PublicApiDoc
      *                 @OA\Property(
      *                     property="reviews",
      *                     type="array",
+     *
      *                     @OA\Items(ref="#/components/schemas/Review")
      *                 ),
+     *
      *                 @OA\Property(property="meta", ref="#/components/schemas/PaginationMeta")
      *             )
      *         )
      *     ),
+     *
      *     @OA\Response(
      *         response=404,
      *         description="課程不存在",
+     *
      *         @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse")
      *     )
      * )
      */
-    public function listOfferReviews()
-    {
-    }
+    public function listOfferReviews() {}
 
     /**
      * 取得課程時段列表
@@ -226,27 +249,32 @@ class PublicApiDoc
      *     description="回傳指定課程的所有可用時段",
      *     operationId="listOfferSchedules",
      *     tags={"公開課程"},
+     *
      *     @OA\Parameter(name="id", in="path", required=true, description="課程 ID", @OA\Schema(type="integer")),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="取得成功",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="status", type="boolean", example=true),
      *             @OA\Property(
      *                 property="data",
      *                 type="array",
+     *
      *                 @OA\Items(ref="#/components/schemas/CourseSchedule")
      *             )
      *         )
      *     ),
+     *
      *     @OA\Response(
      *         response=404,
      *         description="課程不存在",
+     *
      *         @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse")
      *     )
      * )
      */
-    public function listOfferSchedules()
-    {
-    }
+    public function listOfferSchedules() {}
 }
