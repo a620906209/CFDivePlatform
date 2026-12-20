@@ -2,16 +2,16 @@
 
 ## 1. 建立基準
 
-- [ ] 1.1 [後端] 從 master 開實作分支，在含 GD 的容器（`cfdive-test-gd`）跑 `php artisan test`，把全套測試的通過數與 assertion 數記在 PR 描述裡；另外分別對 `tests/Unit/Enums/BookingStatusTest.php`、`tests/Unit/Models/BookingTransitionTest.php` 各跑一次 `php artisan test <檔案>`，記下各自的測試數與 assertion 數（給 3.1 比對用）；完成條件：全套與兩個檔案各自都有數字
-- [ ] 1.2 [後端] `php artisan l5-swagger:generate`，把 `storage/api-docs/api-docs.json` 另存成 `/tmp/api-docs.before.json`（不進版控）；完成條件：檔案存在
+- [x] 1.1 [後端] 從 master 開實作分支，在含 GD 的容器（`cfdive-test-gd`）跑 `php artisan test`，把全套測試的通過數與 assertion 數記在 PR 描述裡；另外分別對 `tests/Unit/Enums/BookingStatusTest.php`、`tests/Unit/Models/BookingTransitionTest.php` 各跑一次 `php artisan test <檔案>`，記下各自的測試數與 assertion 數（給 3.1 比對用）；完成條件：全套與兩個檔案各自都有數字
+- [x] 1.2 [後端] `php artisan l5-swagger:generate`，把 `storage/api-docs/api-docs.json` 另存成 `/tmp/api-docs.before.json`（不進版控）；完成條件：檔案存在
 
 ## 2. PHP 8.4 與執行環境一致性
 
-- [ ] 2.1 [整合測試] 新增 `tests/Unit/RuntimePlatformTest.php`：檢查 `PHP_VERSION_ID >= 80400`、`composer.json` `require.php` 為 `^8.4`，並比對 `Dockerfile` app stage、`.github/workflows/test.yml`、`.gitea/workflows/test.yml` 的 PHP 主次版本與 composer 一致，失敗訊息要包含檔名（對應 runtime-platform「測試執行環境為 PHP 8.4 以上」「Composer 拒絕低於 8.4 的環境」「三處版本一致時通過」）。把「從檔案內容抽出主次版本」和「比對並產生失敗訊息」寫成可以直接餵字串的方法，並斷言從真實檔案抽出的版本都不是空值（避免 regex 抽不到、兩邊都是空字串卻判為一致）；完成條件：在 2.2 之前執行會失敗
-- [ ] 2.1a [整合測試] `RuntimePlatformTest` 新增漂移測試：分別餵入 `FROM php:8.2-fpm AS app` 的 Dockerfile、`php-version: '8.2'` 的 GitHub workflow、安裝 `php83` 的 Gitea workflow 字串，斷言比對結果為不一致，且訊息分別包含 `Dockerfile`、`.github/workflows/test.yml`、`.gitea/workflows/test.yml`；另外餵一份抽不到版本的內容，斷言判定為失敗而不是通過（對應 runtime-platform「任一處版本漂移時失敗」）；完成條件：測試通過，而且把比對邏輯故意改成永遠回傳一致時，這些測試會失敗
-- [ ] 2.2 [後端] `Dockerfile` 改 `FROM php:8.4-fpm AS app`、`.github/workflows/test.yml` 改 `php-version: '8.4'`（同時更新「版本對齊」的註解）、`composer.json` 改 `"php": "^8.4"`，執行 `composer update --lock`；完成條件：2.1 通過
-- [ ] 2.3 [後端] 補充驗證（非 AC 的主要證據，主要證據是 2.1a）：手動把真實的 `Dockerfile` 改回 `php:8.2-fpm` 跑 2.1，確認會失敗且訊息指出 `Dockerfile`，再改回 8.4；完成條件：看到紅燈與正確的檔名
-- [ ] 2.4 [後端] `docker build --target app` 重建測試 image，跑全部測試；完成條件：通過數 ≥ 1.1 的基準 +（2.1、2.1a 新增的數量），commit
+- [x] 2.1 [整合測試] 新增 `tests/Unit/RuntimePlatformTest.php`：檢查 `PHP_VERSION_ID >= 80400`、`composer.json` `require.php` 為 `^8.4`，並比對 `Dockerfile` app stage、`.github/workflows/test.yml`、`.gitea/workflows/test.yml` 的 PHP 主次版本與 composer 一致，失敗訊息要包含檔名（對應 runtime-platform「測試執行環境為 PHP 8.4 以上」「Composer 拒絕低於 8.4 的環境」「三處版本一致時通過」）。把「從檔案內容抽出主次版本」和「比對並產生失敗訊息」寫成可以直接餵字串的方法，並斷言從真實檔案抽出的版本都不是空值（避免 regex 抽不到、兩邊都是空字串卻判為一致）；完成條件：在 2.2 之前執行會失敗
+- [x] 2.1a [整合測試] `RuntimePlatformTest` 新增漂移測試：分別餵入 `FROM php:8.2-fpm AS app` 的 Dockerfile、`php-version: '8.2'` 的 GitHub workflow、安裝 `php83` 的 Gitea workflow 字串，斷言比對結果為不一致，且訊息分別包含 `Dockerfile`、`.github/workflows/test.yml`、`.gitea/workflows/test.yml`；另外餵一份抽不到版本的內容，斷言判定為失敗而不是通過（對應 runtime-platform「任一處版本漂移時失敗」）；完成條件：測試通過，而且把比對邏輯故意改成永遠回傳一致時，這些測試會失敗
+- [x] 2.2 [後端] `Dockerfile` 改 `FROM php:8.4-fpm AS app`、`.github/workflows/test.yml` 改 `php-version: '8.4'`（同時更新「版本對齊」的註解）、`composer.json` 改 `"php": "^8.4"`，執行 `composer update --lock`；完成條件：2.1 通過
+- [x] 2.3 [後端] 補充驗證（非 AC 的主要證據，主要證據是 2.1a）：手動把真實的 `Dockerfile` 改回 `php:8.2-fpm` 跑 2.1，確認會失敗且訊息指出 `Dockerfile`，再改回 8.4；完成條件：看到紅燈與正確的檔名
+- [x] 2.4 [後端] `docker build --target app` 重建測試 image，跑全部測試；完成條件：通過數 ≥ 1.1 的基準 +（2.1、2.1a 新增的數量），commit
 
 ## 3. 升級 Laravel 12
 
