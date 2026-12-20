@@ -104,4 +104,16 @@ return [
 
     'prefix' => env('CACHE_PREFIX', Str::slug(env('APP_NAME', 'laravel'), '_').'_cache_'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Serializable Classes
+    |--------------------------------------------------------------------------
+    |
+    | 禁止快取反序列化任何物件，降低快取被汙染時的物件注入風險。
+    | 快取內容一律存純量或陣列（見 openspec upgrade-php84-laravel13 design D3）。
+    |
+    */
+
+    'serializable_classes' => false,
+
 ];

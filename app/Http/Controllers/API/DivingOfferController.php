@@ -36,7 +36,7 @@ class DivingOfferController extends Controller
             $paginated = $query->paginate($perPage);
 
             return [
-                'items' => collect($paginated->items())->map(fn($o) => $this->formatOffer($o, false))->values(),
+                'items' => collect($paginated->items())->map(fn($o) => $this->formatOffer($o, false))->values()->all(),
                 'meta'  => [
                     'total'        => $paginated->total(),
                     'per_page'     => $paginated->perPage(),

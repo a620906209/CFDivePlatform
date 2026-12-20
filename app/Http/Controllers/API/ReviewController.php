@@ -44,7 +44,7 @@ class ReviewController extends Controller
                 ->selectRaw('rating, COUNT(*) as cnt')
                 ->groupBy('rating')
                 ->pluck('cnt', 'rating');
-            return collect([1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0])->merge($distRaw);
+            return collect([1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0])->replace($distRaw)->all();
         });
 
         $total   = $paginator->total();

@@ -12,6 +12,8 @@ use App\Models\ReviewEdit;
 use App\Models\ReviewVote;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class ReviewTest extends TestCase
@@ -118,6 +120,129 @@ class ReviewTest extends TestCase
         $this->assertArrayHasKey('5', $dist);
         $this->assertEquals(1, $dist['5']);
         $this->assertEquals(0, $dist['1']);
+    }
+
+    // ── 評價分布快取（api-cache-layer）────────────────────────
+
+    /**
+     * 預設的 array store 不序列化，所以「快取存物件」在測試中永遠不會出問題；
+     * 正式環境的 Redis 會序列化，升級 Laravel 13 後物件還原會失敗。
+     * 開啟序列化讓測試走跟 Redis 一樣的路徑。
+     */
+    private function useSerializingArrayCache(): void
+    {
+        config(['cache.stores.array.serialize' => true]);
+        app('cache')->forgetDriver('array');
+    }
+
+    private function createMixedRatingReviews(DivingOffer $offer): void
+    {
+        $this->createReview($this->createMember(), $offer, ['rating' => 3]);
+        $this->createReview($this->createMember(), $offer, ['rating' => 3]);
+        $this->createReview($this->createMember(), $offer, ['rating' => 5]);
+    }
+
+    public function test_distribution_maps_each_star_to_its_own_count(): void
+    {
+        // 前端依星等鍵畫長條圖；鍵被重新編號會讓 3 星的數量顯示在別的星等上
+        $offer = $this->createOffer();
+        $this->createMixedRatingReviews($offer);
+
+        $response = $this->getJson("/api/diving-offers/{$offer->id}/reviews");
+
+        $response->assertOk();
+        $this->assertSame(
+            '{"1":0,"2":0,"3":2,"4":0,"5":1}',
+            json_encode($response->json('data.summary.distribution'))
+        );
+    }
+
+    public function test_distribution_is_identical_when_served_from_a_serializing_cache(): void
+    {
+        // 命中快取時回傳內容必須與未命中時一致；快取內容只能是陣列，不能是物件
+        $this->useSerializingArrayCache();
+        $offer = $this->createOffer();
+        $this->createMixedRatingReviews($offer);
+        $expected = '{"1":0,"2":0,"3":2,"4":0,"5":1}';
+
+        $first = $this->getJson("/api/diving-offers/{$offer->id}/reviews");
+
+        $this->assertIsArray(
+            Cache::get("offer_review_distribution_{$offer->id}"),
+            '快取內容必須是陣列，物件在 Laravel 13 預設會無法還原'
+        );
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $second = $this->getJson("/api/diving-offers/{$offer->id}/reviews");
+        $groupByQueries = collect(DB::getQueryLog())
+            ->filter(fn ($query) => stripos($query['query'], 'group by') !== false);
+
+        $first->assertOk();
+        $second->assertOk();
+        $this->assertSame($expected, json_encode($first->json('data.summary.distribution')));
+        $this->assertSame($expected, json_encode($second->json('data.summary.distribution')));
+        $this->assertCount(0, $groupByQueries, '第二次請求應命中快取，不該再執行 GROUP BY 查詢');
+    }
+
+    public function test_distribution_second_request_does_not_run_group_by_query(): void
+    {
+        // 分布統計要掃整張 reviews 表，快取沒命中就失去存在的意義
+        $offer = $this->createOffer();
+        $this->createMixedRatingReviews($offer);
+        $this->getJson("/api/diving-offers/{$offer->id}/reviews")->assertOk();
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->getJson("/api/diving-offers/{$offer->id}/reviews")->assertOk();
+        $groupByQueries = collect(DB::getQueryLog())
+            ->filter(fn ($query) => stripos($query['query'], 'group by') !== false);
+
+        $this->assertCount(0, $groupByQueries);
+    }
+
+    public function test_creating_review_clears_distribution_cache(): void
+    {
+        // 評價異動後不清快取，使用者會看到過期的星等分布
+        $member = $this->createMember();
+        $offer  = $this->createOffer();
+        $this->createCompletedBooking($member, $offer);
+        $this->getJson("/api/diving-offers/{$offer->id}/reviews")->assertOk();
+        $this->assertTrue(Cache::has("offer_review_distribution_{$offer->id}"), '前置條件：快取已暖好');
+
+        $this->actingAs($member)->postJson('/api/member/reviews', [
+            'diving_offer_id' => $offer->id, 'rating' => 4, 'comment' => '不錯',
+        ])->assertCreated();
+
+        $this->assertFalse(Cache::has("offer_review_distribution_{$offer->id}"));
+    }
+
+    public function test_updating_review_clears_distribution_cache(): void
+    {
+        $member = $this->createMember();
+        $offer  = $this->createOffer();
+        $review = $this->createReview($member, $offer);
+        $this->getJson("/api/diving-offers/{$offer->id}/reviews")->assertOk();
+        $this->assertTrue(Cache::has("offer_review_distribution_{$offer->id}"), '前置條件：快取已暖好');
+
+        $this->actingAs($member)->putJson("/api/member/reviews/{$review->id}", [
+            'rating' => 2, 'comment' => '改變心意',
+        ])->assertOk();
+
+        $this->assertFalse(Cache::has("offer_review_distribution_{$offer->id}"));
+    }
+
+    public function test_deleting_review_clears_distribution_cache(): void
+    {
+        $member = $this->createMember();
+        $offer  = $this->createOffer();
+        $review = $this->createReview($member, $offer);
+        $this->getJson("/api/diving-offers/{$offer->id}/reviews")->assertOk();
+        $this->assertTrue(Cache::has("offer_review_distribution_{$offer->id}"), '前置條件：快取已暖好');
+
+        $this->actingAs($member)->deleteJson("/api/member/reviews/{$review->id}")->assertOk();
+
+        $this->assertFalse(Cache::has("offer_review_distribution_{$offer->id}"));
     }
 
     public function test_public_list_anonymous_user_has_no_is_mine_field(): void
