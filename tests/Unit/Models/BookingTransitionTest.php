@@ -4,6 +4,7 @@ namespace Tests\Unit\Models;
 
 use App\Enums\BookingStatus;
 use App\Models\Booking;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -18,8 +19,9 @@ class BookingTransitionTest extends TestCase
 {
     private function bookingWithStatus(BookingStatus $status): Booking
     {
-        $booking = new Booking();
+        $booking = new Booking;
         $booking->status = $status;
+
         return $booking;
     }
 
@@ -129,7 +131,7 @@ class BookingTransitionTest extends TestCase
 
     // ── 終態：不可再轉換 ─────────────────────────────────────
 
-    /** @dataProvider terminalStatuses */
+    #[DataProvider('terminalStatuses')]
     public function test_terminal_status_cannot_transition_to_any_state(BookingStatus $terminal): void
     {
         $booking = $this->bookingWithStatus($terminal);
@@ -145,10 +147,10 @@ class BookingTransitionTest extends TestCase
     public static function terminalStatuses(): array
     {
         return [
-            'completed'          => [BookingStatus::Completed],
-            'rejected'           => [BookingStatus::Rejected],
-            'expired'            => [BookingStatus::Expired],
-            'member_cancelled'   => [BookingStatus::MemberCancelled],
+            'completed' => [BookingStatus::Completed],
+            'rejected' => [BookingStatus::Rejected],
+            'expired' => [BookingStatus::Expired],
+            'member_cancelled' => [BookingStatus::MemberCancelled],
             'provider_cancelled' => [BookingStatus::ProviderCancelled],
         ];
     }
