@@ -61,16 +61,16 @@ Redis 使用 predis（純 PHP），Dockerfile 不需要 pecl 編譯 redis extens
 
 ## 五、驗證清單
 
-- [ ] 測試通過數與基準相同，且沒有新的 deprecation 警告
-- [ ] GitHub CI 與 Gitea CI 都在 PHP 8.4 全綠
-- [ ] 評價分佈 API 連續呼叫兩次（第二次走 cache）回傳一致
-- [ ] `api-docs.json` diff 無差異或差異已確認
-- [ ] Google OAuth 登入與 token refresh 正常
-- [ ] Reverb WebSocket 可連線、收到廣播
-- [ ] queue-worker、scheduler container 啟動無錯誤 log
-- [ ] Sentry 收得到測試錯誤
+- [x] 測試通過數與基準相同，且沒有新的 deprecation 警告（2026-12-21：基準 257 全數仍通過，加上新增測試共 280 passed／749 assertions；`--display-deprecations` 無警告）
+- [ ] GitHub CI 與 Gitea CI 都在 PHP 8.4 全綠（2026-12-21：Gitea CI 已全綠；GitHub 鏡像尚未同步，未驗證）
+- [x] 評價分佈 API 連續呼叫兩次（第二次走 cache）回傳一致
+- [x] `api-docs.json` diff 無差異或差異已確認（僅 key 順序不同，正式環境 72 paths 與升級前相同）
+- [x] Google OAuth 登入與 token refresh 正常
+- [x] Reverb WebSocket 可連線、收到廣播
+- [x] queue-worker、scheduler container 啟動無錯誤 log
+- [x] Sentry 收得到測試錯誤
 
-**回滾**：部署前把現有 image tag 成 `cfdive-platform:php82-l11` 並備份 MySQL。本次沒有新 migration，回滾＝切回舊 image + `docker compose up -d`。上線後清一次 Redis cache。
+**回滾**：（2026-12-21 實際未執行：merge 後直接自動部署，沒有打 tag 也沒有備份；因為是資安升級，不打算回退）部署前把現有 image tag 成 `cfdive-platform:php82-l11` 並備份 MySQL。本次沒有新 migration，回滾＝切回舊 image + `docker compose up -d`。上線後清一次 Redis cache。
 
 ---
 
@@ -78,6 +78,8 @@ Redis 使用 predis（純 PHP），Dockerfile 不需要 pecl 編譯 redis extens
 
 | 優先 | 項目 | 說明 |
 |------|------|------|
+| 高 | 鎖住 `zircote/swagger-php` 在 8.0 以前 | 目前靠 `DocBlockAnnotationFactory` 解析 `app/Docs` 的 docblock（見 `AppServiceProvider::registerSwaggerDocBlockAnalyser`），該類別在 swagger-php 8.0 移除。未鎖版本時，任何一次 `composer update` 都可能讓 deploy.yml 的 `l5-swagger:generate` 失敗。在 `composer.json` 加 `"zircote/swagger-php": "<8.0"`，直到完成下方 attribute 遷移 |
+| 高 | CI 加 `l5-swagger:generate` smoke 步驟 | 本次 Swagger 產生失敗是 strict-reviewer 發現的，CI 擋不住；正式環境只有部署時才會執行。在 Gitea／GitHub CI 測試後加一步 `php artisan l5-swagger:generate`，並確認輸出包含 paths |
 | 高 | 確認 OPcache 是否真的有啟用 | `docker/php/local.ini` 有 OPcache 調校（2026-06-11 效能優化 O1.1），但 Dockerfile 的 `docker-php-ext-install` 沒有 `opcache`。官方 PHP image 的 opcache 需另外安裝/啟用，ini 設定可能沒生效。驗證：`docker compose exec app php -m \| grep -i opcache`，若沒有就加入 `docker-php-ext-install opcache` |
 | 高 | Swagger docblock 遷移成 attribute | 共 1,459 個 `@OA\` 註解分布在 10 個檔案。swagger-php 6.11 起對 docblock 發出 deprecation，預計 8.0 移除。可按 controller 分批遷移成 `#[OA\...]` |
 | 中 | 固定 Composer 版本 | Dockerfile 用 `COPY --from=composer:latest`，每次 build 可能拿到不同版本，改成 `composer:2.x` 這類固定 tag |
