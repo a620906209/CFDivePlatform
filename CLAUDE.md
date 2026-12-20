@@ -9,7 +9,7 @@
 
 ## 技術棧預設
 
-- **後端**：PHP 8.x / Laravel 11.44.7（主力）
+- **後端**：PHP 8.4 / Laravel 13.48.0（主力）
 - **前端**：Vue 3 / React
 - **DB**：MySQL 8.0（port 3306，透過 Docker 容器運行）
 - **IDE**：Windsurf

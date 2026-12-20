@@ -32,9 +32,9 @@
 
 ## 5. 文件同步
 
-- [ ] 5.1 [後端] `openspec/config.yaml` 的 context「後端：Laravel 11」改成 Laravel 13，`CLAUDE.md` 技術棧的「PHP 8.x / Laravel 11.44.7」改成實際升級後的版本；完成條件：`grep -rn "Laravel 11" CLAUDE.md openspec/config.yaml` 剩下的結果都是歷史描述，不是在宣告目前版本
-- [ ] 5.2 [後端] `docs/analysis/2026-12-18-php84-laravel13-upgrade.md` 第三節勾選已完成的項目，並補上規劃時發現的 `DivingOfferController` 快取與 distribution bug；完成條件：文件內容和實際做的事一致
-- [ ] 5.3 [後端] `openspec validate upgrade-php84-laravel13 --strict`；完成條件：通過
+- [x] 5.1 [後端] `openspec/config.yaml` 的 context「後端：Laravel 11」改成 Laravel 13，`CLAUDE.md` 技術棧的「PHP 8.x / Laravel 11.44.7」改成實際升級後的版本；完成條件：`grep -rn "Laravel 11" CLAUDE.md openspec/config.yaml` 剩下的結果都是歷史描述，不是在宣告目前版本
+- [x] 5.2 [後端] `docs/analysis/2026-12-18-php84-laravel13-upgrade.md` 第三節勾選已完成的項目，並補上規劃時發現的 `DivingOfferController` 快取與 distribution bug；完成條件：文件內容和實際做的事一致
+- [x] 5.3 [後端] `openspec validate upgrade-php84-laravel13 --strict`；完成條件：通過
 
 ## 6. 部署前後的人工驗證（使用者執行）
 

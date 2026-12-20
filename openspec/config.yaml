@@ -7,7 +7,7 @@ context: |
   每次歸檔（archive）後，請檢查本段是否需要更新。
 
   ## 架構
-  - 後端：Laravel 11 + Sanctum（Bearer token）+ MySQL 8 + Redis（cache / session / queue）
+  - 後端：PHP 8.4 + Laravel 13 + Sanctum（Bearer token）+ MySQL 8 + Redis（cache / session / queue）
   - 即時通訊：Laravel Reverb（WebSocket），前端以 Laravel Echo 連線
   - 檔案儲存：`public` disk，支援切換為 S3 相容物件儲存（見 `file-storage-s3` spec）
   - 前端：Vue 3 + Vite + Tailwind CSS + Pinia + Vue Router 4 + Axios

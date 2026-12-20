@@ -34,15 +34,19 @@ Redis 使用 predis（純 PHP），Dockerfile 不需要 pecl 編譯 redis extens
 
 ## 三、本次升級必須處理
 
-- [ ] **`ReviewController.php:42` cache 存放 Collection 物件**
-  Laravel 13 預設 `cache.serializable_classes = false`。closure 改成回傳 `->all()` 陣列，或在 `config/cache.php` 設定白名單。
-  待確認：`config/cache.php` 沒有此 key 時，框架預設值是否會套用（在 L13 分支實測）。
-- [ ] **PHPUnit docblock 改 attribute**（PHPUnit 12 不再讀 docblock）
+- [x] **`ReviewController.php:42` cache 存放 Collection 物件**
+  已改成閉包回傳 `->all()` 純陣列，並在 `config/cache.php` 明確加上 `'serializable_classes' => false`（有測試鎖住）。
+  實測結論：array store 設 `serialize => true` 時同樣受 `serializable_classes` 限制（物件會還原成 `__PHP_Incomplete_Class`），所以測試可用序列化的 array store 重現。
+- [x] **規劃時額外發現：`DivingOfferController::index` 也快取了 Collection**
+  `items` 欄位原本存 Collection，同樣會在 L13 + Redis 還原失敗；已改成 `->values()->all()`。
+- [x] **規劃時額外發現：評價分布 `merge()` 重新編號 bug**
+  `collect([1=>0,...,5=>0])->merge($distRaw)` 會讓數字鍵被重新編號（回傳 `[0,0,0,0,0,2,1]` 而非以星等為鍵）；已改成 `->replace($distRaw)->all()`。
+- [x] **PHPUnit docblock 改 attribute**（PHPUnit 12 不再讀 docblock）
   - `tests/Unit/Enums/BookingStatusTest.php:30` `@dataProvider validStringProvider`
   - `tests/Unit/Models/BookingTransitionTest.php:132` `@dataProvider terminalStatuses`
   - 改成 `#[DataProvider('...')]`，provider 方法需為 `public static`
-- [ ] **l5-swagger 9 → 11**：升級前後各跑一次 `php artisan l5-swagger:generate`，diff `api-docs.json`
-- [ ] **統一三處 PHP 版本為 8.4**（Dockerfile、GitHub CI、composer.json）
+- [ ] **l5-swagger 9 → 11**（套件已升級，但 `l5-swagger:generate` 在升級後回報 `Required @OA\Info() not found`，尚未解決；待決定）：升級前後各跑一次 `php artisan l5-swagger:generate`，diff `api-docs.json`
+- [x] **統一三處 PHP 版本為 8.4**（Dockerfile、GitHub CI、composer.json）
 
 已確認不受影響：`HasUuids` 改 UUIDv7（未使用）、MySQL `upsert` 空 `uniqueBy`（未使用）、`VerifyCsrfToken` 改名（未直接引用）、PHP 8.4 隱式 nullable 參數（未掃到）。
 
