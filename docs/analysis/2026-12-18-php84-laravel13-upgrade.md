@@ -78,8 +78,8 @@ Redis 使用 predis（純 PHP），Dockerfile 不需要 pecl 編譯 redis extens
 
 | 優先 | 項目 | 說明 |
 |------|------|------|
-| 高 | 鎖住 `zircote/swagger-php` 在 8.0 以前 | 目前靠 `DocBlockAnnotationFactory` 解析 `app/Docs` 的 docblock（見 `AppServiceProvider::registerSwaggerDocBlockAnalyser`），該類別在 swagger-php 8.0 移除。未鎖版本時，任何一次 `composer update` 都可能讓 deploy.yml 的 `l5-swagger:generate` 失敗。在 `composer.json` 加 `"zircote/swagger-php": "<8.0"`，直到完成下方 attribute 遷移 |
-| 高 | CI 加 `l5-swagger:generate` smoke 步驟 | 本次 Swagger 產生失敗是 strict-reviewer 發現的，CI 擋不住；正式環境只有部署時才會執行。在 Gitea／GitHub CI 測試後加一步 `php artisan l5-swagger:generate`，並確認輸出包含 paths |
+| 完成 | ~~鎖住 `zircote/swagger-php` 在 8.0 以前~~（2026-12-21 已在 `composer.json` 加 `"zircote/swagger-php": "^7.0"`；`l5-swagger` 目前本身要求 `^6.12 \|\| ^7.0`，此鎖防止其後續版本放寬） | 目前靠 `DocBlockAnnotationFactory` 解析 `app/Docs` 的 docblock（見 `AppServiceProvider::registerSwaggerDocBlockAnalyser`），該類別在 swagger-php 8.0 移除。未鎖版本時，任何一次 `composer update` 都可能讓 deploy.yml 的 `l5-swagger:generate` 失敗。在 `composer.json` 加 `"zircote/swagger-php": "<8.0"`，直到完成下方 attribute 遷移 |
+| 完成 | ~~CI 加 `l5-swagger:generate` smoke 步驟~~（2026-12-21 已加入 Gitea 與 GitHub 的 `test.yml`，產生後檢查 `paths` 數量大於 0） | 本次 Swagger 產生失敗是 strict-reviewer 發現的，CI 擋不住；正式環境只有部署時才會執行。在 Gitea／GitHub CI 測試後加一步 `php artisan l5-swagger:generate`，並確認輸出包含 paths |
 | 高 | 確認 OPcache 是否真的有啟用 | `docker/php/local.ini` 有 OPcache 調校（2026-06-11 效能優化 O1.1），但 Dockerfile 的 `docker-php-ext-install` 沒有 `opcache`。官方 PHP image 的 opcache 需另外安裝/啟用，ini 設定可能沒生效。驗證：`docker compose exec app php -m \| grep -i opcache`，若沒有就加入 `docker-php-ext-install opcache` |
 | 高 | Swagger docblock 遷移成 attribute | 共 1,459 個 `@OA\` 註解分布在 10 個檔案。swagger-php 6.11 起對 docblock 發出 deprecation，預計 8.0 移除。可按 controller 分批遷移成 `#[OA\...]` |
 | 中 | 固定 Composer 版本 | Dockerfile 用 `COPY --from=composer:latest`，每次 build 可能拿到不同版本，改成 `composer:2.x` 這類固定 tag |

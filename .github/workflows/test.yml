@@ -35,3 +35,9 @@ jobs:
 
       - name: Run tests
         run: php artisan test
+
+      # 部署會跑 l5-swagger:generate，這裡先擋下會讓部署失敗的 Swagger 註解或套件問題
+      - name: Generate Swagger docs (smoke test)
+        run: |
+          php artisan l5-swagger:generate
+          php -r '$docs = json_decode(file_get_contents("storage/api-docs/api-docs.json"), true); $count = count($docs["paths"] ?? []); echo "Swagger paths: {$count}\n"; exit($count > 0 ? 0 : 1);'
