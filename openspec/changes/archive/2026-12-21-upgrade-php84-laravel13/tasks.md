@@ -39,10 +39,15 @@
 ## 6. 部署前後的人工驗證（使用者執行）
 
 - [ ] 6.1 [整合測試・人工] 本機用 production 模式（不疊加 `compose.override.yml`）`docker compose build && up -d`，依序執行 deploy.yml 的 migrate／config:cache／route:cache／view:cache／event:cache，全部無錯誤；`docker compose exec app php -v` 顯示 8.4；app、queue-worker、scheduler、reverb 容器的 log 沒有錯誤；並執行一次 design Migration Plan 第 3 步的針對性清除指令，確認可以執行且不報錯
-- [ ] 6.2 [整合測試・人工] Push `vps`、等 Gitea CI 跑完，確認 Gitea CI 全綠（GitHub 鏡像 CI 等之後同步鏡像時再確認）
+  - 未執行：#83 merge 後直接自動部署，未做本機 production 模式演練（2026-12-21）
+- [x] 6.2 [整合測試・人工] Push `vps`、等 Gitea CI 跑完，確認 Gitea CI 全綠（GitHub 鏡像 CI 等之後同步鏡像時再確認）
+  - 結果：1b39dae（#85）Gitea CI 綠燈；ab57784 的紅燈發生在記憶體修正前
 - [ ] 6.3 [整合測試・人工] merge 前在 VPS 上把目前的 app／web image 加上 tag `php82-l11`，`mysqldump` 備份，並確認 Redis queue 沒有積壓的 job
-- [ ] 6.4 [整合測試・人工] 在低流量時段 merge，自動部署完成後**第一步**執行 design Migration Plan 第 3 步的針對性清除（不要用 `cache:clear`，否則帳號鎖定狀態會被清掉）；確認 `/api/health` 正常
-- [ ] 6.5 [整合測試・人工] 正式環境人工驗證：課程詳情頁的星等分布長條顯示正確（重新整理兩次，第二次走快取）、課程列表重新整理兩次內容相同、Google OAuth 登入與 token refresh、Reverb 聊天室收得到訊息、建立一筆預約並由教練確認、Sentry 收到一筆測試錯誤、`failed_jobs` 沒有部署後新增的紀錄
+  - 未執行：merge 前沒有打 `php82-l11` tag 也沒有 mysqldump，正式環境已無升級前的回滾點（2026-12-21）
+- [x] 6.4 [整合測試・人工] 在低流量時段 merge，自動部署完成後**第一步**執行 design Migration Plan 第 3 步的針對性清除（不要用 `cache:clear`，否則帳號鎖定狀態會被清掉）；確認 `/api/health` 正常
+  - 結果：使用者已在 VPS 執行針對性清除；`/health` 的 db／redis／cache 皆 ok；容器 `php -v` 為 8.4、log 無錯誤
+- [x] 6.5 [整合測試・人工] 正式環境人工驗證：課程詳情頁的星等分布長條顯示正確（重新整理兩次，第二次走快取）、課程列表重新整理兩次內容相同、Google OAuth 登入與 token refresh、Reverb 聊天室收得到訊息、建立一筆預約並由教練確認、Sentry 收到一筆測試錯誤、`failed_jobs` 沒有部署後新增的紀錄
+  - 結果：星等分布與列表兩次請求一致、OAuth／token refresh、Reverb、預約確認、Sentry 皆正常；`queue:failed` 為 No failed jobs found；Swagger 72 paths 與升級前相同
 
 ## Workflow follow-up
 
