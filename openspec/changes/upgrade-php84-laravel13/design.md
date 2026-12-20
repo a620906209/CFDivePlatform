@@ -71,6 +71,7 @@ PHP、L12、L13 各自至少一個 commit，每個 commit 都要讓 `php artisan
 - [`composer update -W` 連帶升級 sanctum／reverb／socialite／sentry 等套件，行為悄悄改變] → 每段升級後跑完整測試；Reverb、OAuth、Sentry 在測試中覆蓋不足，所以放在最後的人工驗證清單裡。
 - [PHPUnit 12 不再讀 `@dataProvider` docblock，那兩個測試會變成沒有參數或被跳過，但不一定會報錯] → L12 階段（PHPUnit 11）就改成 attribute，並比對改動前後的測試通過數與 assertion 數，必須相同或增加。
 - [l5-swagger 跨兩個 major 版本，產生的 `api-docs.json` 可能不一樣] → 升級前後各 generate 一次並 diff；只接受排序、格式這類不影響語意的差異，其餘差異回報使用者決定。
+  - **實作時發現**：l5-swagger 11 預設 analyser 只讀 attribute，docblock 一個都掃不到，`l5-swagger:generate` 直接失敗（deploy.yml 會跑這一步）。處理方式：新增 runtime 相依 `doctrine/annotations`，並在 `AppServiceProvider` 於 `GeneratorFactory` 被取用時注入 `ReflectionAnalyser([DocBlockAnnotationFactory, AttributeAnnotationFactory])`。不寫在 `config/l5-swagger.php`，因為 config 裡有物件會讓 `config:cache` 失敗。`DocBlockAnnotationFactory` 在 swagger-php 8.0 會移除，到時候必須完成 attribute 遷移。
 - [沒有 staging，merge 就等於上線] → merge 前在本機用 production 模式（不疊加 `compose.override.yml`）`docker compose build && up -d`，執行 deploy.yml 裡的 migrate／config:cache／route:cache／view:cache／event:cache；回滾準備見下方。
 - [本機 laragon 是 PHP 8.2.28，升級後本機無法直接執行 `composer`／`php artisan`（包含 IDE 和 hook 呼叫的 pint）] → 本次實作一律在容器內執行；laragon 要不要改裝 PHP 8.4 由使用者決定，不在這次範圍內，但要寫進 PR 描述提醒
 - [SQLite 測試無法驗證行鎖] → 這次沒有改到鎖的程式，但 MySQL 驅動跟著框架升級，所以人工驗證要包含一次真實預約流程。

@@ -45,7 +45,7 @@ Redis 使用 predis（純 PHP），Dockerfile 不需要 pecl 編譯 redis extens
   - `tests/Unit/Enums/BookingStatusTest.php:30` `@dataProvider validStringProvider`
   - `tests/Unit/Models/BookingTransitionTest.php:132` `@dataProvider terminalStatuses`
   - 改成 `#[DataProvider('...')]`，provider 方法需為 `public static`
-- [ ] **l5-swagger 9 → 11**（套件已升級，但 `l5-swagger:generate` 在升級後回報 `Required @OA\Info() not found`，尚未解決；待決定）：升級前後各跑一次 `php artisan l5-swagger:generate`，diff `api-docs.json`
+- [x] **l5-swagger 9 → 11**（l5-swagger 11 預設 analyser 只讀 attribute，造成 `Required @OA\Info() not found`；已加 `doctrine/annotations` 並由 `AppServiceProvider` 注入 docblock analyser，before/after 只差欄位排序）：升級前後各跑一次 `php artisan l5-swagger:generate`，diff `api-docs.json`
 - [x] **統一三處 PHP 版本為 8.4**（Dockerfile、GitHub CI、composer.json）
 
 已確認不受影響：`HasUuids` 改 UUIDv7（未使用）、MySQL `upsert` 空 `uniqueBy`（未使用）、`VerifyCsrfToken` 改名（未直接引用）、PHP 8.4 隱式 nullable 參數（未掃到）。

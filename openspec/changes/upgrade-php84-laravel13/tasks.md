@@ -27,7 +27,7 @@
 - [x] 4.3a [整合測試] 補上 api-cache-layer 既有 Scenario 原本缺的測試（MODIFIED 區塊照規定帶進來的 4 個）：(a) 課程列表相同參數第二次請求不執行 `diving_offers` 查詢（`DB::enableQueryLog` 計數）；(b) 已審核的 provider 分別做 `POST`、`PUT`、`DELETE /api/provider/offers`：每個動作前先請求一次列表把快取暖好（並斷言快取已存在），動作成功後再請求列表，斷言分別看得到新課程、看得到修改後的標題、刪掉的課程已經不在列表裡；(c) 評價分布第二次請求不執行含 `GROUP BY` 的查詢；(d) member 新增、修改、刪除評價後，`Cache::has("offer_review_distribution_{id}")` 為 false；完成條件：在 4.4 前後都通過（這些是既有行為，不需要紅燈）
 - [x] 4.4 [後端] `ReviewController::publicList` 的 distribution 閉包改成 `collect([1=>0,...,5=>0])->replace($distRaw)->all()`；`DivingOfferController::index` 的 `items` 改成 `->values()->all()`；完成條件：4.2、4.3 通過，既有的 `test_public_list_returns_distribution_with_all_keys` 與 api-cache-layer 其他既有 Scenario 對應的測試仍然通過
 - [x] 4.5 [後端] 在容器內跑全部測試，執行 `composer audit` 並把結果貼在 PR 描述；完成條件：通過數 = 第 3 組 + 4.1a、4.2、4.3、4.3a 新增的數量，沒有新的 deprecation，commit
-- [ ] 4.6 [後端] `php artisan l5-swagger:generate`，與 1.2 的 before 檔 diff；完成條件：沒有差異，或差異只有排序與格式，或剩下的差異已經回報使用者並取得同意
+- [x] 4.6 [後端] `php artisan l5-swagger:generate`，與 1.2 的 before 檔 diff；完成條件：沒有差異，或差異只有排序與格式，或剩下的差異已經回報使用者並取得同意（結果：l5-swagger 11 預設只讀 attribute，加 `doctrine/annotations` 並在 `AppServiceProvider` 於 `GeneratorFactory` 取用時注入 docblock analyser 後可產生；與 before 的差異只有欄位排序，72 個 path、所有 key 與值相同）
 - [x] 4.7 [後端] 對本次改到的 PHP 檔執行 `./vendor/bin/pint --test <檔案>`；完成條件：通過（不通過就另開 style commit，整個檔案 pint）
 
 ## 5. 文件同步
