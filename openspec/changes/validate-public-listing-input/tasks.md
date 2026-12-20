@@ -13,7 +13,7 @@
 - [ ] 2.4 [整合測試] 新增 `tests/Feature/DivingOfferListingTest.php`，涵蓋 `diving-offers-api`「課程列表 API」既有 scenario（這些 scenario 目前沒有測試，且 2.2 改了參數讀取方式，需要回歸保護）：無參數預設 12 筆且含 `provider_id`、`q` 搜尋 `title`／`location`、`region` 完全相等、`tag` 部分比對、`page=2&per_page=6`
 - [ ] 2.5 [整合測試] `DivingOfferListingTest`：`per_page=-1` 與 `0` 回 200、`data` 長度 1、`meta.per_page` 1、`meta.total` 3；`per_page=51` 在 51 門課程時回 50 筆；`per_page=abc`／`5.5`／`per_page[]=5` 在 13 門課程時回 12 筆
 - [ ] 2.6 [整合測試] `DivingOfferListingTest`：`page=0`／`abc`／`2abc`（`per_page=1`）的 `meta.current_page` 為 1，且 `data` 與 `page=1` 相同
-- [ ] 2.7 [整合測試] `DivingOfferListingTest`：`q[]`、`region[]`、`tag[]` 各回 422，body `status` 為 false、`message` 為「驗證失敗」、`errors` 含對應鍵；`q` 為 101 個中文字回 422：測試開始時先 `Cache::flush()` 確保快取為空，且該請求期間 `diving_offers` 查詢次數為 0（快取只在 `remember()` 未命中、執行查詢閉包後寫入；查詢為 0 次即證明沒有進入閉包、沒有寫快取）；`q` 為 100 個中文字回 200 且 `data` 為空陣列
+- [ ] 2.7 [整合測試] `DivingOfferListingTest`：`q[]`、`region[]`、`tag[]` 各回 422，body `status` 為 false、`message` 為「驗證失敗」、`errors` 含對應鍵；`q` 為 101 個中文字回 422：測試開始時先 `Cache::flush()` 確保快取為空，請求後直接斷言快取未寫入——`Cache::tags(['diving_offers'])->has()` 對「以該 `q` 正規化後的 key」（`q` 101 字、`region`／`tag` null、`per_page` 12、`page` 1，同 2.3）與舊 key `md5(serialize($request->all()))` 皆為 false；另斷言該請求期間 `diving_offers` 查詢次數為 0；`q` 為 100 個中文字回 200 且 `data` 為空陣列
 - [ ] 2.8 [整合測試] `DivingOfferListingTest`：分別以 member、provider、admin 的 Sanctum token 發送 `GET /api/diving-offers?per_page=-1` 與 `?q[]=x`，結果與未登入相同（200 且 1 筆；422 且 `status` 為 false），確認公開端點不因角色改變行為（CLAUDE.md 授權規範的跨角色測試）
 
 ## 3. 課程列表快取 key
@@ -36,7 +36,7 @@
 
 ## 5. 文件與收尾
 
-- [ ] 5.1 [後端] `app/Docs/PublicApiDoc.php`：`/diving-offers` 的 `per_page` 說明改為「預設 12，範圍 1–50，超出範圍會截斷」，`q`／`region`／`tag` 註明最多 100 字元，補 422 回應；`/diving-offers/{id}/reviews` 的 `per_page` 說明改為「預設 20，範圍 1–50，超出範圍會截斷」
+- [ ] 5.1 [後端] `app/Docs/PublicApiDoc.php`：`/diving-offers` 的 `per_page` 說明改為「預設 12，範圍 1–50，超出範圍會截斷」且 `@OA\Schema` 改為 `default=12, minimum=1, maximum=50`；`q`／`region`／`tag` 註明最多 100 字元且 `@OA\Schema` 加 `maxLength=100`；補 422 回應（`ApiErrorResponse`）。`/diving-offers/{id}/reviews` 的 `per_page` 說明改為「預設 20，範圍 1–50，超出範圍會截斷」且 `@OA\Schema` 改為 `default=20, minimum=1, maximum=50`
 - [ ] 5.2 [後端] 更新 `docs/analysis/2026-12-21-public-listing-input-hardening-todo.md`：P1、P2 標記完成；P3 標記「驗證已完成、LIKE 跳脫不做（理由見本 change design）」；新增後續項目「公開端點 rate limit（含快取 key 膨脹向量：不同 `q`／`page` 仍會產生新 key；`trustProxies(at: ['*'])` 下需確認 IP 來源才能依 IP 限流；確認正式環境 Redis 的 `maxmemory` 與 eviction policy，避免波及共用的帳號鎖定與 session）」與「評價列表 sort 的 Swagger 描述錯誤」
-- [ ] 5.3 [整合測試] 容器內執行 `php artisan test` 全數通過；`./vendor/bin/pint --test` 檢查本次變更的檔案；`php artisan l5-swagger:generate` 成功且輸出包含 `/diving-offers`
+- [ ] 5.3 [整合測試] 容器內執行 `php artisan test` 全數通過；`./vendor/bin/pint --test` 檢查本次變更的檔案；`php artisan l5-swagger:generate` 成功，並檢查產出的 `storage/api-docs/api-docs.json`：`/diving-offers` 的 `per_page` schema `default` 為 12、`/diving-offers/{id}/reviews` 的 `per_page` schema `default` 為 20、兩者 `minimum` 1／`maximum` 50、`/diving-offers` 的 `q`／`region`／`tag` 的 `maxLength` 為 100、`/diving-offers` 含 422 回應（檢查完 `git checkout storage/api-docs/api-docs.json`，不提交產物）
 - [ ] 5.4 [整合測試・人工] 部署後在正式環境確認：`GET /api/diving-offers?per_page=-1` 回 1 筆；`GET /api/diving-offers?q[]=x` 回 422 且 `status` 為 false；課程列表頁搜尋與分頁正常
