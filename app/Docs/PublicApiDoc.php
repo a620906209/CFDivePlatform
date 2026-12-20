@@ -99,10 +99,10 @@ class PublicApiDoc
      *     description="支援關鍵字、地區、標籤篩選，回傳分頁結果",
      *     operationId="listDivingOffers",
      *     tags={"公開課程"},
-     *     @OA\Parameter(name="q", in="query", description="關鍵字搜尋", @OA\Schema(type="string")),
-     *     @OA\Parameter(name="region", in="query", description="地區篩選", @OA\Schema(type="string", example="墾丁")),
-     *     @OA\Parameter(name="tag", in="query", description="標籤篩選", @OA\Schema(type="string", example="OWD")),
-     *     @OA\Parameter(name="per_page", in="query", description="每頁筆數（預設 15，最大 50）", @OA\Schema(type="integer", default=15, maximum=50)),
+     *     @OA\Parameter(name="q", in="query", description="關鍵字搜尋（最多 100 字元）", @OA\Schema(type="string", maxLength=100)),
+     *     @OA\Parameter(name="region", in="query", description="地區篩選（最多 100 字元）", @OA\Schema(type="string", maxLength=100, example="墾丁")),
+     *     @OA\Parameter(name="tag", in="query", description="標籤篩選（最多 100 字元）", @OA\Schema(type="string", maxLength=100, example="OWD")),
+     *     @OA\Parameter(name="per_page", in="query", description="每頁筆數（預設 12，範圍 1–50，超出範圍會截斷）", @OA\Schema(type="integer", default=12, minimum=1, maximum=50)),
      *     @OA\Parameter(name="page", in="query", description="頁碼", @OA\Schema(type="integer", default=1)),
      *     @OA\Response(
      *         response=200,
@@ -116,6 +116,11 @@ class PublicApiDoc
      *             ),
      *             @OA\Property(property="meta", ref="#/components/schemas/PaginationMeta")
      *         )
+     *     ),
+     *     @OA\Response(
+     *         response=422,
+     *         description="q、region、tag 不是字串或超過 100 字元",
+     *         @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse")
      *     )
      * )
      */
@@ -170,7 +175,7 @@ class PublicApiDoc
      *     @OA\Parameter(name="id", in="path", required=true, description="課程 ID", @OA\Schema(type="integer")),
      *     @OA\Parameter(name="sort", in="query", description="排序方式（newest / helpful）", @OA\Schema(type="string", enum={"newest","helpful"}, default="newest")),
      *     @OA\Parameter(name="page", in="query", description="頁碼", @OA\Schema(type="integer", default=1)),
-     *     @OA\Parameter(name="per_page", in="query", description="每頁筆數（預設 15，最大 50）", @OA\Schema(type="integer", default=15, maximum=50)),
+     *     @OA\Parameter(name="per_page", in="query", description="每頁筆數（預設 20，範圍 1–50，超出範圍會截斷）", @OA\Schema(type="integer", default=20, minimum=1, maximum=50)),
      *     @OA\Response(
      *         response=200,
      *         description="取得成功",
