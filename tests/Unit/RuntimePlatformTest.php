@@ -84,6 +84,17 @@ class RuntimePlatformTest extends TestCase
         $this->assertStringContainsString(self::GITEA_WORKFLOW, $messages[0]);
     }
 
+    public function test_gitea_workflow_with_only_one_extension_on_php83_is_reported(): void
+    {
+        $versions = $this->versionsWith(self::GITEA_WORKFLOW, $this->extractGiteaWorkflowVersion("apk add --no-cache php84 php84-phar php83-gd\nln -sf /usr/bin/php84 /usr/local/bin/php\n"));
+
+        $messages = $this->findVersionMismatches($versions);
+
+        $this->assertCount(1, $messages);
+        $this->assertStringContainsString(self::GITEA_WORKFLOW, $messages[0]);
+        $this->assertStringContainsString('8.3', $messages[0]);
+    }
+
     public function test_content_without_a_version_is_a_failure_not_a_pass(): void
     {
         $versions = $this->versionsWith(self::DOCKERFILE, $this->extractDockerfileVersion("FROM scratch\n"));
@@ -158,9 +169,14 @@ class RuntimePlatformTest extends TestCase
         return preg_match('/php-version:\s*[\'"]?(\d+\.\d+)/', $content, $matches) ? $matches[1] : null;
     }
 
+    // apk 會安裝多個 phpNN-* 套件，只看第一個會漏掉「主套件 8.4、某個擴充套件漂移成 8.3」；
+    // 出現多種版本時回傳全部版本，讓比對判定為不一致並在訊息中列出
     private function extractGiteaWorkflowVersion(string $content): ?string
     {
-        return preg_match('/\bphp(\d)(\d{1,2})\b/', $content, $matches) ? $matches[1].'.'.$matches[2] : null;
+        preg_match_all('/\bphp(\d)(\d{1,2})\b/', $content, $matches, PREG_SET_ORDER);
+        $versions = array_values(array_unique(array_map(fn (array $match) => $match[1].'.'.$match[2], $matches)));
+
+        return $versions === [] ? null : implode(', ', $versions);
     }
 
     private function readProjectFile(string $relativePath): string

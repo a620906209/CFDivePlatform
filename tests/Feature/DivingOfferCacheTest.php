@@ -78,6 +78,15 @@ class DivingOfferCacheTest extends TestCase
         $this->assertFalse(config('cache.serializable_classes'));
     }
 
+    public function test_serializing_cache_refuses_to_restore_objects(): void
+    {
+        // 只斷言設定值無法證明 Laravel 真的照設定拒絕還原物件；快取被汙染時，能還原物件就可能被物件注入
+        $this->useSerializingArrayCache();
+        Cache::store('array')->put('object_probe', collect([1]), 60);
+
+        $this->assertInstanceOf(\__PHP_Incomplete_Class::class, Cache::store('array')->get('object_probe'));
+    }
+
     // ── 命中快取 ─────────────────────────────────────────────
 
     public function test_index_is_identical_when_served_from_a_serializing_cache(): void
