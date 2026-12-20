@@ -28,7 +28,7 @@
 - [x] 4.4 [後端] `ReviewController::publicList` 的 distribution 閉包改成 `collect([1=>0,...,5=>0])->replace($distRaw)->all()`；`DivingOfferController::index` 的 `items` 改成 `->values()->all()`；完成條件：4.2、4.3 通過，既有的 `test_public_list_returns_distribution_with_all_keys` 與 api-cache-layer 其他既有 Scenario 對應的測試仍然通過
 - [x] 4.5 [後端] 在容器內跑全部測試，執行 `composer audit` 並把結果貼在 PR 描述；完成條件：通過數 = 第 3 組 + 4.1a、4.2、4.3、4.3a 新增的數量，沒有新的 deprecation，commit
 - [ ] 4.6 [後端] `php artisan l5-swagger:generate`，與 1.2 的 before 檔 diff；完成條件：沒有差異，或差異只有排序與格式，或剩下的差異已經回報使用者並取得同意
-- [ ] 4.7 [後端] 對本次改到的 PHP 檔執行 `./vendor/bin/pint --test <檔案>`；完成條件：通過（不通過就另開 style commit，整個檔案 pint）
+- [x] 4.7 [後端] 對本次改到的 PHP 檔執行 `./vendor/bin/pint --test <檔案>`；完成條件：通過（不通過就另開 style commit，整個檔案 pint）
 
 ## 5. 文件同步
 

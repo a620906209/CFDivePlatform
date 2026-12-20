@@ -11,8 +11,8 @@ class DivingOfferController extends Controller
 {
     public function index(Request $request)
     {
-        $perPage  = min((int) $request->query('per_page', 12), 50);
-        $cacheKey = 'diving_offers_' . md5(serialize($request->all()));
+        $perPage = min((int) $request->query('per_page', 12), 50);
+        $cacheKey = 'diving_offers_'.md5(serialize($request->all()));
 
         $result = Cache::tags(['diving_offers'])->remember($cacheKey, 180, function () use ($request, $perPage) {
             $query = DivingOffer::query()->visibleToPublic();
@@ -36,20 +36,20 @@ class DivingOfferController extends Controller
             $paginated = $query->paginate($perPage);
 
             return [
-                'items' => collect($paginated->items())->map(fn($o) => $this->formatOffer($o, false))->values()->all(),
-                'meta'  => [
-                    'total'        => $paginated->total(),
-                    'per_page'     => $paginated->perPage(),
+                'items' => collect($paginated->items())->map(fn ($o) => $this->formatOffer($o, false))->values()->all(),
+                'meta' => [
+                    'total' => $paginated->total(),
+                    'per_page' => $paginated->perPage(),
                     'current_page' => $paginated->currentPage(),
-                    'last_page'    => $paginated->lastPage(),
+                    'last_page' => $paginated->lastPage(),
                 ],
             ];
         });
 
         return response()->json([
             'status' => true,
-            'data'   => $result['items'],
-            'meta'   => $result['meta'],
+            'data' => $result['items'],
+            'meta' => $result['meta'],
         ]);
     }
 
@@ -57,7 +57,7 @@ class DivingOfferController extends Controller
     {
         $offer = DivingOffer::with('courseImages')->visibleToPublic()->find($id);
 
-        if (!$offer) {
+        if (! $offer) {
             return response()->json(['status' => false, 'message' => '課程不存在'], 404);
         }
 
@@ -71,9 +71,9 @@ class DivingOfferController extends Controller
         ]);
 
         if ($withImages) {
-            $data['images'] = $offer->courseImages->map(fn($img) => [
-                'id'         => $img->id,
-                'url'        => $img->url,
+            $data['images'] = $offer->courseImages->map(fn ($img) => [
+                'id' => $img->id,
+                'url' => $img->url,
                 'sort_order' => $img->sort_order,
             ])->values();
         }

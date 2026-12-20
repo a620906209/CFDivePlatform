@@ -3,6 +3,7 @@
 namespace Tests\Unit\Enums;
 
 use App\Enums\BookingStatus;
+use App\Models\Booking;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -57,7 +58,7 @@ class BookingStatusTest extends TestCase
     public function test_valid_transitions_covers_all_cases(): void
     {
         $allCases = array_map(fn ($case) => $case->value, BookingStatus::cases());
-        $transitionKeys = array_keys(\App\Models\Booking::VALID_TRANSITIONS);
+        $transitionKeys = array_keys(Booking::VALID_TRANSITIONS);
 
         $this->assertEqualsCanonicalizing(
             $allCases,
