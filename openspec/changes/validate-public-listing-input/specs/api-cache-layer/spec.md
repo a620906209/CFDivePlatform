@@ -33,6 +33,12 @@
 - **WHEN** 接著呼叫 `GET /api/diving-offers?per_page=1&page=2`
 - **THEN** 回 200，`meta.current_page` 為 2，`data` 為第 2 頁的課程（不是第 1 頁的快取內容）
 
+#### Scenario: 正規化後相同頁碼共用快取
+
+- **GIVEN** 有 3 門公開課程，未登入使用者已呼叫過 `GET /api/diving-offers?per_page=1&page=2abc`（正規化為第 1 頁）
+- **WHEN** 接著呼叫 `GET /api/diving-offers?per_page=1&page=1`、`?per_page=1&page=0`、`?per_page=1&page=abc`
+- **THEN** 三次都直接回傳快取結果，不查詢 `diving_offers`
+
 #### Scenario: Provider 異動課程時清除快取
 
 - **WHEN** Provider 成功新增、修改或刪除課程（`POST/PUT/DELETE /api/provider/offers`）

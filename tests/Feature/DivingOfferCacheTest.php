@@ -166,6 +166,22 @@ class DivingOfferCacheTest extends TestCase
         $this->assertSame($second->id, $response->json('data.0.id'));
     }
 
+    public function test_page_values_normalized_to_the_same_number_share_the_same_cache(): void
+    {
+        // key 若用原始 page 字串，page=2abc、2abd… 每種寫法都會各自產生新快取
+        $provider = $this->createApprovedProvider();
+        $this->createOffer($provider, 'Course A');
+        $this->createOffer($provider, 'Course B');
+        $this->createOffer($provider, 'Course C');
+        $this->getJson('/api/diving-offers?per_page=1&page=2abc')->assertOk();
+
+        foreach (['page=1', 'page=0', 'page=abc'] as $query) {
+            $queries = $this->countOfferQueriesWhile(fn () => $this->getJson("/api/diving-offers?per_page=1&{$query}")->assertOk());
+
+            $this->assertSame(0, $queries, $query);
+        }
+    }
+
     // ── 教練異動課程後清除快取 ───────────────────────────────
 
     public function test_provider_creating_an_offer_clears_cached_list(): void

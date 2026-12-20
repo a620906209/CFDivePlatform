@@ -22,6 +22,7 @@
 - [x] 3.2 [整合測試] `DivingOfferCacheTest`：先打 `/api/diving-offers`，再打 `?x=1`、`?x=2`，以 `countOfferQueriesWhile()` 斷言兩次都是 0 次 `diving_offers` 查詢
 - [x] 3.3 [整合測試] `DivingOfferCacheTest`：先打 `?per_page=50`，再打 `?per_page=51`、`?per_page=999`，斷言兩次都是 0 次 `diving_offers` 查詢
 - [x] 3.4 [整合測試] `DivingOfferCacheTest`：3 門課程，先打 `?per_page=1&page=2abc`，再打 `?per_page=1&page=2`，斷言後者 `meta.current_page` 為 2、`data[0].id` 是第 2 頁的課程
+- [x] 3.6 [整合測試] `DivingOfferCacheTest`：3 門課程，先打 `?per_page=1&page=2abc`，再打 `?per_page=1&page=1`、`page=0`、`page=abc`，以 `countOfferQueriesWhile()` 斷言三次都是 0 次 `diving_offers` 查詢（3.4 只能抓到 key 漏掉 page；本項抓 key 誤用原始頁碼字串的回歸）
 - [x] 3.5 [整合測試] 確認 `api-cache-layer` 既有 scenario 的測試仍通過：`test_index_second_identical_request_does_not_query_offers`、`test_index_is_identical_when_served_from_a_serializing_cache`
 
 ## 4. 評價列表 `ReviewController::publicList`
