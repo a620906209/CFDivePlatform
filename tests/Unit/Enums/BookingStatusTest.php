@@ -3,6 +3,7 @@
 namespace Tests\Unit\Enums;
 
 use App\Enums\BookingStatus;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -27,7 +28,7 @@ class BookingStatusTest extends TestCase
         ], $values);
     }
 
-    /** @dataProvider validStringProvider */
+    #[DataProvider('validStringProvider')]
     public function test_from_returns_correct_case(string $value, BookingStatus $expected): void
     {
         $this->assertSame($expected, BookingStatus::from($value));

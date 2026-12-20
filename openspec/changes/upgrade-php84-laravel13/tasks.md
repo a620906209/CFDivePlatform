@@ -15,7 +15,7 @@
 
 ## 3. 升級 Laravel 12
 
-- [ ] 3.1 [後端] `tests/Unit/Enums/BookingStatusTest.php:30`、`tests/Unit/Models/BookingTransitionTest.php:132` 的 `@dataProvider` 改成 `#[DataProvider('...')]`，provider 方法改成 `public static`；完成條件：分別對這兩個檔案跑 `php artisan test <檔案>`，各自的測試數與 assertion 數和 1.1 記下的同檔案基準相同
+- [x] 3.1 [後端] `tests/Unit/Enums/BookingStatusTest.php:30`、`tests/Unit/Models/BookingTransitionTest.php:132` 的 `@dataProvider` 改成 `#[DataProvider('...')]`，provider 方法改成 `public static`；完成條件：分別對這兩個檔案跑 `php artisan test <檔案>`，各自的測試數與 assertion 數和 1.1 記下的同檔案基準相同
 - [ ] 3.2 [後端] `composer.json`：`laravel/framework ^12.0`、`phpunit/phpunit ^11.0`，`composer update -W`；依 Laravel 12 升級指南與錯誤訊息調整 `config/*`、`bootstrap/*`；完成條件：在容器內跑全部測試，通過數與第 2 組相同、沒有新的 deprecation 輸出，commit
 
 ## 4. 升級 Laravel 13
