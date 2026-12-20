@@ -1,5 +1,5 @@
-# 使用官方 PHP 8.2 FPM 鏡像作為基礎
-FROM php:8.2-fpm AS app
+# 使用官方 PHP 8.4 FPM 鏡像作為基礎
+FROM php:8.4-fpm AS app
 
 # 安裝系統依賴
 # 1. 更新套件列表並安裝必要的套件

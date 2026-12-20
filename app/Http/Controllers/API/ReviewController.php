@@ -21,21 +21,21 @@ class ReviewController extends Controller
 
     public function publicList(Request $request, int $offerId)
     {
-        $offer   = DivingOffer::visibleToPublic()->findOrFail($offerId);
-        $user    = $request->user();
+        $offer = DivingOffer::visibleToPublic()->findOrFail($offerId);
+        $user = $request->user();
         $perPage = min((int) $request->query('per_page', 20), 50);
-        $sort    = $request->query('sort', 'helpful');
+        $sort = $request->query('sort', 'helpful');
 
         $query = Review::with('votes')->where('diving_offer_id', $offer->id);
 
         match ($sort) {
-            'rating'  => $query->orderByDesc('rating')->orderByDesc('created_at'),
-            'newest'  => $query->orderByDesc('created_at'),
-            default   => $query->orderByDesc('helpful_count')->orderByDesc('created_at'),
+            'rating' => $query->orderByDesc('rating')->orderByDesc('created_at'),
+            'newest' => $query->orderByDesc('created_at'),
+            default => $query->orderByDesc('helpful_count')->orderByDesc('created_at'),
         };
 
         $paginator = $query->paginate($perPage);
-        $reviews   = $paginator->getCollection();
+        $reviews = $paginator->getCollection();
 
         $memberId = $user?->id;
 
@@ -44,47 +44,49 @@ class ReviewController extends Controller
                 ->selectRaw('rating, COUNT(*) as cnt')
                 ->groupBy('rating')
                 ->pluck('cnt', 'rating');
-            return collect([1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0])->merge($distRaw);
+
+            return collect([1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0])->replace($distRaw)->all();
         });
 
-        $total   = $paginator->total();
+        $total = $paginator->total();
         $average = $total > 0 ? round(
             Review::where('diving_offer_id', $offerId)->avg('rating'), 1
         ) : 0;
 
         $formatted = $reviews->map(function ($r) use ($user, $memberId) {
             $item = [
-                'id'            => $r->id,
+                'id' => $r->id,
                 'reviewer_name' => '匿名潛水者',
-                'rating'        => $r->rating,
-                'comment'       => $r->comment,
+                'rating' => $r->rating,
+                'comment' => $r->comment,
                 'helpful_count' => $r->helpful_count,
-                'is_edited'     => $r->is_edited,
-                'created_at'    => $r->created_at?->toISOString(),
-                'has_voted'     => $memberId
+                'is_edited' => $r->is_edited,
+                'created_at' => $r->created_at?->toISOString(),
+                'has_voted' => $memberId
                     ? $r->votes->contains('member_id', $memberId)
                     : false,
             ];
             if ($user) {
                 $item['is_mine'] = $r->member_id === $memberId;
             }
+
             return $item;
         });
 
         return response()->json([
             'status' => true,
-            'data'   => [
+            'data' => [
                 'summary' => [
-                    'average'      => $average,
-                    'total'        => $total,
+                    'average' => $average,
+                    'total' => $total,
                     'distribution' => $distribution,
                 ],
                 'reviews' => $formatted,
-                'meta'    => [
+                'meta' => [
                     'current_page' => $paginator->currentPage(),
-                    'last_page'    => $paginator->lastPage(),
-                    'per_page'     => $paginator->perPage(),
-                    'total'        => $paginator->total(),
+                    'last_page' => $paginator->lastPage(),
+                    'per_page' => $paginator->perPage(),
+                    'total' => $paginator->total(),
                 ],
             ],
         ]);
@@ -96,20 +98,20 @@ class ReviewController extends Controller
     {
         $data = $request->validate([
             'diving_offer_id' => 'required|integer|exists:diving_offers,id',
-            'rating'          => 'required|integer|min:1|max:5',
-            'comment'         => 'required|string|min:1',
+            'rating' => 'required|integer|min:1|max:5',
+            'comment' => 'required|string|min:1',
         ]);
 
         $memberId = $request->user()->id;
-        $offerId  = $data['diving_offer_id'];
+        $offerId = $data['diving_offer_id'];
 
         // 資格驗證：有 completed booking
         $eligible = Booking::where('member_id', $memberId)
-            ->whereHas('schedule', fn($q) => $q->where('diving_offer_id', $offerId))
+            ->whereHas('schedule', fn ($q) => $q->where('diving_offer_id', $offerId))
             ->where('status', BookingStatus::Completed->value)
             ->exists();
 
-        if (!$eligible) {
+        if (! $eligible) {
             return response()->json(['status' => false, 'message' => '須完成此課程後才能評價'], 403);
         }
 
@@ -121,24 +123,25 @@ class ReviewController extends Controller
         $review = DB::transaction(function () use ($data, $memberId, $offerId) {
             $review = Review::create([
                 'diving_offer_id' => $offerId,
-                'member_id'       => $memberId,
-                'rating'          => $data['rating'],
-                'comment'         => $data['comment'],
+                'member_id' => $memberId,
+                'rating' => $data['rating'],
+                'comment' => $data['comment'],
             ]);
             $this->recalculateOfferRating($offerId);
+
             return $review;
         });
 
         Cache::forget("offer_review_distribution_{$offerId}");
 
         try {
-            $offer    = DivingOffer::with('provider')->findOrFail($offerId);
+            $offer = DivingOffer::with('provider')->findOrFail($offerId);
             $provider = $offer->provider;
             if ($provider) {
                 $provider->notify(new ReviewReceivedNotification($review));
             }
         } catch (\Throwable $e) {
-            Log::error('ReviewReceivedNotification failed: ' . $e->getMessage());
+            Log::error('ReviewReceivedNotification failed: '.$e->getMessage());
         }
 
         return response()->json(['status' => true, 'message' => '評價已送出', 'data' => $this->formatReview($review)], 201);
@@ -152,7 +155,7 @@ class ReviewController extends Controller
         }
 
         $data = $request->validate([
-            'rating'  => 'sometimes|integer|min:1|max:5',
+            'rating' => 'sometimes|integer|min:1|max:5',
             'comment' => 'sometimes|string|min:1',
         ]);
 
@@ -194,7 +197,7 @@ class ReviewController extends Controller
 
     public function toggleHelpful(Request $request, int $id)
     {
-        if (!$request->user()->isMember()) {
+        if (! $request->user()->isMember()) {
             return response()->json(['status' => false, 'message' => '只有會員可以投票'], 403);
         }
 
@@ -237,7 +240,7 @@ class ReviewController extends Controller
             ->first();
 
         DivingOffer::where('id', $offerId)->update([
-            'rating'  => $stats->total > 0 ? $stats->avg_rating : 0,
+            'rating' => $stats->total > 0 ? $stats->avg_rating : 0,
             'reviews' => $stats->total,
         ]);
     }
@@ -245,13 +248,13 @@ class ReviewController extends Controller
     private function formatReview(Review $r): array
     {
         return [
-            'id'            => $r->id,
+            'id' => $r->id,
             'reviewer_name' => '匿名潛水者',
-            'rating'        => $r->rating,
-            'comment'       => $r->comment,
+            'rating' => $r->rating,
+            'comment' => $r->comment,
             'helpful_count' => $r->helpful_count,
-            'is_edited'     => $r->is_edited,
-            'created_at'    => $r->created_at?->toISOString(),
+            'is_edited' => $r->is_edited,
+            'created_at' => $r->created_at?->toISOString(),
         ];
     }
 }
