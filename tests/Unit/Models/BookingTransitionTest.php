@@ -19,8 +19,9 @@ class BookingTransitionTest extends TestCase
 {
     private function bookingWithStatus(BookingStatus $status): Booking
     {
-        $booking = new Booking();
+        $booking = new Booking;
         $booking->status = $status;
+
         return $booking;
     }
 
@@ -146,10 +147,10 @@ class BookingTransitionTest extends TestCase
     public static function terminalStatuses(): array
     {
         return [
-            'completed'          => [BookingStatus::Completed],
-            'rejected'           => [BookingStatus::Rejected],
-            'expired'            => [BookingStatus::Expired],
-            'member_cancelled'   => [BookingStatus::MemberCancelled],
+            'completed' => [BookingStatus::Completed],
+            'rejected' => [BookingStatus::Rejected],
+            'expired' => [BookingStatus::Expired],
+            'member_cancelled' => [BookingStatus::MemberCancelled],
             'provider_cancelled' => [BookingStatus::ProviderCancelled],
         ];
     }
