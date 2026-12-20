@@ -18,6 +18,9 @@
         </include>
     </source>
     <php>
+        <!-- 與正式環境 docker/php/local.ini 一致。Gitea CI 的 Alpine php84 預設只有 128M，
+             全套測試峰值在 L11 時已約 126MB，升級 L13 後在 GD 縮圖測試超過上限而中斷 -->
+        <ini name="memory_limit" value="512M"/>
         <!-- force="true" 全部套用：docker-compose.yml 改用 env_file: 注入 .env 後，
              .env 內所有變數都變成真實環境變數，phpunit 的 env 預設不覆蓋真實環境變數。
              實際生效仍依賴 tests/bootstrap.php 同步寫入 $_SERVER（force="true" 本身
