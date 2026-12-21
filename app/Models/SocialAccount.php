@@ -20,9 +20,6 @@ class SocialAccount extends Model
         'provider',
         'provider_id',
         'provider_email',
-        'access_token',
-        'refresh_token',
-        'expires_in',
     ];
 
     /**

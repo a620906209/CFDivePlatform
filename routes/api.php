@@ -35,6 +35,9 @@ Route::middleware([\Illuminate\Session\Middleware\StartSession::class])->group(f
     Route::get('/auth/google/redirect', [\App\Http\Controllers\API\SocialAuthController::class, 'redirectToGoogle']);
     Route::get('/auth/google/callback', [\App\Http\Controllers\API\SocialAuthController::class, 'handleGoogleCallback']);
 });
+// 以一次性代碼換 token：不需要 session；throttle 加 prefix，避免與登入端點共用同一個「domain + IP」頻率桶
+Route::middleware('throttle:10,1,oauth-exchange')
+    ->post('/auth/google/exchange', [\App\Http\Controllers\API\SocialAuthController::class, 'exchangeGoogleCode']);
 
 // 會員專屬 API（需登入）
 Route::middleware(['auth:sanctum', 'member'])->prefix('member')->group(function () {

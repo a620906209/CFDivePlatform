@@ -13,9 +13,13 @@ const password = ref('')
 const error    = ref('')
 const loading  = ref(false)
 
-const oauthError = route.query.error === 'oauth_failed'
-  ? 'OAuth 授權失敗，請重新嘗試'
-  : ''
+// 只顯示對照表內的固定文字，不把 query 原文渲染到頁面
+const OAUTH_ERROR_MESSAGES = {
+  oauth_failed: 'OAuth 授權失敗，請重新嘗試',
+  oauth_email_exists: '此 Email 已註冊，請改用密碼登入',
+  oauth_email_unverified: '此 Google 帳號的 Email 尚未驗證，無法登入',
+}
+const oauthError = OAUTH_ERROR_MESSAGES[route.query.error] || ''
 
 const successMsg = route.query.registered ? '註冊成功，請登入。' : ''
 
@@ -37,7 +41,12 @@ async function submit() {
 }
 
 function loginWithGoogle() {
-  window.location.href = import.meta.env.VITE_API_URL + '/api/auth/google/redirect'
+  // nonce 留在這個分頁的 sessionStorage；callback 的代碼必須搭配它才能換 token，
+  // 別人塞過來的代碼在這個分頁換不到 token（login CSRF）
+  const bytes = crypto.getRandomValues(new Uint8Array(32))
+  const nonce = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')
+  sessionStorage.setItem('oauth_nonce', nonce)
+  window.location.href = import.meta.env.VITE_API_URL + '/api/auth/google/redirect?nonce=' + nonce
 }
 </script>
 
