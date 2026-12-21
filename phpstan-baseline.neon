@@ -7,6 +7,12 @@ parameters:
 			path: app/Broadcasting/BookingPresenceChannel.php
 
 		-
+			message: '#^Method App\\Broadcasting\\BookingPresenceChannel\:\:join\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Broadcasting/BookingPresenceChannel.php
+
+		-
 			message: '#^Relation ''schedule'' is not found in App\\Models\\Booking model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
@@ -31,10 +37,550 @@ parameters:
 			path: app/Console/Commands/CompleteFinishedBookings.php
 
 		-
+			message: '#^Parameter \#2 \$contents of method Illuminate\\Filesystem\\FilesystemAdapter\:\:put\(\) expects Illuminate\\Http\\File\|Illuminate\\Http\\UploadedFile\|Psr\\Http\\Message\\StreamInterface\|resource\|string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Console/Commands/MigrateStorageToS3.php
+
+		-
+			message: '#^Method App\\Docs\\AdminApiDoc\:\:adminVerificationApprove\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AdminApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AdminApiDoc\:\:adminVerificationIndex\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AdminApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AdminApiDoc\:\:adminVerificationReject\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AdminApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AdminApiDoc\:\:checkMember\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AdminApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AdminApiDoc\:\:checkProvider\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AdminApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AdminApiDoc\:\:completeBookingByAdmin\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AdminApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AdminApiDoc\:\:deleteAdminOffer\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AdminApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AdminApiDoc\:\:deleteAdminReview\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AdminApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AdminApiDoc\:\:getAdminMember\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AdminApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AdminApiDoc\:\:getAdminProvider\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AdminApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AdminApiDoc\:\:getAdminStats\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AdminApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AdminApiDoc\:\:listAdminBookings\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AdminApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AdminApiDoc\:\:listAdminMembers\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AdminApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AdminApiDoc\:\:listAdminOffers\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AdminApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AdminApiDoc\:\:listAdminProviders\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AdminApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AdminApiDoc\:\:listAdminReviews\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AdminApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AdminApiDoc\:\:toggleMemberActive\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AdminApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AdminApiDoc\:\:toggleProviderActive\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AdminApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AuthApiDoc\:\:adminProfile\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AuthApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AuthApiDoc\:\:changeAdminPassword\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AuthApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AuthApiDoc\:\:changeMemberPassword\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AuthApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AuthApiDoc\:\:changeProviderPassword\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AuthApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AuthApiDoc\:\:currentUser\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AuthApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AuthApiDoc\:\:loginAdmin\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AuthApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AuthApiDoc\:\:loginMember\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AuthApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AuthApiDoc\:\:loginProvider\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AuthApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AuthApiDoc\:\:logout\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AuthApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AuthApiDoc\:\:logoutAdmin\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AuthApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AuthApiDoc\:\:logoutMember\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AuthApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AuthApiDoc\:\:logoutProvider\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AuthApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AuthApiDoc\:\:memberProfile\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AuthApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AuthApiDoc\:\:providerProfile\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AuthApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AuthApiDoc\:\:refreshAdmin\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AuthApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AuthApiDoc\:\:refreshMember\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AuthApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AuthApiDoc\:\:refreshProvider\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AuthApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AuthApiDoc\:\:registerMember\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AuthApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AuthApiDoc\:\:registerProvider\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AuthApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AuthApiDoc\:\:updateAdminProfile\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AuthApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AuthApiDoc\:\:updateCoachProfile\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AuthApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AuthApiDoc\:\:updateMemberProfile\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AuthApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AuthSupplementDoc\:\:googleCallback\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AuthSupplementDoc.php
+
+		-
+			message: '#^Method App\\Docs\\AuthSupplementDoc\:\:googleRedirect\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/AuthSupplementDoc.php
+
+		-
+			message: '#^Method App\\Docs\\MemberApiDoc\:\:cancelBooking\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/MemberApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\MemberApiDoc\:\:createBooking\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/MemberApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\MemberApiDoc\:\:createReview\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/MemberApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\MemberApiDoc\:\:deleteNotification\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/MemberApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\MemberApiDoc\:\:deleteReview\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/MemberApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\MemberApiDoc\:\:getMemberBooking\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/MemberApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\MemberApiDoc\:\:getMessageUnreadCounts\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/MemberApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\MemberApiDoc\:\:getUnreadNotificationCount\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/MemberApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\MemberApiDoc\:\:listBookingMessages\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/MemberApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\MemberApiDoc\:\:listMemberBookings\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/MemberApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\MemberApiDoc\:\:listNotifications\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/MemberApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\MemberApiDoc\:\:markAllNotificationsRead\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/MemberApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\MemberApiDoc\:\:markMessagesRead\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/MemberApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\MemberApiDoc\:\:markNotificationRead\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/MemberApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\MemberApiDoc\:\:markReviewHelpful\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/MemberApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\MemberApiDoc\:\:sendBookingMessage\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/MemberApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\MemberApiDoc\:\:updateReview\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/MemberApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\ProviderApiDoc\:\:cancelBookingByProvider\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/ProviderApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\ProviderApiDoc\:\:completeBookingByProvider\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/ProviderApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\ProviderApiDoc\:\:confirmBooking\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/ProviderApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\ProviderApiDoc\:\:createProviderOffer\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/ProviderApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\ProviderApiDoc\:\:createProviderSchedule\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/ProviderApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\ProviderApiDoc\:\:deleteCertification\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/ProviderApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\ProviderApiDoc\:\:deleteOfferCover\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/ProviderApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\ProviderApiDoc\:\:deleteOfferImage\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/ProviderApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\ProviderApiDoc\:\:deleteProviderOffer\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/ProviderApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\ProviderApiDoc\:\:deleteProviderSchedule\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/ProviderApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\ProviderApiDoc\:\:getProviderOffer\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/ProviderApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\ProviderApiDoc\:\:getProviderVerification\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/ProviderApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\ProviderApiDoc\:\:listProviderBookings\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/ProviderApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\ProviderApiDoc\:\:listProviderOffers\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/ProviderApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\ProviderApiDoc\:\:listProviderSchedules\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/ProviderApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\ProviderApiDoc\:\:rejectBooking\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/ProviderApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\ProviderApiDoc\:\:submitVerification\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/ProviderApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\ProviderApiDoc\:\:updateProviderOffer\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/ProviderApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\ProviderApiDoc\:\:updateProviderSchedule\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/ProviderApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\ProviderApiDoc\:\:uploadCertification\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/ProviderApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\ProviderApiDoc\:\:uploadOfferCover\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/ProviderApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\ProviderApiDoc\:\:uploadOfferImages\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/ProviderApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\PublicApiDoc\:\:getDivingOffer\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/PublicApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\PublicApiDoc\:\:listDivingOffers\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/PublicApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\PublicApiDoc\:\:listOfferReviews\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/PublicApiDoc.php
+
+		-
+			message: '#^Method App\\Docs\\PublicApiDoc\:\:listOfferSchedules\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Docs/PublicApiDoc.php
+
+		-
 			message: '#^Offset ''approved''\|''pending''\|''rejected''\|''unsubmitted'' on array\{unsubmitted\: array\{''pending''\}, pending\: array\{''approved'', ''rejected''\}, approved\: array\{''rejected''\}, rejected\: array\{''pending''\}\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
 			path: app/Enums/VerificationStatus.php
+
+		-
+			message: '#^Method App\\Events\\MessageRead\:\:broadcastWith\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Events/MessageRead.php
+
+		-
+			message: '#^Cannot call method toISOString\(\) on Carbon\\Carbon\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Events/MessageSent.php
+
+		-
+			message: '#^Method App\\Events\\MessageSent\:\:broadcastWith\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Events/MessageSent.php
+
+		-
+			message: '#^Method App\\Events\\NotificationCreated\:\:broadcastWith\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Events/NotificationCreated.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$member\.$#'
@@ -46,6 +592,18 @@ parameters:
 			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
 			identifier: property.notFound
 			count: 3
+			path: app/Http/Controllers/API/AdminBookingController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AdminBookingController\:\:complete\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AdminBookingController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AdminBookingController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
 			path: app/Http/Controllers/API/AdminBookingController.php
 
 		-
@@ -61,10 +619,28 @@ parameters:
 			path: app/Http/Controllers/API/AdminBookingController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Review\:\:\$avg_rating\.$#'
-			identifier: property.notFound
+			message: '#^Cannot access property \$role on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
 			count: 1
-			path: app/Http/Controllers/API/AdminReviewController.php
+			path: app/Http/Controllers/API/AdminOfferController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AdminOfferController\:\:checkAdmin\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AdminOfferController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AdminOfferController\:\:destroy\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AdminOfferController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AdminOfferController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AdminOfferController.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Review\:\:\$divingOffer\.$#'
@@ -79,8 +655,26 @@ parameters:
 			path: app/Http/Controllers/API/AdminReviewController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Review\:\:\$total\.$#'
-			identifier: property.notFound
+			message: '#^Cannot access property \$avg_rating on App\\Models\\Review\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/API/AdminReviewController.php
+
+		-
+			message: '#^Cannot access property \$total on App\\Models\\Review\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Http/Controllers/API/AdminReviewController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AdminReviewController\:\:destroy\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AdminReviewController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AdminReviewController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
 			count: 1
 			path: app/Http/Controllers/API/AdminReviewController.php
 
@@ -97,26 +691,116 @@ parameters:
 			path: app/Http/Controllers/API/AdminReviewController.php
 
 		-
+			message: '#^Cannot access property \$role on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/API/AdminStatsController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AdminStatsController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AdminStatsController.php
+
+		-
+			message: '#^Cannot access property \$role on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/API/AdminUserController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AdminUserController\:\:checkAdmin\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AdminUserController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AdminUserController\:\:findUser\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AdminUserController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AdminUserController\:\:member\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AdminUserController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AdminUserController\:\:members\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AdminUserController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AdminUserController\:\:provider\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AdminUserController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AdminUserController\:\:providers\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AdminUserController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AdminUserController\:\:toggleMemberActive\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AdminUserController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AdminUserController\:\:toggleProviderActive\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AdminUserController.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$providerCertifications\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/API/AdminVerificationController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$business_name\.$#'
-			identifier: property.notFound
+			message: '#^Cannot access property \$business_name on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AdminVerificationController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$rejection_reason\.$#'
-			identifier: property.notFound
+			message: '#^Cannot access property \$rejection_reason on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AdminVerificationController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$verification_status\.$#'
-			identifier: property.notFound
+			message: '#^Cannot access property \$verification_status on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/API/AdminVerificationController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AdminVerificationController\:\:approve\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AdminVerificationController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AdminVerificationController\:\:findProviderProfile\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AdminVerificationController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AdminVerificationController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AdminVerificationController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AdminVerificationController\:\:reject\(\) has no return type specified\.$#'
+			identifier: missingType.return
 			count: 1
 			path: app/Http/Controllers/API/AdminVerificationController.php
 
@@ -133,92 +817,236 @@ parameters:
 			path: app/Http/Controllers/API/AdminVerificationController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$address\.$#'
-			identifier: property.notFound
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\User\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/API/AdminVerificationController.php
+
+		-
+			message: '#^Cannot access property \$address on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$business_hours\.$#'
-			identifier: property.notFound
+			message: '#^Cannot access property \$adminProfile on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$business_name\.$#'
-			identifier: property.notFound
+			message: '#^Cannot access property \$business_hours on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$certifications\.$#'
-			identifier: property.notFound
+			message: '#^Cannot access property \$business_name on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$contact_email\.$#'
-			identifier: property.notFound
+			message: '#^Cannot access property \$certifications on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$contact_person\.$#'
-			identifier: property.notFound
+			message: '#^Cannot access property \$contact_email on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$contact_phone\.$#'
-			identifier: property.notFound
+			message: '#^Cannot access property \$contact_person on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$department\.$#'
-			identifier: property.notFound
+			message: '#^Cannot access property \$contact_phone on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$description\.$#'
-			identifier: property.notFound
+			message: '#^Cannot access property \$department on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$dive_sites\.$#'
-			identifier: property.notFound
+			message: '#^Cannot access property \$description on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$facilities\.$#'
-			identifier: property.notFound
+			message: '#^Cannot access property \$dive_sites on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$position\.$#'
-			identifier: property.notFound
+			message: '#^Cannot access property \$email on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Cannot access property \$facilities on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$services\.$#'
-			identifier: property.notFound
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Cannot access property \$name on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Cannot access property \$password on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 8
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Cannot access property \$phone on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Cannot access property \$position on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$social_media\.$#'
-			identifier: property.notFound
+			message: '#^Cannot access property \$providerProfile on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$website\.$#'
-			identifier: property.notFound
+			message: '#^Cannot access property \$role on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 19
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Cannot access property \$services on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Cannot access property \$social_media on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Cannot access property \$website on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Cannot call method createToken\(\) on App\\Models\\User\|null\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Cannot call method currentAccessToken\(\) on App\\Models\\User\|null\.$#'
+			identifier: method.nonObject
+			count: 8
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Cannot call method format\(\) on Carbon\\Carbon\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Cannot call method isAdmin\(\) on App\\Models\\User\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Cannot call method isMember\(\) on App\\Models\\User\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Cannot call method isProvider\(\) on App\\Models\\User\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Cannot call method load\(\) on App\\Models\\User\|null\.$#'
+			identifier: method.nonObject
+			count: 10
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Cannot call method save\(\) on App\\Models\\User\|null\.$#'
+			identifier: method.nonObject
+			count: 7
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Cannot call method save\(\) on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AuthController\:\:adminProfile\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AuthController\:\:changeAdminPassword\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AuthController\:\:changeMemberPassword\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AuthController\:\:changeProviderPassword\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AuthController\:\:checkMember\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AuthController\:\:checkProvider\(\) has no return type specified\.$#'
+			identifier: missingType.return
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
@@ -241,9 +1069,135 @@ parameters:
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
+			message: '#^Method App\\Http\\Controllers\\API\\AuthController\:\:loginAdmin\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AuthController\:\:loginMember\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AuthController\:\:loginProvider\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AuthController\:\:logout\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AuthController\:\:logoutAdmin\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AuthController\:\:logoutMember\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AuthController\:\:logoutProvider\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AuthController\:\:memberProfile\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AuthController\:\:providerProfile\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AuthController\:\:recordLoginFailure\(\) should return int but returns bool\|int\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AuthController\:\:registerMember\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AuthController\:\:registerProvider\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AuthController\:\:updateAdminProfile\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AuthController\:\:updateMemberProfile\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AuthController\:\:updateProviderProfile\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AuthController\:\:user\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
 			identifier: property.notFound
 			count: 2
+			path: app/Http/Controllers/API/BookingMessageController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\User\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/BookingMessageController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\User\>\:\:notify\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/API/BookingMessageController.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 6
+			path: app/Http/Controllers/API/BookingMessageController.php
+
+		-
+			message: '#^Cannot access property \$role on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 5
+			path: app/Http/Controllers/API/BookingMessageController.php
+
+		-
+			message: '#^Parameter \#3 \$sender of class App\\Notifications\\NewBookingMessageNotification constructor expects App\\Models\\User, App\\Models\\User\|null given\.$#'
+			identifier: argument.type
+			count: 1
 			path: app/Http/Controllers/API/BookingMessageController.php
 
 		-
@@ -255,6 +1209,36 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\CourseImage\:\:\$divingOffer\.$#'
 			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/CourseImageController.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Http/Controllers/API/CourseImageController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\CourseImageController\:\:deleteCover\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/CourseImageController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\CourseImageController\:\:deleteImage\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/CourseImageController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\CourseImageController\:\:uploadCover\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/CourseImageController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\CourseImageController\:\:uploadImage\(\) has no return type specified\.$#'
+			identifier: missingType.return
 			count: 1
 			path: app/Http/Controllers/API/CourseImageController.php
 
@@ -271,6 +1255,24 @@ parameters:
 			path: app/Http/Controllers/API/DivingOfferController.php
 
 		-
+			message: '#^Method App\\Http\\Controllers\\API\\DivingOfferController\:\:formatOffer\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/API/DivingOfferController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\DivingOfferController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/DivingOfferController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\DivingOfferController\:\:show\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/DivingOfferController.php
+
+		-
 			message: '#^Relation ''courseImages'' is not found in App\\Models\\DivingOffer model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
@@ -283,13 +1285,19 @@ parameters:
 			path: app/Http/Controllers/API/MemberBookingController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\CourseSchedule\:\:\$divingOffer\.$#'
+			message: '#^Access to an undefined property App\\Models\\CourseSchedule\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\CourseSchedule\>\:\:\$divingOffer\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/API/MemberBookingController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\CourseSchedule\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\CourseSchedule\>\:\:\$divingOffer\.$#'
+			message: '#^Access to an undefined property App\\Models\\CourseSchedule\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\CourseSchedule\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CourseSchedule\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\CourseSchedule\>\:\:\$status\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/API/MemberBookingController.php
@@ -297,6 +1305,72 @@ parameters:
 		-
 			message: '#^Anonymous function has an unused use \$schedule\.$#'
 			identifier: closure.unusedUse
+			count: 1
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\CourseSchedule\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\CourseSchedule\>\:\:remainingSpots\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Cannot access property \$divingOffer on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 4
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Cannot call method remainingSpots\(\) on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\MemberBookingController\:\:destroy\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\MemberBookingController\:\:formatBooking\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\MemberBookingController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\MemberBookingController\:\:show\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\MemberBookingController\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Parameter \#1 \$b of method App\\Http\\Controllers\\API\\MemberBookingController\:\:formatBooking\(\) expects App\\Models\\Booking, App\\Models\\Booking\|null given\.$#'
+			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/API/MemberBookingController.php
 
@@ -313,6 +1387,60 @@ parameters:
 			path: app/Http/Controllers/API/MemberBookingController.php
 
 		-
+			message: '#^Cannot access property \$unreadNotifications on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/API/NotificationController.php
+
+		-
+			message: '#^Cannot call method notifications\(\) on App\\Models\\User\|null\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Http/Controllers/API/NotificationController.php
+
+		-
+			message: '#^Cannot call method toISOString\(\) on Carbon\\Carbon\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/API/NotificationController.php
+
+		-
+			message: '#^Cannot call method unreadNotifications\(\) on App\\Models\\User\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/API/NotificationController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\NotificationController\:\:destroy\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/NotificationController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\NotificationController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/NotificationController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\NotificationController\:\:markAllRead\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/NotificationController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\NotificationController\:\:markRead\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/NotificationController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\NotificationController\:\:unreadCount\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/NotificationController.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$member\.$#'
 			identifier: property.notFound
 			count: 6
@@ -322,6 +1450,54 @@ parameters:
 			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
 			identifier: property.notFound
 			count: 4
+			path: app/Http/Controllers/API/ProviderBookingController.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Http/Controllers/API/ProviderBookingController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\ProviderBookingController\:\:cancel\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/ProviderBookingController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\ProviderBookingController\:\:complete\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/ProviderBookingController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\ProviderBookingController\:\:confirm\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/ProviderBookingController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\ProviderBookingController\:\:formatBooking\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/API/ProviderBookingController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\ProviderBookingController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/ProviderBookingController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\ProviderBookingController\:\:reject\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/ProviderBookingController.php
+
+		-
+			message: '#^Parameter \#1 \$b of method App\\Http\\Controllers\\API\\ProviderBookingController\:\:formatBooking\(\) expects App\\Models\\Booking, App\\Models\\Booking\|null given\.$#'
+			identifier: argument.type
+			count: 1
 			path: app/Http/Controllers/API/ProviderBookingController.php
 
 		-
@@ -337,31 +1513,109 @@ parameters:
 			path: app/Http/Controllers/API/ProviderBookingController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$providerCertifications\.$#'
-			identifier: property.notFound
+			message: '#^Method App\\Http\\Controllers\\API\\ProviderOfferController\:\:destroy\(\) has no return type specified\.$#'
+			identifier: missingType.return
 			count: 1
-			path: app/Http/Controllers/API/ProviderVerificationController.php
+			path: app/Http/Controllers/API/ProviderOfferController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$rejection_reason\.$#'
-			identifier: property.notFound
+			message: '#^Method App\\Http\\Controllers\\API\\ProviderOfferController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
 			count: 1
-			path: app/Http/Controllers/API/ProviderVerificationController.php
+			path: app/Http/Controllers/API/ProviderOfferController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$verification_status\.$#'
-			identifier: property.notFound
+			message: '#^Method App\\Http\\Controllers\\API\\ProviderOfferController\:\:show\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/ProviderOfferController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\ProviderOfferController\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/ProviderOfferController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\ProviderOfferController\:\:update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/ProviderOfferController.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
 			count: 3
 			path: app/Http/Controllers/API/ProviderVerificationController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Review\:\:\$avg_rating\.$#'
-			identifier: property.notFound
+			message: '#^Cannot access property \$providerCertifications on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
 			count: 1
-			path: app/Http/Controllers/API/ReviewController.php
+			path: app/Http/Controllers/API/ProviderVerificationController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Review\:\:\$total\.$#'
+			message: '#^Cannot access property \$providerProfile on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: app/Http/Controllers/API/ProviderVerificationController.php
+
+		-
+			message: '#^Cannot access property \$rejection_reason on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/API/ProviderVerificationController.php
+
+		-
+			message: '#^Cannot access property \$verification_status on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: app/Http/Controllers/API/ProviderVerificationController.php
+
+		-
+			message: '#^Cannot call method providerCertifications\(\) on App\\Models\\User\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/API/ProviderVerificationController.php
+
+		-
+			message: '#^Cannot call method update\(\) on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/API/ProviderVerificationController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\ProviderVerificationController\:\:deleteCertification\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/ProviderVerificationController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\ProviderVerificationController\:\:ensureCertificationsEditable\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/ProviderVerificationController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\ProviderVerificationController\:\:show\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/ProviderVerificationController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\ProviderVerificationController\:\:submit\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/ProviderVerificationController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\ProviderVerificationController\:\:uploadCertification\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/ProviderVerificationController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\DivingOffer\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\DivingOffer\>\:\:\$provider\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/API/ReviewController.php
@@ -375,6 +1629,78 @@ parameters:
 		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:notify\(\)\.$#'
 			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/API/ReviewController.php
+
+		-
+			message: '#^Cannot access property \$avg_rating on App\\Models\\Review\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/API/ReviewController.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 4
+			path: app/Http/Controllers/API/ReviewController.php
+
+		-
+			message: '#^Cannot access property \$total on App\\Models\\Review\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Http/Controllers/API/ReviewController.php
+
+		-
+			message: '#^Cannot call method isMember\(\) on App\\Models\\User\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/API/ReviewController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\ReviewController\:\:destroy\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/ReviewController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\ReviewController\:\:formatReview\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/API/ReviewController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\ReviewController\:\:publicList\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/ReviewController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\ReviewController\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/ReviewController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\ReviewController\:\:toggleHelpful\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/ReviewController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\ReviewController\:\:update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/ReviewController.php
+
+		-
+			message: '#^Parameter \#1 \$num of function round expects float\|int, float\|int\|string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/API/ReviewController.php
+
+		-
+			message: '#^Parameter \#1 \$r of method App\\Http\\Controllers\\API\\ReviewController\:\:formatReview\(\) expects App\\Models\\Review, App\\Models\\Review\|null given\.$#'
+			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/API/ReviewController.php
 
@@ -403,14 +1729,74 @@ parameters:
 			path: app/Http/Controllers/API/ScheduleController.php
 
 		-
+			message: '#^Access to an undefined property App\\Models\\DivingOffer\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\DivingOffer\>\:\:\$provider_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/ScheduleController.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 5
+			path: app/Http/Controllers/API/ScheduleController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\ScheduleController\:\:destroy\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/ScheduleController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\ScheduleController\:\:formatSchedule\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/API/ScheduleController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\ScheduleController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/ScheduleController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\ScheduleController\:\:publicList\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/ScheduleController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\ScheduleController\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/ScheduleController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\ScheduleController\:\:update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/ScheduleController.php
+
+		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\CourseSchedule\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
 			count: 1
 			path: app/Http/Controllers/API/ScheduleController.php
 
 		-
+			message: '#^Parameter \#1 \$s of method App\\Http\\Controllers\\API\\ScheduleController\:\:formatSchedule\(\) expects App\\Models\\CourseSchedule, App\\Models\\CourseSchedule\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/API/ScheduleController.php
+
+		-
 			message: '#^Relation ''divingOffer'' is not found in App\\Models\\CourseSchedule model\.$#'
 			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/API/ScheduleController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\CourseSchedule\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
 			count: 1
 			path: app/Http/Controllers/API/ScheduleController.php
 
@@ -439,6 +1825,42 @@ parameters:
 			path: app/Http/Controllers/API/SocialAuthController.php
 
 		-
+			message: '#^Method App\\Http\\Controllers\\API\\SocialAuthController\:\:handleGoogleCallback\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/SocialAuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\SocialAuthController\:\:redirectToGoogle\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/API/SocialAuthController.php
+
+		-
+			message: '#^Class App\\Models\\AdminProfile uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/AdminProfile.php
+
+		-
+			message: '#^Method App\\Models\\AdminProfile\:\:getPermissions\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/AdminProfile.php
+
+		-
+			message: '#^Method App\\Models\\AdminProfile\:\:setPermissions\(\) has parameter \$permissions with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/AdminProfile.php
+
+		-
+			message: '#^Method App\\Models\\AdminProfile\:\:user\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/AdminProfile.php
+
+		-
 			message: '#^PHPDoc type array of property App\\Models\\AdminProfile\:\:\$casts is not covariant with PHPDoc type array\<string, string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$casts\.$#'
 			identifier: property.phpDocType
 			count: 1
@@ -451,10 +1873,124 @@ parameters:
 			path: app/Models/AdminProfile.php
 
 		-
+			message: '#^Property App\\Models\\AdminProfile\:\:\$casts type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/AdminProfile.php
+
+		-
+			message: '#^Property App\\Models\\AdminProfile\:\:\$fillable type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/AdminProfile.php
+
+		-
+			message: '#^Method App\\Models\\Booking\:\:member\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Booking.php
+
+		-
+			message: '#^Method App\\Models\\Booking\:\:messages\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Booking.php
+
+		-
+			message: '#^Method App\\Models\\Booking\:\:schedule\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Booking.php
+
+		-
 			message: '#^Offset ''completed''\|''confirmed''\|''expired''\|''member_cancelled''\|''pending''\|''provider_cancelled''\|''rejected'' on array\{pending\: array\{''confirmed'', ''rejected'', ''expired'', ''member_cancelled''\}, confirmed\: array\{''completed'', ''member_cancelled'', ''provider_cancelled''\}, completed\: array\{\}, rejected\: array\{\}, expired\: array\{\}, member_cancelled\: array\{\}, provider_cancelled\: array\{\}\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
 			path: app/Models/Booking.php
+
+		-
+			message: '#^Method App\\Models\\BookingMessage\:\:booking\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/BookingMessage.php
+
+		-
+			message: '#^Method App\\Models\\BookingMessage\:\:sender\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/BookingMessage.php
+
+		-
+			message: '#^Method App\\Models\\CourseImage\:\:divingOffer\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/CourseImage.php
+
+		-
+			message: '#^Method App\\Models\\CourseSchedule\:\:bookings\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/CourseSchedule.php
+
+		-
+			message: '#^Method App\\Models\\CourseSchedule\:\:divingOffer\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/CourseSchedule.php
+
+		-
+			message: '#^Method App\\Models\\CourseSchedule\:\:provider\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/CourseSchedule.php
+
+		-
+			message: '#^Method App\\Models\\CourseSchedule\:\:startTime\(\) return type with generic class Illuminate\\Database\\Eloquent\\Casts\\Attribute does not specify its types\: TGet, TSet$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/CourseSchedule.php
+
+		-
+			message: '#^Method App\\Models\\DivingOffer\:\:courseImages\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/DivingOffer.php
+
+		-
+			message: '#^Method App\\Models\\DivingOffer\:\:provider\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/DivingOffer.php
+
+		-
+			message: '#^Method App\\Models\\DivingOffer\:\:reviews\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/DivingOffer.php
+
+		-
+			message: '#^Method App\\Models\\DivingOffer\:\:schedules\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/DivingOffer.php
+
+		-
+			message: '#^Method App\\Models\\DivingOffer\:\:scopeVisibleToPublic\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/DivingOffer.php
+
+		-
+			message: '#^Method App\\Models\\DivingOffer\:\:scopeVisibleToPublic\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/DivingOffer.php
+
+		-
+			message: '#^Class App\\Models\\MemberProfile uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/MemberProfile.php
 
 		-
 			message: '#^Class App\\Models\\Subscription not found\.$#'
@@ -463,8 +1999,32 @@ parameters:
 			path: app/Models/MemberProfile.php
 
 		-
+			message: '#^Method App\\Models\\MemberProfile\:\:activeSubscription\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/MemberProfile.php
+
+		-
 			message: '#^Method App\\Models\\MemberProfile\:\:getAge\(\) should return int\|null but returns float\.$#'
 			identifier: return.type
+			count: 1
+			path: app/Models/MemberProfile.php
+
+		-
+			message: '#^Method App\\Models\\MemberProfile\:\:providers\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/MemberProfile.php
+
+		-
+			message: '#^Method App\\Models\\MemberProfile\:\:subscriptions\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/MemberProfile.php
+
+		-
+			message: '#^Method App\\Models\\MemberProfile\:\:user\(\) has no return type specified\.$#'
+			identifier: missingType.return
 			count: 1
 			path: app/Models/MemberProfile.php
 
@@ -505,10 +2065,106 @@ parameters:
 			path: app/Models/MemberProfile.php
 
 		-
+			message: '#^Property App\\Models\\MemberProfile\:\:\$casts type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/MemberProfile.php
+
+		-
+			message: '#^Property App\\Models\\MemberProfile\:\:\$fillable type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/MemberProfile.php
+
+		-
+			message: '#^Unable to resolve the template type TIntermediateModel in call to method Illuminate\\Database\\Eloquent\\Model\:\:hasManyThrough\(\)$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Models/MemberProfile.php
+
+		-
+			message: '#^Unable to resolve the template type TRelatedModel in call to method Illuminate\\Database\\Eloquent\\Model\:\:hasMany\(\)$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Models/MemberProfile.php
+
+		-
+			message: '#^Unable to resolve the template type TRelatedModel in call to method Illuminate\\Database\\Eloquent\\Model\:\:hasOne\(\)$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Models/MemberProfile.php
+
+		-
+			message: '#^Method App\\Models\\ProviderCertification\:\:user\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/ProviderCertification.php
+
+		-
+			message: '#^Method App\\Models\\ProviderProfile\:\:user\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/ProviderProfile.php
+
+		-
 			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\ProviderProfile\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
 			identifier: property.phpDocType
 			count: 1
 			path: app/Models/ProviderProfile.php
+
+		-
+			message: '#^Method App\\Models\\Review\:\:divingOffer\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Review.php
+
+		-
+			message: '#^Method App\\Models\\Review\:\:edit\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Review.php
+
+		-
+			message: '#^Method App\\Models\\Review\:\:member\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Review.php
+
+		-
+			message: '#^Method App\\Models\\Review\:\:votes\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Review.php
+
+		-
+			message: '#^Method App\\Models\\ReviewEdit\:\:review\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/ReviewEdit.php
+
+		-
+			message: '#^Method App\\Models\\ReviewVote\:\:member\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/ReviewVote.php
+
+		-
+			message: '#^Method App\\Models\\ReviewVote\:\:review\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/ReviewVote.php
+
+		-
+			message: '#^Class App\\Models\\SocialAccount uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/SocialAccount.php
+
+		-
+			message: '#^Method App\\Models\\SocialAccount\:\:user\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/SocialAccount.php
 
 		-
 			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\SocialAccount\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
@@ -526,6 +2182,60 @@ parameters:
 			message: '#^Class App\\Models\\Subscription not found\.$#'
 			identifier: class.notFound
 			count: 2
+			path: app/Models/User.php
+
+		-
+			message: '#^Class App\\Models\\User uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Method App\\Models\\User\:\:activeSubscription\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasOne does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Method App\\Models\\User\:\:adminProfile\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasOne does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Method App\\Models\\User\:\:memberProfile\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasOne does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Method App\\Models\\User\:\:members\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany does not specify its types\: TRelatedModel, TDeclaringModel, TPivotModel, TAccessor \(2\-4 required\)$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Method App\\Models\\User\:\:providerCertifications\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Method App\\Models\\User\:\:providerProfile\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasOne does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Method App\\Models\\User\:\:providers\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany does not specify its types\: TRelatedModel, TDeclaringModel, TPivotModel, TAccessor \(2\-4 required\)$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Method App\\Models\\User\:\:subscriptions\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
 			path: app/Models/User.php
 
 		-
@@ -553,9 +2263,33 @@ parameters:
 			path: app/Models/User.php
 
 		-
+			message: '#^Unable to resolve the template type TRelatedModel in call to method Illuminate\\Database\\Eloquent\\Model\:\:hasMany\(\)$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Unable to resolve the template type TRelatedModel in call to method Illuminate\\Database\\Eloquent\\Model\:\:hasOne\(\)$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Models/User.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
 			identifier: property.notFound
 			count: 4
+			path: app/Notifications/BookingCancelledNotification.php
+
+		-
+			message: '#^Method App\\Notifications\\BookingCancelledNotification\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Notifications/BookingCancelledNotification.php
+
+		-
+			message: '#^Method App\\Notifications\\BookingCancelledNotification\:\:via\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
 			path: app/Notifications/BookingCancelledNotification.php
 
 		-
@@ -565,9 +2299,33 @@ parameters:
 			path: app/Notifications/BookingCompletedNotification.php
 
 		-
+			message: '#^Method App\\Notifications\\BookingCompletedNotification\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Notifications/BookingCompletedNotification.php
+
+		-
+			message: '#^Method App\\Notifications\\BookingCompletedNotification\:\:via\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Notifications/BookingCompletedNotification.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
 			identifier: property.notFound
 			count: 4
+			path: app/Notifications/BookingConfirmedNotification.php
+
+		-
+			message: '#^Method App\\Notifications\\BookingConfirmedNotification\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Notifications/BookingConfirmedNotification.php
+
+		-
+			message: '#^Method App\\Notifications\\BookingConfirmedNotification\:\:via\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
 			path: app/Notifications/BookingConfirmedNotification.php
 
 		-
@@ -577,13 +2335,103 @@ parameters:
 			path: app/Notifications/BookingCreatedNotification.php
 
 		-
+			message: '#^Method App\\Notifications\\BookingCreatedNotification\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Notifications/BookingCreatedNotification.php
+
+		-
+			message: '#^Method App\\Notifications\\BookingCreatedNotification\:\:via\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Notifications/BookingCreatedNotification.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
 			identifier: property.notFound
 			count: 4
 			path: app/Notifications/BookingRejectedNotification.php
 
 		-
+			message: '#^Method App\\Notifications\\BookingRejectedNotification\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Notifications/BookingRejectedNotification.php
+
+		-
+			message: '#^Method App\\Notifications\\BookingRejectedNotification\:\:via\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Notifications/BookingRejectedNotification.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/NewBookingMessageNotification.php
+
+		-
+			message: '#^Method App\\Notifications\\NewBookingMessageNotification\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Notifications/NewBookingMessageNotification.php
+
+		-
+			message: '#^Method App\\Notifications\\NewBookingMessageNotification\:\:via\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Notifications/NewBookingMessageNotification.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/ProviderVerificationApprovedNotification.php
+
+		-
+			message: '#^Method App\\Notifications\\ProviderVerificationApprovedNotification\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Notifications/ProviderVerificationApprovedNotification.php
+
+		-
+			message: '#^Method App\\Notifications\\ProviderVerificationApprovedNotification\:\:via\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Notifications/ProviderVerificationApprovedNotification.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/ProviderVerificationRejectedNotification.php
+
+		-
+			message: '#^Method App\\Notifications\\ProviderVerificationRejectedNotification\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Notifications/ProviderVerificationRejectedNotification.php
+
+		-
+			message: '#^Method App\\Notifications\\ProviderVerificationRejectedNotification\:\:via\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Notifications/ProviderVerificationRejectedNotification.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\Review\:\:\$divingOffer\.$#'
 			identifier: property.notFound
+			count: 1
+			path: app/Notifications/ReviewReceivedNotification.php
+
+		-
+			message: '#^Method App\\Notifications\\ReviewReceivedNotification\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Notifications/ReviewReceivedNotification.php
+
+		-
+			message: '#^Method App\\Notifications\\ReviewReceivedNotification\:\:via\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
 			count: 1
 			path: app/Notifications/ReviewReceivedNotification.php
