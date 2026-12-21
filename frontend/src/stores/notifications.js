@@ -9,9 +9,7 @@ export const useNotificationStore = defineStore('notifications', () => {
   const isOpen        = ref(false)
 
   let intervalId         = null
-  let currentInterval    = null
   let visibilityHandler  = null
-  let privateChannel     = null   // 訂閱 private user channel 用
 
   async function fetchUnreadCount() {
     try {
@@ -48,7 +46,6 @@ export const useNotificationStore = defineStore('notifications', () => {
   function restartInterval() {
     if (intervalId) clearInterval(intervalId)
     const ms = getInterval()
-    currentInterval = ms
     intervalId = setInterval(fetchUnreadCount, ms)
   }
 
@@ -90,7 +87,7 @@ export const useNotificationStore = defineStore('notifications', () => {
     if (!userId) return
     stopRealtime()   // 防止重複訂閱
     realtimeUserId = userId
-    privateChannel = echo
+    echo
       .private(`App.Models.User.${userId}`)
       .listen('.notification.created', () => {
         fetchUnreadCount()
@@ -101,7 +98,6 @@ export const useNotificationStore = defineStore('notifications', () => {
     if (realtimeUserId) {
       echo.leave(`App.Models.User.${realtimeUserId}`)
       realtimeUserId = null
-      privateChannel = null
     }
   }
 
