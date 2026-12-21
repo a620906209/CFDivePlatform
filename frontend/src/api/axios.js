@@ -36,7 +36,8 @@ api.interceptors.response.use(
     const isAuthEndpoint =
       config.url.includes('/login') ||
       config.url.includes('/register') ||
-      config.url.includes('/refresh')
+      config.url.includes('/refresh') ||
+      config.url.includes('/auth/google/exchange')
 
     if (status !== 401 || isAuthEndpoint || config._retry) {
       return Promise.reject(error)

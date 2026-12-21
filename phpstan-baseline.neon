@@ -1759,38 +1759,8 @@ parameters:
 			path: app/Http/Controllers/API/ScheduleController.php
 
 		-
-			message: '#^Access to an undefined property Laravel\\Socialite\\Contracts\\User\:\:\$token\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/API/SocialAuthController.php
-
-		-
 			message: '#^Call to an undefined method Laravel\\Socialite\\Contracts\\Provider\:\:scopes\(\)\.$#'
 			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/API/SocialAuthController.php
-
-		-
-			message: '#^Cannot access property \$role on App\\Models\\User\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Controllers/API/SocialAuthController.php
-
-		-
-			message: '#^Cannot call method createToken\(\) on App\\Models\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/API/SocialAuthController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\API\\SocialAuthController\:\:handleGoogleCallback\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/API/SocialAuthController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\API\\SocialAuthController\:\:redirectToGoogle\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: app/Http/Controllers/API/SocialAuthController.php
 

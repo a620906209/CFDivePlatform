@@ -1,18 +1,31 @@
 <script setup>
 import { onMounted } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import api from '../api/axios'
 
 const router = useRouter()
-const route  = useRoute()
 const auth   = useAuthStore()
 
 onMounted(async () => {
-  const token = new URLSearchParams(window.location.hash.substring(1)).get('token')
-  const error = route.query.error
+  const code  = new URLSearchParams(window.location.hash.substring(1)).get('code')
+  const nonce = sessionStorage.getItem('oauth_nonce')
 
-  if (error || !token) {
+  // nonce 只能用一次；代碼也不留在網址列與瀏覽器歷史
+  sessionStorage.removeItem('oauth_nonce')
+  history.replaceState({}, '', '/auth/callback')
+
+  // 不接受網址直接帶 token：只有本分頁發起的登入（持有 nonce）才能換到 token
+  if (!code || !nonce) {
+    router.push('/login?error=oauth_failed')
+    return
+  }
+
+  let token
+  try {
+    const res = await api.post('/auth/google/exchange', { code, nonce })
+    token = res.data.data.token
+  } catch {
     router.push('/login?error=oauth_failed')
     return
   }
@@ -26,8 +39,6 @@ onMounted(async () => {
     auth.setAuth(null, token)
   }
 
-  // 清除 URL 上的 token
-  history.replaceState({}, '', '/auth/callback')
   router.push('/courses')
 })
 </script>
