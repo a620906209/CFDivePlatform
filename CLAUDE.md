@@ -202,7 +202,11 @@
 - 遠端：`vps`（自架 Gitea，PR 與部署）為主；`origin`（GitHub）為鏡像，非必要不需推送
 - 分支前綴：`feat/`、`fix/`、`chore/`、`docs/`、`security/`、`test/`、`perf/`；kebab-case 英文
 - Commit：`type(scope): 繁體中文描述`，type 同分支前綴（另有 `ci`、`refactor`）
-- OpenSpec 變更分成獨立 PR：change 規劃、實作、歸檔各自一個 PR，不混在一起
+- OpenSpec 變更的 PR 切分依規模決定：
+  - **預設**：規劃、實作、歸檔放在同一個 PR，但必須是分開的 commit（規劃 → 實作 → style → 歸檔），方便逐段審查
+  - **規劃獨立成一個 PR**（先確認規格再實作），符合任一條件時：migration／資料結構變更、改變認證授權模型、涉及部署／Docker／CI、同時修改 3 個以上 capability、spec-reviewer 或 design-hardener 回 FAIL 需要討論
+  - **歸檔獨立成一個 PR**：tasks 含 merge 後才能做的正式環境驗證時，等驗證完成再歸檔
+  - 不確定屬於哪一種時，先問使用者
 - 功能分支推送到 `vps` 後由使用者在 Gitea 開 PR 並合併；合併後再 `git checkout master && git pull vps master`，並刪除本機分支
 - 不要在輸出或 commit 中顯示 remote URL（`git remote -v` 的輸出可能含有憑證）
 
