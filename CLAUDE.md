@@ -135,7 +135,7 @@ MSYS_NO_PATHCONV=1 docker run --rm --entrypoint "" \
 **問題**
 
 - **輸入驗證**：外部輸入在哪一層驗證？有沒有直接拼接進 SQL 或 shell 指令？
-- **資料庫**：是否使用 Eloquent / Query Builder？有沒有 N+1 風險？多表寫入是否在 transaction 內？
+- **資料庫**：是否使用 Eloquent / Query Builder？多表寫入是否在 transaction 內？（N+1 由 `preventLazyLoading` 在非正式環境直接拋例外；列表類的測試至少建立 2 筆資料才觸發得到）
 - **權限**：需要什麼權限？檢查在哪一層？有沒有可能被未授權使用者觸發？
 - **前端**：有沒有直接將使用者輸入渲染進 DOM？API 呼叫有沒有帶正確的 Auth Header？
 - **輸出**：回應或 log 是否可能帶出密碼、雜湊、token 等機敏資料？
@@ -167,12 +167,25 @@ MSYS_NO_PATHCONV=1 docker run --rm --entrypoint "" \
   - 新增欄位：設為 nullable 或給 default；在既有資料表加 `NOT NULL` 欄位必須有 default
   - 新程式碼在 migration 完成前就會執行，讀寫新欄位／新資料表的路徑不能讓整個請求失敗；做不到時，先單獨部署 migration，再部署使用它的程式碼
   - 刪除欄位或資料表：分兩次部署——第一次移除所有使用處，第二次才刪
-  - 改名欄位、改型別或縮小長度：視同「新增 + 搬資料 + 切換 + 刪除」，至少分兩次部署；不要用 `renameColumn` 一次完成
+  - 改名欄位、改型別或縮小長度（**enum 增減值也算**，MySQL 會執行 `ALTER TABLE`）：視同「新增 + 搬資料 + 切換 + 刪除」，至少分兩次部署；不要用 `renameColumn` 一次完成
 - **一個 migration 只做一件 schema 變更**：MySQL 的 DDL 會隱式 commit，不能包在 transaction 裡回滾；一個檔案做多件事，中途失敗會留下做一半的 schema，需要人工修復
 - **資料搬移必須可重跑**（idempotent）：失敗後重新部署要能從中途繼續，不會重複寫入或覆蓋
 - **破壞性 migration**（刪除、改名、改型別、會更新既有資料）：PR 描述必須標明，並在 merge 前由使用者在 VPS 手動備份（`mysqldump`）；不確定是否破壞性時，視為破壞性
-- **驗證**：測試用 SQLite，不能證明 migration 在 MySQL 上可行（enum、改欄位、外鍵、索引長度行為都不同）；含 migration 的變更必須在本機 MySQL 容器實際跑一次 `migrate`，並確認 `down()` 能執行，再提 PR
+- **驗證**：測試用 SQLite，不能證明 migration 在 MySQL 上可行（enum、改欄位、外鍵、索引長度行為都不同）。含 migration 的變更，提 PR 前必須執行：
+  ```bash
+  bash docker/check-migrations.sh [N]   # N = 本次新增的 migration 數量，預設 1
+  ```
+  腳本會建立一次性的 MySQL 8.0 容器（tmpfs，結束即刪），依序執行 migrate → rollback N 步 → 再 migrate；不讀 `.env`，也不會連到開發或正式資料庫。**不要自行組指令連其他資料庫**
+- `down()` 只用於本機回滾與上面的驗證；正式環境部署**永遠不會執行** `down()`，不能把它當成上線失敗時的安全網
 - 含 migration 的 change，規劃必須獨立成一個 PR（見「Git 與 PR 流程」），且需經過 `design-hardener`
+
+### Queue 與自動部署
+
+部署前已排入佇列的任務，會在部署後由新程式碼反序列化執行（目前是 `ShouldQueue` 的 Notification，`app/Notifications/`）：
+
+- 已上線的 queued 類別（Job、Notification、Listener、Mailable）禁止改名或搬 namespace，也不可移除或改變建構子參數、屬性的型別
+- 需要變更時，新增一個類別；舊類別保留至少一次部署，確認佇列中已無舊任務再刪除
+- 可以新增屬性，但必須在類別上宣告預設值：舊 payload 反序列化時**不會呼叫建構子**，constructor promotion 的參數預設值不會生效，沒有預設值的型別屬性會是未初始化狀態
 
 ---
 
