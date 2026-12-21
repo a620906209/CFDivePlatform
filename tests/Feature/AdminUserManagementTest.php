@@ -33,6 +33,7 @@ class AdminUserManagementTest extends TestCase
     {
         $member = User::factory()->create(['role' => 'member']);
         MemberProfile::create(['user_id' => $member->id]);
+
         return $member;
     }
 
@@ -40,6 +41,7 @@ class AdminUserManagementTest extends TestCase
     {
         $provider = User::factory()->create(['role' => 'provider']);
         ProviderProfile::create(['user_id' => $provider->id, 'verification_status' => $verificationStatus]);
+
         return $provider;
     }
 
@@ -47,8 +49,8 @@ class AdminUserManagementTest extends TestCase
 
     public function test_admin_lists_members_only(): void
     {
-        $admin    = $this->makeAdmin();
-        $member   = $this->makeMember();
+        $admin = $this->makeAdmin();
+        $member = $this->makeMember();
         $provider = $this->makeProvider();
 
         $response = $this->actingAs($admin)->getJson('/api/admin/members');
@@ -62,8 +64,8 @@ class AdminUserManagementTest extends TestCase
 
     public function test_admin_lists_providers_only(): void
     {
-        $admin    = $this->makeAdmin();
-        $member   = $this->makeMember();
+        $admin = $this->makeAdmin();
+        $member = $this->makeMember();
         $provider = $this->makeProvider();
 
         $response = $this->actingAs($admin)->getJson('/api/admin/providers');
@@ -79,7 +81,7 @@ class AdminUserManagementTest extends TestCase
 
     public function test_admin_toggles_member_active_status(): void
     {
-        $admin  = $this->makeAdmin();
+        $admin = $this->makeAdmin();
         // is_active 預設由 DB 決定，factory 不設值；直接測試 toggle 的翻轉效果
         $member = User::factory()->create(['role' => 'member', 'is_active' => true]);
 
@@ -89,7 +91,7 @@ class AdminUserManagementTest extends TestCase
             ->assertJsonPath('data.is_active', false);
 
         $this->assertDatabaseHas('users', [
-            'id'        => $member->id,
+            'id' => $member->id,
             'is_active' => false,
         ]);
     }
@@ -100,13 +102,13 @@ class AdminUserManagementTest extends TestCase
     {
         return DivingOffer::create([
             'provider_id' => $provider->id,
-            'title'       => $title,
-            'location'    => 'Test',
-            'spot'        => 'Test Spot',
-            'price'       => 1000,
-            'region'      => '南部',
-            'rating'      => 0,
-            'reviews'     => 0,
+            'title' => $title,
+            'location' => 'Test',
+            'spot' => 'Test Spot',
+            'price' => 1000,
+            'region' => '南部',
+            'rating' => 0,
+            'reviews' => 0,
         ]);
     }
 
@@ -145,7 +147,7 @@ class AdminUserManagementTest extends TestCase
 
     public function test_deactivating_provider_flushes_cached_public_list_immediately_and_reactivation_restores(): void
     {
-        $admin    = $this->makeAdmin();
+        $admin = $this->makeAdmin();
         $provider = $this->makeProvider('approved');
         $this->makeOfferFor($provider, 'Cached Course');
 
@@ -162,9 +164,9 @@ class AdminUserManagementTest extends TestCase
     public function test_cache_flush_failure_does_not_affect_toggle_result(): void
     {
         Exceptions::fake();
-        $admin    = $this->makeAdmin();
+        $admin = $this->makeAdmin();
         $provider = $this->makeProvider('approved');
-        $offer    = $this->makeOfferFor($provider, 'Stale Course');
+        $offer = $this->makeOfferFor($provider, 'Stale Course');
         $provider->createToken('a');
         $this->assertContains('Stale Course', $this->publicTitles());
 
@@ -196,11 +198,11 @@ class AdminUserManagementTest extends TestCase
 
     public function test_cache_is_flushed_only_after_status_change_is_committed(): void
     {
-        $admin      = $this->makeAdmin();
-        $provider   = $this->makeProvider('approved');
-        $baseLevel  = DB::transactionLevel();
-        $expected   = [];
-        $calls      = 0;
+        $admin = $this->makeAdmin();
+        $provider = $this->makeProvider('approved');
+        $baseLevel = DB::transactionLevel();
+        $expected = [];
+        $calls = 0;
 
         $this->partialMock(AccountStatusService::class, function ($mock) use ($provider, $baseLevel, &$expected, &$calls) {
             $mock->shouldAllowMockingProtectedMethods()
@@ -225,11 +227,11 @@ class AdminUserManagementTest extends TestCase
 
     public function test_non_admin_cannot_toggle_active_status(): void
     {
-        $member   = $this->makeMember();
+        $member = $this->makeMember();
         $provider = $this->makeProvider('approved');
         $member->createToken('a');
         $provider->createToken('a');
-        $memberAuth   = $this->makeMember();
+        $memberAuth = $this->makeMember();
         $providerAuth = $this->makeProvider();
 
         $targets = ["/api/admin/members/{$member->id}/toggle-active", "/api/admin/providers/{$provider->id}/toggle-active"];
@@ -257,7 +259,7 @@ class AdminUserManagementTest extends TestCase
 
     public function test_admin_approves_provider_verification(): void
     {
-        $admin    = $this->makeAdmin();
+        $admin = $this->makeAdmin();
         $provider = $this->makeProvider(verificationStatus: 'pending');
 
         $this->actingAs($admin)
@@ -266,7 +268,7 @@ class AdminUserManagementTest extends TestCase
             ->assertJsonPath('status', true);
 
         $this->assertDatabaseHas('provider_profiles', [
-            'user_id'             => $provider->id,
+            'user_id' => $provider->id,
             'verification_status' => 'approved',
         ]);
     }

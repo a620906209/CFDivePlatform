@@ -109,7 +109,7 @@
 ## 5. 整體驗證
 
 - [x] 5.1 [整合測試] 在容器中執行完整的 `php artisan test`，全部通過，且沒有被跳過的測試
-- [ ] 5.2 [後端] 對本次改到的 PHP 檔案逐檔執行 `./vendor/bin/pint --test`；有格式變動時另開 `style:` commit
+- [x] 5.2 [後端] 對本次改到的 PHP 檔案逐檔執行 `./vendor/bin/pint --test`；有格式變動時另開 `style:` commit
 - [x] 5.3 [後端] 執行 `./vendor/bin/phpstan analyse --memory-limit=1G` 通過，不新增 ignore，也不重新產生 baseline
 - [x] 5.4 [後端] 執行 `composer audit --abandoned=ignore` 與 `npm --prefix frontend audit --audit-level=high`，沒有新的漏洞
 - [x] 5.5 [後端] `openspec validate enforce-account-deactivation --strict` 通過

@@ -24,7 +24,7 @@ class DivingOfferVisibilityTest extends TestCase
         $provider = User::factory()->create(['role' => 'provider']);
 
         ProviderProfile::create([
-            'user_id'     => $provider->id,
+            'user_id' => $provider->id,
             'verification_status' => $isVerified ? 'approved' : 'unsubmitted',
         ]);
 
@@ -35,13 +35,13 @@ class DivingOfferVisibilityTest extends TestCase
     {
         return DivingOffer::create([
             'provider_id' => $providerId,
-            'title'       => $title,
-            'location'    => 'Test',
-            'spot'        => 'Test Spot',
-            'price'       => 1000,
-            'region'      => '南部',
-            'rating'      => 0,
-            'reviews'     => 0,
+            'title' => $title,
+            'location' => 'Test',
+            'spot' => 'Test Spot',
+            'price' => 1000,
+            'region' => '南部',
+            'rating' => 0,
+            'reviews' => 0,
         ]);
     }
 
@@ -154,8 +154,8 @@ class DivingOfferVisibilityTest extends TestCase
     public static function nonApprovedStateProvider(): array
     {
         return [
-            'pending'    => ['pending'],
-            'rejected'   => ['rejected'],
+            'pending' => ['pending'],
+            'rejected' => ['rejected'],
             'no profile' => [null],
         ];
     }

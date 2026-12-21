@@ -45,7 +45,7 @@ class BookingLifecycleTest extends TestCase
         $provider = User::factory()->create(['role' => 'provider']);
 
         ProviderProfile::create([
-            'user_id'     => $provider->id,
+            'user_id' => $provider->id,
             'verification_status' => $isVerified ? 'approved' : 'unsubmitted',
         ]);
 
@@ -56,37 +56,37 @@ class BookingLifecycleTest extends TestCase
     {
         return DivingOffer::create([
             'provider_id' => $provider->id,
-            'title'       => 'Lifecycle Course',
-            'location'    => 'Test',
-            'spot'        => 'Test Spot',
-            'price'       => 1000,
-            'region'      => '南部',
-            'rating'      => 0,
-            'reviews'     => 0,
+            'title' => 'Lifecycle Course',
+            'location' => 'Test',
+            'spot' => 'Test Spot',
+            'price' => 1000,
+            'region' => '南部',
+            'rating' => 0,
+            'reviews' => 0,
         ]);
     }
 
     private function makeSchedule(DivingOffer $offer, array $attributes = []): CourseSchedule
     {
         return CourseSchedule::create(array_merge([
-            'diving_offer_id'      => $offer->id,
-            'provider_id'          => $offer->provider_id,
-            'scheduled_date'       => now()->addDays(7)->toDateString(),
-            'start_time'           => '09:00',
-            'max_participants'     => 4,
+            'diving_offer_id' => $offer->id,
+            'provider_id' => $offer->provider_id,
+            'scheduled_date' => now()->addDays(7)->toDateString(),
+            'start_time' => '09:00',
+            'max_participants' => 4,
             'current_participants' => 0,
-            'status'               => ScheduleStatus::Open,
+            'status' => ScheduleStatus::Open,
         ], $attributes));
     }
 
     private function makeBooking(User $member, CourseSchedule $schedule, BookingStatus $status, int $participants = 1): Booking
     {
         return Booking::create([
-            'schedule_id'  => $schedule->id,
-            'member_id'    => $member->id,
+            'schedule_id' => $schedule->id,
+            'member_id' => $member->id,
             'participants' => $participants,
-            'total_price'  => 1000 * $participants,
-            'status'       => $status,
+            'total_price' => 1000 * $participants,
+            'status' => $status,
         ]);
     }
 
@@ -96,10 +96,10 @@ class BookingLifecycleTest extends TestCase
     {
         $provider = $this->makeProvider();
         $schedule = $this->makeSchedule($this->makeOffer($provider));
-        $member   = $this->makeMember();
+        $member = $this->makeMember();
 
         $response = $this->actingAs($member)->postJson('/api/member/bookings', [
-            'schedule_id'  => $schedule->id,
+            'schedule_id' => $schedule->id,
             'participants' => 2,
         ]);
 
@@ -114,11 +114,11 @@ class BookingLifecycleTest extends TestCase
     {
         $provider = $this->makeProvider();
         $schedule = $this->makeSchedule($this->makeOffer($provider));
-        $member   = $this->makeMember();
+        $member = $this->makeMember();
         $this->makeBooking($member, $schedule, BookingStatus::Pending);
 
         $this->actingAs($member)->postJson('/api/member/bookings', [
-            'schedule_id'  => $schedule->id,
+            'schedule_id' => $schedule->id,
             'participants' => 1,
         ])->assertStatus(422);
     }
@@ -127,12 +127,12 @@ class BookingLifecycleTest extends TestCase
     {
         $provider = $this->makeProvider();
         $schedule = $this->makeSchedule($this->makeOffer($provider), [
-            'max_participants'     => 4,
+            'max_participants' => 4,
             'current_participants' => 3,
         ]);
 
         $this->actingAs($this->makeMember())->postJson('/api/member/bookings', [
-            'schedule_id'  => $schedule->id,
+            'schedule_id' => $schedule->id,
             'participants' => 2,
         ])->assertStatus(422);
     }
@@ -145,7 +145,7 @@ class BookingLifecycleTest extends TestCase
         ]);
 
         $this->actingAs($this->makeMember())->postJson('/api/member/bookings', [
-            'schedule_id'  => $schedule->id,
+            'schedule_id' => $schedule->id,
             'participants' => 1,
         ])->assertStatus(422);
     }
@@ -155,13 +155,13 @@ class BookingLifecycleTest extends TestCase
     public function test_cannot_book_unverified_provider_course_via_schedule_id(): void
     {
         $unverified = $this->makeProvider(isVerified: false);
-        $schedule   = $this->makeSchedule($this->makeOffer($unverified));
+        $schedule = $this->makeSchedule($this->makeOffer($unverified));
 
         $this->actingAs($this->makeMember())->postJson('/api/member/bookings', [
-            'schedule_id'  => $schedule->id,
+            'schedule_id' => $schedule->id,
             'participants' => 1,
         ])->assertStatus(422)
-          ->assertJsonPath('message', '此課程目前不開放預約');
+            ->assertJsonPath('message', '此課程目前不開放預約');
 
         $this->assertSame(0, Booking::count());
     }
@@ -170,8 +170,8 @@ class BookingLifecycleTest extends TestCase
     {
         $provider = $this->makeProvider();
         $schedule = $this->makeSchedule($this->makeOffer($provider), ['current_participants' => 1]);
-        $member   = $this->makeMember();
-        $booking  = $this->makeBooking($member, $schedule, BookingStatus::Confirmed);
+        $member = $this->makeMember();
+        $booking = $this->makeBooking($member, $schedule, BookingStatus::Confirmed);
 
         // 教練在預約成立後被撤銷驗證（approved→rejected）：只擋新預約，不毀既有合約
         $provider->providerProfile->update(['verification_status' => 'rejected', 'rejection_reason' => '測試撤銷']);
@@ -194,10 +194,10 @@ class BookingLifecycleTest extends TestCase
         $provider->update(['is_active' => false]);
 
         $this->actingAs($this->makeMember())->postJson('/api/member/bookings', [
-            'schedule_id'  => $schedule->id,
+            'schedule_id' => $schedule->id,
             'participants' => 1,
         ])->assertStatus(422)
-          ->assertJsonPath('message', '此課程目前不開放預約');
+            ->assertJsonPath('message', '此課程目前不開放預約');
 
         $this->assertSame(0, Booking::count());
         $this->assertSame(0, $schedule->fresh()->current_participants);
@@ -207,10 +207,10 @@ class BookingLifecycleTest extends TestCase
     {
         // 測試環境連不到 Reverb，聊天訊息的廣播改用 null driver
         config(['broadcasting.default' => 'null']);
-        $admin    = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'admin']);
         $provider = $this->makeProvider();
-        $offer    = $this->makeOffer($provider);
-        $member   = $this->makeMember();
+        $offer = $this->makeOffer($provider);
+        $member = $this->makeMember();
 
         $confirmedSchedule = $this->makeSchedule($offer, ['current_participants' => 1]);
         $confirmed = $this->makeBooking($member, $confirmedSchedule, BookingStatus::Confirmed);
@@ -248,20 +248,20 @@ class BookingLifecycleTest extends TestCase
         $reviews = Review::count();
         $this->actingAs($member)->postJson('/api/member/reviews', [
             'diving_offer_id' => $offer->id,
-            'rating'          => 5,
-            'comment'         => '很棒',
+            'rating' => 5,
+            'comment' => '很棒',
         ])->assertStatus(201);
         $this->assertSame($reviews + 1, Review::count());
     }
 
     public function test_review_allowed_and_new_booking_blocked_after_provider_unverification(): void
     {
-        $provider  = $this->makeProvider();
-        $offer     = $this->makeOffer($provider);
-        $schedule  = $this->makeSchedule($offer, ['current_participants' => 1]);
+        $provider = $this->makeProvider();
+        $offer = $this->makeOffer($provider);
+        $schedule = $this->makeSchedule($offer, ['current_participants' => 1]);
         $otherSlot = $this->makeSchedule($offer, ['scheduled_date' => now()->addDays(9)->toDateString()]);
-        $member    = $this->makeMember();
-        $booking   = $this->makeBooking($member, $schedule, BookingStatus::Confirmed);
+        $member = $this->makeMember();
+        $booking = $this->makeBooking($member, $schedule, BookingStatus::Confirmed);
 
         $provider->providerProfile->update(['verification_status' => 'rejected', 'rejection_reason' => '測試撤銷']);
 
@@ -271,14 +271,14 @@ class BookingLifecycleTest extends TestCase
         $reviews = Review::count();
         $this->actingAs($member)->postJson('/api/member/reviews', [
             'diving_offer_id' => $offer->id,
-            'rating'          => 4,
-            'comment'         => '撤銷驗證後仍可評價',
+            'rating' => 4,
+            'comment' => '撤銷驗證後仍可評價',
         ])->assertStatus(201);
         $this->assertSame($reviews + 1, Review::count());
 
         $bookings = Booking::count();
         $this->actingAs($member)->postJson('/api/member/bookings', [
-            'schedule_id'  => $otherSlot->id,
+            'schedule_id' => $otherSlot->id,
             'participants' => 1,
         ])->assertStatus(422)->assertJsonPath('message', '此課程目前不開放預約');
         $this->assertSame($bookings, Booking::count());
@@ -290,7 +290,7 @@ class BookingLifecycleTest extends TestCase
     {
         $provider = $this->makeProvider();
         $schedule = $this->makeSchedule($this->makeOffer($provider));
-        $booking  = $this->makeBooking($this->makeMember(), $schedule, BookingStatus::Pending, 2);
+        $booking = $this->makeBooking($this->makeMember(), $schedule, BookingStatus::Pending, 2);
 
         $this->actingAs($provider)
             ->putJson("/api/provider/bookings/{$booking->id}/confirm")
@@ -304,7 +304,7 @@ class BookingLifecycleTest extends TestCase
     {
         $provider = $this->makeProvider();
         $schedule = $this->makeSchedule($this->makeOffer($provider), ['max_participants' => 2]);
-        $booking  = $this->makeBooking($this->makeMember(), $schedule, BookingStatus::Pending, 2);
+        $booking = $this->makeBooking($this->makeMember(), $schedule, BookingStatus::Pending, 2);
 
         $this->actingAs($provider)
             ->putJson("/api/provider/bookings/{$booking->id}/confirm")
@@ -317,7 +317,7 @@ class BookingLifecycleTest extends TestCase
     {
         $provider = $this->makeProvider();
         $schedule = $this->makeSchedule($this->makeOffer($provider));
-        $booking  = $this->makeBooking($this->makeMember(), $schedule, BookingStatus::Rejected);
+        $booking = $this->makeBooking($this->makeMember(), $schedule, BookingStatus::Rejected);
 
         $this->actingAs($provider)
             ->putJson("/api/provider/bookings/{$booking->id}/confirm")
@@ -330,7 +330,7 @@ class BookingLifecycleTest extends TestCase
     {
         $provider = $this->makeProvider();
         $schedule = $this->makeSchedule($this->makeOffer($provider));
-        $booking  = $this->makeBooking($this->makeMember(), $schedule, BookingStatus::Pending);
+        $booking = $this->makeBooking($this->makeMember(), $schedule, BookingStatus::Pending);
 
         $this->actingAs($provider)
             ->putJson("/api/provider/bookings/{$booking->id}/reject")
@@ -347,7 +347,7 @@ class BookingLifecycleTest extends TestCase
     {
         $provider = $this->makeProvider();
         $schedule = $this->makeSchedule($this->makeOffer($provider), ['current_participants' => 1]);
-        $booking  = $this->makeBooking($this->makeMember(), $schedule, BookingStatus::Confirmed);
+        $booking = $this->makeBooking($this->makeMember(), $schedule, BookingStatus::Confirmed);
 
         $this->actingAs($provider)
             ->putJson("/api/provider/bookings/{$booking->id}/complete")
@@ -360,7 +360,7 @@ class BookingLifecycleTest extends TestCase
     {
         $provider = $this->makeProvider();
         $schedule = $this->makeSchedule($this->makeOffer($provider));
-        $booking  = $this->makeBooking($this->makeMember(), $schedule, BookingStatus::Pending);
+        $booking = $this->makeBooking($this->makeMember(), $schedule, BookingStatus::Pending);
 
         $this->actingAs($provider)
             ->putJson("/api/provider/bookings/{$booking->id}/complete")
@@ -373,9 +373,9 @@ class BookingLifecycleTest extends TestCase
     {
         $provider = $this->makeProvider();
         $schedule = $this->makeSchedule($this->makeOffer($provider), [
-            'max_participants'     => 2,
+            'max_participants' => 2,
             'current_participants' => 2,
-            'status'               => ScheduleStatus::Full,
+            'status' => ScheduleStatus::Full,
         ]);
         $booking = $this->makeBooking($this->makeMember(), $schedule, BookingStatus::Confirmed, 2);
 
@@ -393,8 +393,8 @@ class BookingLifecycleTest extends TestCase
     {
         $provider = $this->makeProvider();
         $schedule = $this->makeSchedule($this->makeOffer($provider));
-        $member   = $this->makeMember();
-        $booking  = $this->makeBooking($member, $schedule, BookingStatus::Pending);
+        $member = $this->makeMember();
+        $booking = $this->makeBooking($member, $schedule, BookingStatus::Pending);
 
         $this->actingAs($member)
             ->deleteJson("/api/member/bookings/{$booking->id}")
@@ -407,8 +407,8 @@ class BookingLifecycleTest extends TestCase
     {
         $provider = $this->makeProvider();
         $schedule = $this->makeSchedule($this->makeOffer($provider), ['current_participants' => 2]);
-        $member   = $this->makeMember();
-        $booking  = $this->makeBooking($member, $schedule, BookingStatus::Confirmed, 2);
+        $member = $this->makeMember();
+        $booking = $this->makeBooking($member, $schedule, BookingStatus::Confirmed, 2);
 
         $this->actingAs($member)
             ->deleteJson("/api/member/bookings/{$booking->id}")
@@ -423,9 +423,9 @@ class BookingLifecycleTest extends TestCase
         $provider = $this->makeProvider();
         $schedule = $this->makeSchedule($this->makeOffer($provider), [
             'scheduled_date' => now()->addHours(5)->toDateString(),
-            'start_time'     => now()->addHours(5)->format('H:i'),
+            'start_time' => now()->addHours(5)->format('H:i'),
         ]);
-        $member  = $this->makeMember();
+        $member = $this->makeMember();
         $booking = $this->makeBooking($member, $schedule, BookingStatus::Confirmed);
 
         $this->actingAs($member)
@@ -439,8 +439,8 @@ class BookingLifecycleTest extends TestCase
     {
         $provider = $this->makeProvider();
         $schedule = $this->makeSchedule($this->makeOffer($provider));
-        $member   = $this->makeMember();
-        $booking  = $this->makeBooking($member, $schedule, BookingStatus::Completed);
+        $member = $this->makeMember();
+        $booking = $this->makeBooking($member, $schedule, BookingStatus::Completed);
 
         $this->actingAs($member)
             ->deleteJson("/api/member/bookings/{$booking->id}")
@@ -453,7 +453,7 @@ class BookingLifecycleTest extends TestCase
     {
         $provider = $this->makeProvider();
         $schedule = $this->makeSchedule($this->makeOffer($provider));
-        $booking  = $this->makeBooking($this->makeMember(), $schedule, BookingStatus::Pending);
+        $booking = $this->makeBooking($this->makeMember(), $schedule, BookingStatus::Pending);
 
         $this->actingAs($this->makeProvider())
             ->putJson("/api/provider/bookings/{$booking->id}/confirm")
@@ -464,7 +464,7 @@ class BookingLifecycleTest extends TestCase
     {
         $provider = $this->makeProvider();
         $schedule = $this->makeSchedule($this->makeOffer($provider));
-        $booking  = $this->makeBooking($this->makeMember(), $schedule, BookingStatus::Pending);
+        $booking = $this->makeBooking($this->makeMember(), $schedule, BookingStatus::Pending);
         $intruder = $this->makeMember();
 
         $this->actingAs($intruder)

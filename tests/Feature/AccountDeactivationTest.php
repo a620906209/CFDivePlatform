@@ -52,40 +52,40 @@ class AccountDeactivationTest extends TestCase
     {
         $offer = DivingOffer::create([
             'provider_id' => $provider->id,
-            'title'       => 'Deactivation Course',
-            'location'    => 'Test',
-            'spot'        => 'Test Spot',
-            'price'       => 1000,
-            'region'      => '南部',
-            'rating'      => 0,
-            'reviews'     => 0,
+            'title' => 'Deactivation Course',
+            'location' => 'Test',
+            'spot' => 'Test Spot',
+            'price' => 1000,
+            'region' => '南部',
+            'rating' => 0,
+            'reviews' => 0,
         ]);
 
         $schedule = CourseSchedule::create([
-            'diving_offer_id'      => $offer->id,
-            'provider_id'          => $provider->id,
-            'scheduled_date'       => now()->addDays(7)->toDateString(),
-            'start_time'           => '09:00',
-            'max_participants'     => 4,
+            'diving_offer_id' => $offer->id,
+            'provider_id' => $provider->id,
+            'scheduled_date' => now()->addDays(7)->toDateString(),
+            'start_time' => '09:00',
+            'max_participants' => 4,
             'current_participants' => 1,
-            'status'               => ScheduleStatus::Open,
+            'status' => ScheduleStatus::Open,
         ]);
 
         return Booking::create([
-            'schedule_id'  => $schedule->id,
-            'member_id'    => $member->id,
+            'schedule_id' => $schedule->id,
+            'member_id' => $member->id,
             'participants' => 1,
-            'total_price'  => 1000,
-            'status'       => BookingStatus::Confirmed,
+            'total_price' => 1000,
+            'status' => BookingStatus::Confirmed,
         ]);
     }
 
     public static function roleProvider(): array
     {
         return [
-            'member'   => ['member'],
+            'member' => ['member'],
             'provider' => ['provider'],
-            'admin'    => ['admin'],
+            'admin' => ['admin'],
         ];
     }
 
@@ -144,17 +144,17 @@ class AccountDeactivationTest extends TestCase
     public static function memberAndProviderProvider(): array
     {
         return [
-            'member'   => ['member'],
+            'member' => ['member'],
             'provider' => ['provider'],
         ];
     }
 
     public function test_deactivated_participant_cannot_list_or_send_messages(): void
     {
-        $member   = $this->makeUser('member');
+        $member = $this->makeUser('member');
         $provider = $this->makeUser('provider');
-        $booking  = $this->makeConfirmedBooking($member, $provider);
-        $token    = $member->createToken('auth_token')->plainTextToken;
+        $booking = $this->makeConfirmedBooking($member, $provider);
+        $token = $member->createToken('auth_token')->plainTextToken;
         $member->update(['is_active' => false]);
 
         $this->withToken($token)->getJson("/api/bookings/{$booking->id}/messages")
@@ -177,13 +177,13 @@ class AccountDeactivationTest extends TestCase
         $user->update(['is_active' => false]);
 
         $this->withToken($token)->postJson('/api/broadcasting/auth', [
-            'socket_id'    => '1234.5678',
+            'socket_id' => '1234.5678',
             'channel_name' => "private-App.Models.User.{$user->id}",
         ])->assertStatus(403)->assertJsonPath('message', self::DISABLED_MESSAGE);
 
         $this->app['auth']->forgetGuards();
         $this->withHeaders(['Authorization' => ''])->postJson('/api/broadcasting/auth', [
-            'socket_id'    => '1234.5678',
+            'socket_id' => '1234.5678',
             'channel_name' => 'private-App.Models.User.1',
         ])->assertStatus(401);
     }
@@ -193,8 +193,8 @@ class AccountDeactivationTest extends TestCase
     public function test_deactivated_user_is_rejected_on_user_logout_and_helpful(): void
     {
         $author = $this->makeUser('member');
-        $voter  = $this->makeUser('member');
-        $offer  = DivingOffer::create([
+        $voter = $this->makeUser('member');
+        $offer = DivingOffer::create([
             'provider_id' => null, 'title' => 'Plain', 'location' => 'T', 'spot' => 'S',
             'price' => 1000, 'region' => '南部', 'rating' => 0, 'reviews' => 0,
         ]);
@@ -224,8 +224,8 @@ class AccountDeactivationTest extends TestCase
             ->assertStatus(403)->assertJsonPath('message', self::DISABLED_MESSAGE);
 
         $this->withToken($token)->putJson("/api/{$role}/change-password", [
-            'current_password'      => 'password',
-            'password'              => 'NewPassword123!',
+            'current_password' => 'password',
+            'password' => 'NewPassword123!',
             'password_confirmation' => 'NewPassword123!',
         ])->assertStatus(403)->assertJsonPath('message', self::DISABLED_MESSAGE);
 
@@ -292,7 +292,7 @@ class AccountDeactivationTest extends TestCase
     {
         $admin = $this->makeUser('admin');
         $target = $this->makeUser('member');
-        $other  = $this->makeUser('member');
+        $other = $this->makeUser('member');
         $target->createToken('a');
         $target->createToken('b');
         $other->createToken('a');
@@ -318,7 +318,7 @@ class AccountDeactivationTest extends TestCase
 
     public function test_reactivation_does_not_issue_token_and_login_works(): void
     {
-        $admin  = $this->makeUser('admin');
+        $admin = $this->makeUser('admin');
         $member = $this->makeUser('member', false);
 
         $this->actingAs($admin)->putJson("/api/admin/members/{$member->id}/toggle-active")
@@ -333,7 +333,7 @@ class AccountDeactivationTest extends TestCase
 
     public function test_token_revocation_failure_rolls_back_deactivation(): void
     {
-        $admin  = $this->makeUser('admin');
+        $admin = $this->makeUser('admin');
         $member = $this->makeUser('member');
         $member->createToken('a');
 

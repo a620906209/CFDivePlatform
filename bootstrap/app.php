@@ -1,8 +1,13 @@
 <?php
 
+use App\Http\Middleware\EnsureActiveUser;
+use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\EnsureMember;
+use App\Http\Middleware\EnsureProvider;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Sentry\Laravel\Integration;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -15,12 +20,12 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->trustProxies(at: ['*']);
         $middleware->alias([
-            'active' => \App\Http\Middleware\EnsureActiveUser::class,
-            'admin' => \App\Http\Middleware\EnsureAdmin::class,
-            'member' => \App\Http\Middleware\EnsureMember::class,
-            'provider' => \App\Http\Middleware\EnsureProvider::class,
+            'active' => EnsureActiveUser::class,
+            'admin' => EnsureAdmin::class,
+            'member' => EnsureMember::class,
+            'provider' => EnsureProvider::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        \Sentry\Laravel\Integration::handles($exceptions);
+        Integration::handles($exceptions);
     })->create();
