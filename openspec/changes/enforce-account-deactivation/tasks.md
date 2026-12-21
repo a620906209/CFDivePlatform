@@ -20,9 +20,9 @@
 | provider-verification | 未通過審核教練課程的新預約被拒絕 | 既有 `BookingLifecycleTest::test_cannot_book_unverified_provider_course_via_schedule_id` |
 | provider-verification | 教練被撤銷驗證後既有預約照常 | 既有 `BookingLifecycleTest::test_existing_confirmed_booking_survives_provider_unverification`（聊天、完課）；新增 4.4（評價、新預約被擋） |
 | provider-verification | 停用教練課程的新預約被拒絕、教練被停用後既有預約維持原狀（聊天讀寫、pending 逾期失效、confirmed 自動完成、完成後評價） | 新增 4.2 |
-| oauth-account-linking | 已綁定的會員再次登入 | 既有 `AuthOAuthTest::test_bound_member_logs_in_again_without_new_rows` |
+| oauth-account-linking | 已綁定的會員再次登入 | 既有 `AuthOAuthTest::test_bound_member_logs_in_again_without_new_rows`；3.1 加上快取寫入的正向對照 |
 | oauth-account-linking | Google email 已變更但 id 相同 | 既有 `AuthOAuthTest::test_bound_member_with_changed_google_email_logs_in_as_same_user` |
-| oauth-account-linking | 已綁定的使用者不是會員 | 既有 `AuthOAuthTest::test_bound_non_member_is_rejected_with_json_403` |
+| oauth-account-linking | 已綁定的使用者不是會員 | 既有 `AuthOAuthTest::test_bound_non_member_is_rejected_with_json_403`；3.1 補「沒有寫入 `oauth_code:` 快取」斷言 |
 | oauth-account-linking | 已綁定的會員帳號已停用 | 新增 3.1 |
 | oauth-token-exchange | 正確的代碼與 nonce | 既有 `GoogleTokenExchangeTest::test_correct_code_and_nonce_returns_usable_member_token` |
 | oauth-token-exchange | 代碼只能使用一次 | 既有 `GoogleTokenExchangeTest::test_code_can_only_be_used_once` |
@@ -72,7 +72,10 @@
 
 ## 3. Google 登入（oauth-account-linking、oauth-token-exchange、member-portal-ui、swagger-auth-supplement）
 
-- [ ] 3.1 [整合測試] 在 `tests/Feature/AuthOAuthTest.php` 新增「已綁定的會員帳號已停用」：302 導向含 `/login?error=account_disabled`，不含 `#code=`，token、`users`、`social_accounts` 筆數不變；並確認實作前失敗
+- [ ] 3.1 [整合測試] 在 `tests/Feature/AuthOAuthTest.php`：
+  - 新增「已綁定的會員帳號已停用」：302 導向含 `/login?error=account_disabled`，不含 `#code=`，token、`users`、`social_accounts` 筆數不變；請求前 `Cache::spy()`，請求後斷言 `Cache::shouldNotHaveReceived('put', [Mockery::on(fn ($key) => str_starts_with($key, 'oauth_code:')), Mockery::any(), Mockery::any()])`（登入代碼的快取鍵為 `oauth_code:` + sha256，見 `SocialAuthController::loginCodeCacheKey`）。實作前應失敗（目前會寫入代碼並導向 `#code=`）
+  - 既有 `test_bound_non_member_is_rejected_with_json_403` 補上同樣的「沒有寫入 `oauth_code:` 快取」斷言（回歸保護，實作前應已通過）
+  - 正向對照：既有 `test_bound_member_logs_in_again_without_new_rows` 同樣先 `Cache::spy()`，斷言 `Cache::shouldHaveReceived('put')->once()->with(Mockery::on(fn ($key) => str_starts_with($key, 'oauth_code:')), Mockery::any(), Mockery::any())`，證明 spy 確實攔得到代碼寫入，負向斷言不是因為攔不到而假通過
 - [ ] 3.2 [整合測試] 在 `tests/Feature/GoogleTokenExchangeTest.php` 新增「代碼對應的使用者已被停用」：產生代碼後停用該會員，exchange 回 401「登入代碼無效或已過期」，`personal_access_tokens` 筆數不變；並確認實作前失敗
 - [ ] 3.3 [後端] `SocialAuthController::handleGoogleCallback` 在已綁定分支的角色檢查之後，加上停用檢查 → `redirectToLoginWithError('account_disabled')`；`exchangeGoogleCode` 的失敗條件加上 `! $user->is_active`（design D3）。驗證：3.1、3.2 通過，兩個測試檔的既有測試仍通過
 - [ ] 3.4 [前端] `frontend/src/views/LoginView.vue` 的 `OAUTH_ERROR_MESSAGES` 加入 `account_disabled: '此帳號已被停用'`。驗證：`npm --prefix frontend run lint`、`npm --prefix frontend run build` 通過；nonce 的亂數來源以 6.5 的執行期探針驗證（design「測試例外」）；畫面文字依 design「測試例外」以 6.5 的人工步驟驗證
