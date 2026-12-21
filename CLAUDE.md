@@ -52,7 +52,10 @@ MSYS_NO_PATHCONV=1 docker run --rm --entrypoint "" \
   - 既有錯誤記錄在 `phpstan-baseline.neon`；**禁止為了讓新錯誤通過而重新產生 baseline 或加 ignore**，新程式碼必須自己修到通過
   - 修掉既有錯誤後，PHPStan 會回報 baseline 有對不上的項目；此時才用 `--generate-baseline` 重新產生，並確認 diff 只有減少
 - 前端：改到 `frontend/` 時執行 `npm --prefix frontend run lint` 與 `npm --prefix frontend run build`（本機 Node 即可）。ESLint 只開正確性規則（`eslint-plugin-vue` essential），`vue/no-v-html` 為 error；不要為了通過而加 `eslint-disable`
-- 相依套件：CI 會跑 `composer audit` 與 `npm audit --audit-level=high`，有已知漏洞就擋 PR。被擋時先試 `npm audit fix`（不加 `--force`）或升級對應套件，並確認 build 與測試通過
+- 相依套件：CI 會跑 `composer audit` 與 `npm audit --audit-level=high`，有已知漏洞就擋 PR
+  - **推送前**先在本機跑一次：同一個容器執行 `composer audit --abandoned=ignore`；前端執行 `npm --prefix frontend audit --audit-level=high`
+  - 漏洞公告隨時會發布，本機通過不保證 CI 通過，也可能在合併後讓 master 的 CI 變紅；這不是該 PR 的錯，另開 `fix/` 分支升級套件即可
+  - 修法：先試 `npm audit fix`（不加 `--force`）或 `composer update <套件>`（只升級該套件），並確認 build、測試與 phpstan 通過
 - OpenSpec：`openspec validate --specs --strict`、`openspec status --change <name>`
 - 測試的限制：SQLite 不能驗證 `lockForUpdate` 等行鎖行為，JSON 函式、外鍵約束、enum、collation（大小寫、排序）的行為也與 MySQL 不同；涉及這些的變更不可只憑測試通過就宣稱正確，需註明並另外人工確認
 - 完成 task 後的回報格式見 `.claude/skills/verify-and-report/SKILL.md`

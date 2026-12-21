@@ -134,7 +134,7 @@
 **影響**
 這是帳號接管：會員的個資、預約與對話全部外洩，攻擊者也能代為操作。前提是受害者事後使用 Google 登入，而攻擊者對任何還沒註冊的 email 都能先下手。
 
-**建議修改**（需要你確認採用哪一種）
+**建議修改**（2026-12-21 決定採用**方案 A**）
 - **方案 A（建議，最保守）**：遇到 email 相同、但尚未綁定的既有帳號時**不自動綁定**，導向 `/login?error=oauth_email_exists`，提示使用者先用密碼登入，之後再從個人頁面主動綁定。主動綁定需要另開一個已登入的端點，可以列為後續 change。
 - **方案 B**：自動綁定前先撤銷該帳號所有 token，並把密碼重設為隨機值（`Hash::make(Str::random(40))`），確保只有能證明擁有 Google 帳號的人保有存取權。缺點是合法使用者原本的密碼會失效，需要搭配通知。
 - 兩個方案都要做到：
@@ -538,7 +538,7 @@ API 的 nginx 加上 `X-Content-Type-Options` 與 `X-Frame-Options: DENY`。HSTS
 
 1. **S3**：最小、最快，只是刪除一個欄位或路由，可以立即降低 admin token 外洩時的影響範圍。
 2. **S1**：管理員停權失效，修法明確（middleware、撤銷 token、OAuth 檢查、可見性）。完成後 S8 的「改密碼撤銷 token」也能沿用同一個 Service。
-3. **S2 + S9 + S10**：合併成 `harden-oauth-account-linking`，因為都在 `SocialAuthController` 與 `AuthCallbackView` 裡。開始前**需要你先決定方案 A 或 B**。
+3. **S2 + S9 + S10**：合併成 `harden-oauth-account-linking`，因為都在 `SocialAuthController` 與 `AuthCallbackView` 裡。S2 已決定採用方案 A（2026-12-21）。
 4. **S6**：已在 2026-12-21 確認並關閉 OpenID 註冊，降為低。runner 分離可以排到設定類項目一起做，但新增協作者前必須先完成。
 5. **S4 + S8**：合併成 `harden-account-lockout`。依賴 F1 先把 `trustProxies` 收斂到 NPM 的 IP（否則用 IP 區分鎖定沒有意義），建議和 F1 一起排程。
 6. **S5**：需要先修改規格、統一兩份規格，並有商業判斷（admin 是否保留例外）。建議與 M2／M8 的 `BookingService` 一起處理。
