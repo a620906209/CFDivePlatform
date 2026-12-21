@@ -1,0 +1,75 @@
+# Tasks
+
+測試一律以 CLAUDE.md 的容器指令執行（`cfdive-test-gd` image），可加 `--filter=<TestName>`。每個測試任務先在修正前執行一次，確認會失敗（紅燈），再實作讓它通過；無法先紅燈的測試要在回報中說明原因。
+
+## 1. `active` middleware 與路由（account-deactivation：停用帳號不能存取需要登入的端點）
+
+- [ ] 1.1 [整合測試] 新增 `tests/Feature/AccountDeactivationTest.php`，涵蓋 spec 中這個 requirement 的全部 scenario，並在實作前確認全部失敗（未登入的 401 除外）：
+  - 三個角色的停用者以舊 token 存取自己的路由 → 403「帳號已被停用」；未登入 → 401
+  - 三個角色的 refresh → 403，且 token 數量不變
+  - 共用路由（通知、未讀數、訊息列表）→ 403；發送訊息 → 403，且 `booking_messages` 筆數不變
+  - `POST /broadcasting/auth` → 403；未登入 → 401
+  - `/user`、`/logout` → 403；`/reviews/{id}/helpful` → 403，且 `review_votes` 筆數不變
+  - 三個角色各自的 `POST /api/<role>/logout` 與 `PUT /api/<role>/change-password` → 403，且密碼雜湊不變（證明角色群組內的其他端點也一併受保護）
+  - 停用的 provider 呼叫 member 路由 → 403「帳號已被停用」（不是「無權限存取」）
+  - 重新啟用後恢復 200；啟用中的使用者不受影響
+- [ ] 1.2 [後端] 新增 `app/Http/Middleware/EnsureActiveUser.php`，並在 `bootstrap/app.php` 註冊 alias `active`（design D1：以 `! $user->is_active` 判斷，沒有使用者時放行）
+- [ ] 1.3 [後端] 依 design D1 的表格修改 `routes/api.php`：member／provider／admin 群組、`/reviews/{id}/helpful`、通知、即時訊息、`/logout`、`/user`、`Broadcast::routes` 都加上 `active`，角色群組的順序為 `['auth:sanctum', 'active', '<role>']`。驗證：1.1 全部通過，且既有的 `AdminEndpointAuthTest`、角色授權與即時訊息測試仍然通過
+
+## 2. 停用時撤銷 token（account-deactivation：停用時撤銷全部 token；admin-user-management）
+
+- [ ] 2.1 [整合測試] 在 `AccountDeactivationTest` 補上「停用時撤銷全部 token」的 scenario，並確認在實作前失敗：
+  - 停用會員後其 2 個 token 被刪除，其他會員的 token 不受影響
+  - 停用教練後其舊 token 得到 401
+  - 重新啟用不會發出 token，之後可以正常登入
+  - token 刪除拋出例外 → 500，`is_active` 仍為 true，token 數量不變。手法：`AccountStatusService` 把刪除 token 放在 protected 方法 `revokeTokens(User $user)`，測試以 `$this->partialMock(AccountStatusService::class, fn ($m) => $m->shouldAllowMockingProtectedMethods()->shouldReceive('revokeTokens')->andThrow(new RuntimeException()))` 讓它失敗
+- [ ] 2.2 [整合測試] 在 `tests/Feature/AdminUserManagementTest.php` 補上 admin-user-management 的 scenario：
+  - 會員與教練的 toggle 回應格式維持 `{ status, message, data: { is_active } }`，停用後 token 數量為 0，啟用不發出 token
+  - 教練被停用後，原本已快取的公開列表不再包含其課程；重新啟用後課程重新出現（先呼叫一次列表產生快取，再 toggle，再查一次）
+  - 「快取清除失敗不影響 toggle 結果」：以 `Cache::partialMock()->shouldReceive('tags')->with(['diving_offers'])->andThrow(...)` 只讓這次清除失敗（不影響 throttle 等其他快取呼叫），斷言回 200、`is_active` 為 false、token 為 0，並以 `Exceptions::fake()` 斷言例外已被 report
+- [ ] 2.3 [後端] 新增 `app/Services/AccountStatusService.php`，實作 `toggleActive(User $user): bool`（design D2）：
+  - `DB::transaction` 內 `lockForUpdate` 重新讀取並翻轉 `is_active`；切換為停用時在同一個 transaction 內呼叫 protected `revokeTokens()` 刪除全部 token
+  - commit 之後，若使用者是 provider，以 try/catch 執行 `Cache::tags(['diving_offers'])->flush()`，失敗時 `report($e)`
+- [ ] 2.4 [後端] `AdminUserController::toggleMemberActive`／`toggleProviderActive` 改為注入並呼叫 `AccountStatusService`；`checkAdmin()`、`findUser()`、404 訊息與回應格式不變。驗證：2.1、2.2 通過，`AdminUserManagementTest` 原有測試仍通過
+- [ ] 2.5 [後端] 更新 `app/Docs/AdminApiDoc.php` 兩個 toggle-active 端點的說明：停用會撤銷全部 token；教練另外清除公開課程快取。驗證：在容器中執行 `php artisan l5-swagger:generate` 無錯誤
+
+## 3. Google 登入（oauth-account-linking、oauth-token-exchange、member-portal-ui、swagger-auth-supplement）
+
+- [ ] 3.1 [整合測試] 在 `tests/Feature/AuthOAuthTest.php` 新增「已綁定的會員帳號已停用」：302 導向含 `/login?error=account_disabled`，不含 `#code=`，token、`users`、`social_accounts` 筆數不變；並確認實作前失敗
+- [ ] 3.2 [整合測試] 在 `tests/Feature/GoogleTokenExchangeTest.php` 新增「代碼對應的使用者已被停用」：產生代碼後停用該會員，exchange 回 401「登入代碼無效或已過期」，`personal_access_tokens` 筆數不變；並確認實作前失敗
+- [ ] 3.3 [後端] `SocialAuthController::handleGoogleCallback` 在已綁定分支的角色檢查之後，加上停用檢查 → `redirectToLoginWithError('account_disabled')`；`exchangeGoogleCode` 的失敗條件加上 `! $user->is_active`（design D3）。驗證：3.1、3.2 通過，兩個測試檔的既有測試仍通過
+- [ ] 3.4 [前端] `frontend/src/views/LoginView.vue` 的 `OAUTH_ERROR_MESSAGES` 加入 `account_disabled: '此帳號已被停用'`。驗證：`npm --prefix frontend run lint`、`npm --prefix frontend run build` 通過；畫面文字依 design「測試例外」以 6.5 的人工步驟驗證
+- [ ] 3.5 [後端] `app/Docs/AuthSupplementDoc.php` 的 callback 錯誤代碼列表加入 `account_disabled`（swagger-auth-supplement）。驗證：新增 `tests/Feature/SwaggerDocTest.php`（或加入既有的文件測試），以 `\OpenApi\Generator::scan([app_path()])` 在記憶體中產生文件（不寫入 `storage/api-docs`），斷言 `/auth/google/callback` 的說明同時包含 `oauth_failed`、`oauth_email_exists`、`oauth_email_unverified`、`account_disabled` 四個代碼；實作前此測試因缺少 `account_disabled` 而失敗
+
+## 4. 停用教練的課程（provider-verification）
+
+- [ ] 4.1 [整合測試] 在 `tests/Feature/DivingOfferVisibilityTest.php` 新增「停用教練的課程不曝光」：approved 但 `is_active=false` 的教練，其課程不在列表中，詳情、時段、評價回 404；並確認實作前失敗。既有的 approved、非 approved、`provider_id` 為 null 的測試保持通過，並確認「approved 教練的課程正常曝光」的 fixture 教練為 `is_active=true`，且斷言列表非空
+- [ ] 4.2 [整合測試] 在預約測試（`tests/Feature/BookingLifecycleTest.php` 或既有的預約可見性測試所在檔案）新增：
+  - 「停用教練課程的新預約被拒絕」：422「此課程目前不開放預約」，不建立 Booking，`current_participants` 不變；並確認實作前失敗
+  - 「教練被停用後既有預約維持原狀」：confirmed 預約狀態不變，會員讀取聊天得到 200
+- [ ] 4.3 [後端] 修改 `DivingOffer::scopeVisibleToPublic`，加上教練 `is_active = true` 的條件；修改 `MemberBookingController::store` 的 Layer 1 條件（design D4）。驗證：4.1、4.2 通過，`DivingOfferListingTest`、`DivingOfferCacheTest`、預約相關測試仍通過
+
+## 5. 整體驗證
+
+- [ ] 5.1 [整合測試] 在容器中執行完整的 `php artisan test`，全部通過，且沒有被跳過的測試
+- [ ] 5.2 [後端] 對本次改到的 PHP 檔案逐檔執行 `./vendor/bin/pint --test`；有格式變動時另開 `style:` commit
+- [ ] 5.3 [後端] 執行 `./vendor/bin/phpstan analyse --memory-limit=1G` 通過，不新增 ignore，也不重新產生 baseline
+- [ ] 5.4 [後端] 執行 `composer audit --abandoned=ignore` 與 `npm --prefix frontend audit --audit-level=high`，沒有新的漏洞
+- [ ] 5.5 [後端] `openspec validate enforce-account-deactivation --strict` 通過
+- [ ] 5.6 [整合測試] PR 描述必須包含以下各點，缺一不可：
+  - 並發 toggle 的 `lockForUpdate` 序列化只在 SQLite 上測試，未在 MySQL 驗證
+  - 正式環境的 `CACHE_STORE` 必須是 redis（`Cache::tags` 需要）；請使用者在 VPS 自行確認，不讀 `.env`
+  - merge 前的唯讀預檢 SQL：`SELECT role, COUNT(*) FROM users WHERE is_active = 0 GROUP BY role;`，結果應為 0 列
+- [ ] 5.7 [後端] 逐一確認 `AuthController` 中所有 `createToken` 呼叫點：登入類已檢查 `is_active`，註冊類只會建立 `is_active=true` 的新帳號，refresh 由 `active` middleware 保護；若有其他自動登入路徑（例如重設密碼後登入），一併確認並在回報中列出
+
+## 6. 部署後人工驗證（正式環境，由使用者執行）
+
+- [ ] 6.1 以測試會員登入後，由管理員停用該會員：原本開著的頁面下一個請求會被登出，再以密碼登入顯示「帳號已被停用」
+- [ ] 6.2 以 Google 綁定的測試會員重複 6.1：Google 登入後回到登入頁，顯示「此帳號已被停用」
+- [ ] 6.3 停用一位測試教練：公開課程列表立即不顯示其課程，直接開啟課程詳情頁得到「找不到」；重新啟用後恢復顯示
+- [ ] 6.4 重新啟用 6.1、6.2 的測試會員，確認可以正常登入
+- [ ] 6.5 以瀏覽器開啟 `/login?error=account_disabled`，畫面顯示「此帳號已被停用」；開啟 `/login?error=unknown_code` 不顯示任何提示（可在部署前以本機 `npm --prefix frontend run dev` 先做一次）
+
+## Workflow follow-up
+
+- 第 6 組的正式環境驗證完成後，再歸檔這個變更（歸檔獨立成一個 PR）。

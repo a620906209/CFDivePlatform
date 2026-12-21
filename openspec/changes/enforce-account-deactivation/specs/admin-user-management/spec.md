@@ -1,0 +1,31 @@
+## MODIFIED Requirements
+
+### Requirement: 管理員啟用/停用會員帳號
+後端 SHALL 提供 `PUT /api/admin/members/{id}/toggle-active`，反轉指定會員的 `is_active` 狀態。從啟用改為停用時，SHALL 同時撤銷該會員的全部 Sanctum token；停用後的效果見 `account-deactivation` 規格。
+
+#### Scenario: 停用啟用中的帳號
+- **WHEN** 管理員對 is_active=true 的會員發送請求
+- **THEN** 將 is_active 設為 false，回傳 HTTP 200，`{ status: true, message: "帳號已停用", data: { is_active: false } }`；該會員的 `personal_access_tokens` 筆數為 0
+
+#### Scenario: 啟用停用中的帳號
+- **WHEN** 管理員對 is_active=false 的會員發送請求
+- **THEN** 將 is_active 設為 true，回傳 HTTP 200，`{ status: true, message: "帳號已啟用", data: { is_active: true } }`；不發出新 token
+
+### Requirement: 管理員啟用/停用教練帳號
+後端 SHALL 提供 `PUT /api/admin/providers/{id}/toggle-active`，行為同會員版本（含停用時撤銷 token）。此外，不論停用或啟用，SHALL 在狀態變更成功後清除公開課程快取，使教練課程的公開可見性立即反映新狀態（不受 180 秒快取影響）。
+
+#### Scenario: 停用/啟用教練帳號
+- **WHEN** 管理員對教練帳號發送 toggle-active 請求
+- **THEN** 反轉 is_active，回傳對應訊息；停用時該教練的 `personal_access_tokens` 筆數為 0
+
+#### Scenario: 停用教練後公開列表立即更新
+- **WHEN** approved 且啟用中的教練 P 有 1 門課程，先呼叫 `GET /api/diving-offers` 讓結果進入快取（P 的課程在列表中），管理員再停用 P，並再次呼叫 `GET /api/diving-offers`
+- **THEN** 第二次的列表不含 P 的課程
+
+#### Scenario: 重新啟用教練後公開列表立即恢復
+- **WHEN** 停用的 approved 教練 P，在公開列表已快取（不含 P 的課程）的情況下被管理員重新啟用，再呼叫 `GET /api/diving-offers`
+- **THEN** 列表包含 P 的課程
+
+#### Scenario: 快取清除失敗不影響 toggle 結果
+- **WHEN** 管理員停用教練 P，狀態變更已完成，但清除公開課程快取時拋出例外
+- **THEN** 回應 HTTP 200，`data.is_active` 為 false，資料庫中 P 的 `is_active` 為 false、token 筆數為 0；該例外以 `report()` 回報，不回應 500
