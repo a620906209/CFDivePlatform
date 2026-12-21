@@ -26,7 +26,7 @@ Admin SHALL 能查詢審核佇列（`GET /api/admin/verifications?status=pending
 
 #### Scenario: 列表查詢期間通過審核，之後的列表包含其課程
 - **GIVEN** pending 教練 P 有 1 門課程，公開列表快取尚未建立
-- **WHEN** 未登入使用者呼叫 `GET /api/diving-offers`，在該請求讀完列表資料（分頁的筆數查詢與取資料查詢都已執行完畢）之後、寫入快取之前，P 的驗證狀態改為 `approved` 並完成列表快取失效（與 approve 端點相同的步驟）；該請求完成後，再呼叫一次 `GET /api/diving-offers`
+- **WHEN** 未登入使用者呼叫 `GET /api/diving-offers`，在該請求讀完列表資料（此時筆數為 0，只有筆數查詢）之後、寫入快取之前，P 的驗證狀態改為 `approved` 並完成列表快取失效（與 approve 端點相同的步驟）；該請求完成後，再呼叫一次 `GET /api/diving-offers`
 - **THEN** 第二次回應 200，且包含 P 的課程
 
 ### Requirement: 未通過審核教練的課程不對公開端點曝光
