@@ -62,7 +62,7 @@
 
 1. `DB::transaction` 內以 `lockForUpdate` 重新讀取該使用者，翻轉 `is_active` 並 `save()`。
 2. 切換結果為停用時，在同一個 transaction 內呼叫 protected 方法 `revokeTokens($user)`（內容為 `$user->tokens()->delete()`）。獨立成方法，是為了讓測試能以 partial mock 模擬刪除失敗。
-3. transaction commit 之後，若使用者是 provider，執行 `Cache::tags(['diving_offers'])->flush()`（啟用、停用都清）。
+3. transaction commit 之後，若使用者是 provider，呼叫 protected 方法 `flushOfferCache()`（內容為 `Cache::tags(['diving_offers'])->flush()`；啟用、停用都清）。獨立成方法，是為了讓測試以 partial mock 模擬清除失敗，並在清除發生當下檢查 transaction 已 commit（`DB::transactionLevel()` 回到請求前的層數、資料庫中的 `is_active` 已是新值）。
 
 設計理由：
 
@@ -70,9 +70,9 @@
 - **加 `lockForUpdate`**：toggle 不是冪等操作。兩個並發請求若讀到同一個值，會寫入同一個結果，等於少翻一次，兩邊的回應卻各自宣稱成功。鎖住該使用者這一列就足以把兩次翻轉序列化。
 - **快取清除是 best-effort**，以 `try/catch (Throwable)` 包住並 `report($e)`，不讓請求失敗。理由：
   - 這時狀態已經 commit。若回 500，管理員很可能再按一次，反而把帳號切回去。
-  - 清除失敗時，最多 180 秒（TTL）後列表就會更新。
+  - 清除失敗、但快取仍可讀寫時（例如只有 flush 失敗），已快取的列表最多 180 秒（TTL）後就會更新。若快取服務整個不可用，列表端點本身的讀取就會失敗，屬於既有行為，不在本次保證範圍內。
   - 詳情、時段、評價、預約端點本來就不走這個快取，會立即生效。
-  - spec 以兩個 scenario 分別定義：清除成功時列表立即反映；清除失敗時回應仍為 200，列表最遲在快取 TTL（180 秒）後反映，其他公開端點仍立即生效。
+  - spec 以兩個 scenario 分別定義：清除成功時列表立即反映；清除失敗（快取仍可讀寫）時回應仍為 200，列表最遲在快取 TTL（180 秒）後反映，其他公開端點仍立即生效。兩者都以測試驗證（tasks 2.2，以 `travel()` 推進時間驗證 180 秒上限）。
 - **Controller 的改動**：只把原本的翻轉與 `save()` 換成呼叫 service。`checkAdmin()`、`findUser()`、404 訊息與回應格式都不變。
 - **替代方案**：用 `User` model 的 `updated` 事件撤銷 token。不採用，原因有兩個：
   - 任何路徑改到 `is_active` 都會隱式觸發，行為不容易追蹤；
@@ -108,9 +108,9 @@ $offer->provider_id !== null
 
 ### 測試例外
 
-- **適用**：`member-portal-ui`「帳號已停用」（登入頁顯示「此帳號已被停用」）。
+- **適用**：`member-portal-ui`「登入頁」requirement 的全部 7 個 Scenario（Email/Password 登入成功、登入失敗、Google OAuth 登入、超過登入頻率限制、email 已被註冊、email 未驗證、帳號已停用）。本次只新增「帳號已停用」，其餘 6 個是 MODIFIED delta 必須完整複製的既有 Scenario，行為沒有改動，但同樣沒有自動化測試，一併列入例外並以人工步驟回歸檢查。
 - **理由**：`frontend/` 沒有任何元件或 E2E 測試框架（沒有 vitest／jest／playwright／cypress）。只為了一行靜態字串對照表引入測試框架，不符合最小變更。既有的 `oauth_email_exists`、`oauth_email_unverified` 提示也是同樣的狀況。
-- **替代驗證**（可重現、可否證）：tasks 6.5，以瀏覽器開啟 `/login?error=account_disabled`，畫面必須出現「此帳號已被停用」；開啟未知代碼時不得出現任何提示。另外 lint 與 build 必須通過。
+- **替代驗證**（可重現、可否證）：tasks 6.5 逐一列出 7 個 Scenario 的操作與判定條件（例如開啟 `/login?error=account_disabled` 畫面必須出現「此帳號已被停用」；開啟未知代碼時不得出現任何提示；Google 登入時 sessionStorage 的 `oauth_nonce` 必須與導向網址的 `nonce` 相同）。另外 lint 與 build 必須通過。
 - Swagger 的 Scenario 不適用例外，以 Feature 測試在記憶體中產生 OpenAPI 文件並斷言內容（tasks 3.5）。
 
 ### 安全確認
