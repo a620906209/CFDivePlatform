@@ -107,6 +107,7 @@
   - 缺任何一個就導向 `/login?error=oauth_failed`，不呼叫 API。
   - 否則 `POST /api/auth/google/exchange`：成功後沿用現有的 profile 取得與 `auth.setAuth()`；失敗時不存 token，導向 `oauth_failed`。
   - 移除讀取 `#token=` 的程式。
+- [x] 6.2a [前端]（實作時追加）`frontend/src/api/axios.js` 的 `isAuthEndpoint` 加入 `/auth/google/exchange`：否則 exchange 回 401 會觸發 refresh 流程並導回沒有錯誤訊息的 `/login`，而不是 6.2 要求的 `oauth_failed`。
 - [x] 6.3 [前端] `npm --prefix frontend run lint` 與 `npm --prefix frontend run build` 通過
 
 ## 7. 整體驗證與手動驗收
