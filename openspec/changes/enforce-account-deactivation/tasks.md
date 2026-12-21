@@ -72,10 +72,10 @@
 
 ## 3. Google 登入（oauth-account-linking、oauth-token-exchange、member-portal-ui、swagger-auth-supplement）
 
-- [ ] 3.1 [整合測試] 在 `tests/Feature/AuthOAuthTest.php`：
-  - 新增「已綁定的會員帳號已停用」：302 導向含 `/login?error=account_disabled`，不含 `#code=`，token、`users`、`social_accounts` 筆數不變；請求前 `Cache::spy()`，請求後斷言 `Cache::shouldNotHaveReceived('put', [Mockery::on(fn ($key) => str_starts_with($key, 'oauth_code:')), Mockery::any(), Mockery::any()])`（登入代碼的快取鍵為 `oauth_code:` + sha256，見 `SocialAuthController::loginCodeCacheKey`）。實作前應失敗（目前會寫入代碼並導向 `#code=`）
-  - 既有 `test_bound_non_member_is_rejected_with_json_403` 補上同樣的「沒有寫入 `oauth_code:` 快取」斷言（回歸保護，實作前應已通過）
-  - 正向對照：既有 `test_bound_member_logs_in_again_without_new_rows` 同樣先 `Cache::spy()`，斷言 `Cache::shouldHaveReceived('put')->once()->with(Mockery::on(fn ($key) => str_starts_with($key, 'oauth_code:')), Mockery::any(), Mockery::any())`，證明 spy 確實攔得到代碼寫入，負向斷言不是因為攔不到而假通過
+- [ ] 3.1 [整合測試] 在 `tests/Feature/AuthOAuthTest.php`。「沒有寫入 `oauth_code:` 快取」一律以被動監聽 `Illuminate\Cache\Events\KeyWritten` 觀測：請求前 `$written = []; Event::listen(KeyWritten::class, function (KeyWritten $e) use (&$written) { $written[] = $e->key; })`（必須以參考捕捉，arrow function 是值捕捉，收集不到），請求後檢查 `$written` 中以 `oauth_code:` 開頭的鍵（登入代碼的快取鍵為 `oauth_code:` + sha256，見 `SocialAuthController::loginCodeCacheKey`）。不使用 `Cache::spy()`：Laravel 的 facade spy 是完整的 Mockery spy，會攔下真實寫入，使後續 exchange 取不到代碼；也不使用 `Event::fake()`，避免擋掉其他事件。快取事件預設開啟（`config/cache.php` 沒有關閉 `events`）：
+  - 新增「已綁定的會員帳號已停用」：302 導向含 `/login?error=account_disabled`，不含 `#code=`，token、`users`、`social_accounts` 筆數不變；`$written` 中沒有 `oauth_code:` 開頭的鍵。實作前應失敗（目前會寫入代碼並導向 `#code=`）
+  - 既有 `test_bound_non_member_is_rejected_with_json_403` 補上同樣的「沒有 `oauth_code:` 鍵」斷言（回歸保護，實作前應已通過）
+  - 正向對照：既有 `test_bound_member_logs_in_again_without_new_rows` 加上同樣的監聽，斷言 `$written` 中恰有 1 個 `oauth_code:` 開頭的鍵；原有的 callback → exchange 流程維持使用真實快取，必須照常通過。用來證明監聽確實觀測得到代碼寫入，負向斷言不是因為觀測不到而假通過
 - [ ] 3.2 [整合測試] 在 `tests/Feature/GoogleTokenExchangeTest.php` 新增「代碼對應的使用者已被停用」：產生代碼後停用該會員，exchange 回 401「登入代碼無效或已過期」，`personal_access_tokens` 筆數不變；並確認實作前失敗
 - [ ] 3.3 [後端] `SocialAuthController::handleGoogleCallback` 在已綁定分支的角色檢查之後，加上停用檢查 → `redirectToLoginWithError('account_disabled')`；`exchangeGoogleCode` 的失敗條件加上 `! $user->is_active`（design D3）。驗證：3.1、3.2 通過，兩個測試檔的既有測試仍通過
 - [ ] 3.4 [前端] `frontend/src/views/LoginView.vue` 的 `OAUTH_ERROR_MESSAGES` 加入 `account_disabled: '此帳號已被停用'`。驗證：`npm --prefix frontend run lint`、`npm --prefix frontend run build` 通過；nonce 的亂數來源以 6.5 的執行期探針驗證（design「測試例外」）；畫面文字依 design「測試例外」以 6.5 的人工步驟驗證
