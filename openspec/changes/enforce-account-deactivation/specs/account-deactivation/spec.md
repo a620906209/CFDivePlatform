@@ -63,6 +63,12 @@
 - **WHEN** 啟用中的 member、provider、admin 各自以有效 token 呼叫自己角色的 profile 或列表端點與 refresh 端點
 - **THEN** 回應與這個變更之前相同（HTTP 200）
 
+### Requirement: 停用效果的保證範圍
+「停用帳號不能存取需要登入的端點」SHALL 適用於停用（`is_active = false` 已寫入資料庫）之後才開始的請求。停用前已通過檢查、仍在執行中的請求（例如 refresh、建立預約）SHALL NOT 被要求中途取消，可能照常完成；此類請求若產生新 token，該 token 之後的任何請求 SHALL 得到 HTTP 403「帳號已被停用」。
+#### Scenario: 在途請求取得的 token 無法使用
+- **WHEN** 使用者已被停用，但持有一個在停用之後才建立的 token（模擬停用前已通過檢查的 refresh 在停用後才完成），以該 token 呼叫自己角色的任一路由
+- **THEN** 回應 HTTP 403，`message` 為「帳號已被停用」
+
 ### Requirement: 停用時撤銷全部 token
 管理員透過 `PUT /api/admin/members/{id}/toggle-active` 或 `PUT /api/admin/providers/{id}/toggle-active` 把帳號從啟用改為停用時，系統 SHALL 刪除該使用者的全部 Sanctum token。狀態變更與撤銷 token SHALL 一起成功或一起失敗。
 

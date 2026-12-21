@@ -23,7 +23,7 @@
 ## Goals / Non-Goals
 
 **Goals：**
-- 停用之後，被停用者手上的任何 token 都不能再完成需要登入的操作，包括 refresh、廣播頻道授權與 Google 登入。
+- 停用寫入資料庫之後才開始的請求，不論使用哪個 token，都不能完成需要登入的操作，包括 refresh、廣播頻道授權與 Google 登入。停用前已通過檢查的在途請求可能照常完成（見 Risks 的 refresh 與預約競態），但它產生的 token 之後同樣會被擋下；spec 的「保證範圍」與對應 scenario 以此為準。
 - 以 middleware 作為單一判斷點，新路由只要照慣例掛上 middleware 就自動受保護。
 
 **Non-Goals：**
@@ -72,6 +72,7 @@
   - 這時狀態已經 commit。若回 500，管理員很可能再按一次，反而把帳號切回去。
   - 清除失敗時，最多 180 秒（TTL）後列表就會更新。
   - 詳情、時段、評價、預約端點本來就不走這個快取，會立即生效。
+  - spec 以兩個 scenario 分別定義：清除成功時列表立即反映；清除失敗時回應仍為 200，列表最遲在快取 TTL（180 秒）後反映，其他公開端點仍立即生效。
 - **Controller 的改動**：只把原本的翻轉與 `save()` 換成呼叫 service。`checkAdmin()`、`findUser()`、404 訊息與回應格式都不變。
 - **替代方案**：用 `User` model 的 `updated` 事件撤銷 token。不採用，原因有兩個：
   - 任何路徑改到 `is_active` 都會隱式觸發，行為不容易追蹤；
@@ -122,7 +123,7 @@ $offer->provider_id !== null
 - **權限**：
   - toggle 端點維持 `admin` middleware 加上 `checkAdmin()`。
   - 新的 `active` middleware 只會額外擋下請求，不會開放任何原本被擋的存取。
-  - 跨角色測試：admin 測試涵蓋 member／provider／未登入打 toggle 端點的情況（沿用 `AdminEndpointAuthTest` 已有的涵蓋）；`account-deactivation` spec 涵蓋三個角色的停用者，以及未登入的情況。
+  - 跨角色測試：既有的 `AdminEndpointAuthTest` 只涵蓋 admin 的 GET 端點，`AdminUserManagementTest::test_non_admin_is_forbidden` 也只測 member 打 GET，兩者都沒有涵蓋 toggle-active。因此 tasks 2.2 新增兩個 `PUT .../toggle-active` 端點的 admin（200）／member（403）／provider（403）／未登入（401）測試，並斷言被拒絕時目標帳號的 `is_active` 與 token 數量不變。`account-deactivation` spec 涵蓋三個角色的停用者，以及未登入的情況。
 - **前端**：只新增一個靜態的訊息字串，`route.query.error` 只用來當作查表的 key，不會被渲染進 DOM。
 - **輸出與日誌**：
   - 403 的訊息不含任何帳號資訊。
