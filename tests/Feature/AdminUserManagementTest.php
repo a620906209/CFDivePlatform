@@ -11,6 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
 use RuntimeException;
+use Tests\Concerns\FiresDuringOfferListQuery;
 use Tests\TestCase;
 
 /**
@@ -22,6 +23,7 @@ use Tests\TestCase;
  */
 class AdminUserManagementTest extends TestCase
 {
+    use FiresDuringOfferListQuery;
     use RefreshDatabase;
 
     private function makeAdmin(): User
@@ -159,6 +161,23 @@ class AdminUserManagementTest extends TestCase
 
         $this->actingAs($admin)->putJson("/api/admin/providers/{$provider->id}/toggle-active")->assertOk();
         $this->assertContains('Cached Course', $this->publicTitles());
+    }
+
+    public function test_deactivating_provider_during_list_generation_hides_offer_from_later_lists(): void
+    {
+        $admin = $this->makeAdmin();
+        $provider = $this->makeProvider('approved');
+        $this->makeOfferFor($provider, 'Race Course');
+
+        $fired = $this->fireOnceDuringOfferListQuery('data', function () use ($provider) {
+            app(AccountStatusService::class)->toggleActive($provider);
+        });
+
+        // 第一次請求讀到停用前的資料，之後才寫入快取；停用與失效發生在這兩者之間
+        $this->assertContains('Race Course', $this->publicTitles());
+        $this->assertSame(1, $fired());
+
+        $this->assertNotContains('Race Course', $this->publicTitles());
     }
 
     public function test_cache_flush_failure_does_not_affect_toggle_result(): void

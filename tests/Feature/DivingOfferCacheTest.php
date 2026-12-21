@@ -5,9 +5,11 @@ namespace Tests\Feature;
 use App\Models\DivingOffer;
 use App\Models\ProviderProfile;
 use App\Models\User;
+use App\Services\OfferListCache;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Tests\Concerns\FiresDuringOfferListQuery;
 use Tests\TestCase;
 
 /**
@@ -19,6 +21,7 @@ use Tests\TestCase;
  */
 class DivingOfferCacheTest extends TestCase
 {
+    use FiresDuringOfferListQuery;
     use RefreshDatabase;
 
     private function useSerializingArrayCache(): void
@@ -67,9 +70,9 @@ class DivingOfferCacheTest extends TestCase
 
     private function listCacheKey(): string
     {
-        return 'diving_offers_'.md5(serialize([
+        return app(OfferListCache::class)->key([
             'q' => null, 'region' => null, 'tag' => null, 'per_page' => 12, 'page' => 1,
-        ]));
+        ]);
     }
 
     // ── 設定 ─────────────────────────────────────────────────
@@ -189,7 +192,7 @@ class DivingOfferCacheTest extends TestCase
         $provider = $this->createApprovedProvider();
         $this->createOffer($provider, 'Existing Course');
         $this->listedTitles();
-        $this->assertTrue(Cache::tags(['diving_offers'])->has($this->listCacheKey()), '前置條件：快取已暖好');
+        $this->assertTrue(Cache::has($this->listCacheKey()), '前置條件：快取已暖好');
 
         $this->actingAs($provider)->postJson('/api/provider/offers', [
             'title' => 'Brand New Course', 'location' => 'Kenting', 'price' => 5000, 'region' => '南部',
@@ -203,7 +206,7 @@ class DivingOfferCacheTest extends TestCase
         $provider = $this->createApprovedProvider();
         $offer = $this->createOffer($provider, 'Old Title');
         $this->listedTitles();
-        $this->assertTrue(Cache::tags(['diving_offers'])->has($this->listCacheKey()), '前置條件：快取已暖好');
+        $this->assertTrue(Cache::has($this->listCacheKey()), '前置條件：快取已暖好');
 
         $this->actingAs($provider)->putJson("/api/provider/offers/{$offer->id}", ['title' => 'New Title'])->assertOk();
 
@@ -217,10 +220,130 @@ class DivingOfferCacheTest extends TestCase
         $provider = $this->createApprovedProvider();
         $offer = $this->createOffer($provider, 'Doomed Course');
         $this->listedTitles();
-        $this->assertTrue(Cache::tags(['diving_offers'])->has($this->listCacheKey()), '前置條件：快取已暖好');
+        $this->assertTrue(Cache::has($this->listCacheKey()), '前置條件：快取已暖好');
 
         $this->actingAs($provider)->deleteJson("/api/provider/offers/{$offer->id}")->assertOk();
 
         $this->assertNotContains('Doomed Course', $this->listedTitles());
+    }
+
+    // ── 列表查詢期間發生失效（競態） ─────────────────────────
+
+    public function test_offer_update_during_list_generation_is_not_served_after_invalidation(): void
+    {
+        $provider = $this->createApprovedProvider();
+        $offer = $this->createOffer($provider, 'Old Title');
+
+        $this->assertFalse(Cache::has(OfferListCache::GENERATION_KEY), '前置條件：token 尚未建立');
+
+        $fired = $this->fireOnceDuringOfferListQuery('data', function () use ($offer) {
+            // 取資料查詢執行時 token 就必須已讀取（遺失時建立），否則舊請求會把結果寫進失效後的 key
+            $this->assertTrue(Cache::has(OfferListCache::GENERATION_KEY), 'token 應在查詢資料庫之前讀取');
+            DivingOffer::whereKey($offer->id)->update(['title' => 'New Title']);
+            app(OfferListCache::class)->invalidate();
+        });
+
+        // 第一次請求讀到舊資料，之後才寫入快取；失效發生在這兩者之間
+        $this->getJson('/api/diving-offers')->assertOk();
+        $this->assertSame(1, $fired());
+
+        $this->assertContains('New Title', $this->listedTitles());
+    }
+
+    public function test_invalidation_replaces_generation_token(): void
+    {
+        $provider = $this->createApprovedProvider();
+        $this->createOffer($provider, 'Course A');
+        $this->getJson('/api/diving-offers')->assertOk();
+
+        $cache = app(OfferListCache::class);
+        $params = ['q' => null, 'region' => null, 'tag' => null, 'per_page' => 12, 'page' => 1];
+        $oldToken = Cache::get(OfferListCache::GENERATION_KEY);
+        $oldKey = $cache->key($params);
+
+        $cache->invalidate();
+
+        $this->assertNotSame($oldToken, Cache::get(OfferListCache::GENERATION_KEY));
+        $this->assertNotSame($oldKey, $cache->key($params));
+        $this->assertTrue(Cache::has($oldKey), '舊 key 的項目仍在，只是不再被讀取');
+        $this->assertGreaterThan(0, $this->countOfferQueriesWhile(fn () => $this->getJson('/api/diving-offers')->assertOk()));
+    }
+
+    public function test_missing_generation_token_is_recreated(): void
+    {
+        $provider = $this->createApprovedProvider();
+        $this->createOffer($provider, 'Course A');
+        $this->getJson('/api/diving-offers')->assertOk();
+
+        Cache::forget(OfferListCache::GENERATION_KEY);
+
+        $this->getJson('/api/diving-offers')->assertOk()->assertJsonPath('data.0.title', 'Course A');
+        $this->assertTrue(Cache::has(OfferListCache::GENERATION_KEY));
+    }
+
+    // ── 失效順序：換 token 時資料必須已寫入 ──────────────────
+
+    /**
+     * mock 的 invalidate() 在被呼叫當下斷言 transaction 已 commit 且資料已是新狀態。
+     *
+     * @return \Closure(): int 回傳 invalidate() 實際被呼叫的次數
+     */
+    private function expectInvalidateAfterWrite(callable $assertWritten): \Closure
+    {
+        $baseLevel = DB::transactionLevel();
+        $calls = 0;
+
+        $this->mock(OfferListCache::class)
+            ->shouldReceive('invalidate')
+            ->once()
+            ->andReturnUsing(function () use ($baseLevel, $assertWritten, &$calls) {
+                $calls++;
+                $this->assertSame($baseLevel, DB::transactionLevel());
+                $assertWritten();
+            });
+
+        return function () use (&$calls): int {
+            return $calls;
+        };
+    }
+
+    public function test_provider_store_invalidates_after_write(): void
+    {
+        $provider = $this->createApprovedProvider();
+        $calls = $this->expectInvalidateAfterWrite(
+            fn () => $this->assertTrue(DivingOffer::where('title', 'Brand New Course')->exists())
+        );
+
+        $this->actingAs($provider)->postJson('/api/provider/offers', [
+            'title' => 'Brand New Course', 'location' => 'Kenting', 'price' => 5000, 'region' => '南部',
+        ])->assertCreated();
+
+        $this->assertSame(1, $calls());
+    }
+
+    public function test_provider_update_invalidates_after_write(): void
+    {
+        $provider = $this->createApprovedProvider();
+        $offer = $this->createOffer($provider, 'Old Title');
+        $calls = $this->expectInvalidateAfterWrite(
+            fn () => $this->assertSame('New Title', DivingOffer::find($offer->id)->title)
+        );
+
+        $this->actingAs($provider)->putJson("/api/provider/offers/{$offer->id}", ['title' => 'New Title'])->assertOk();
+
+        $this->assertSame(1, $calls());
+    }
+
+    public function test_provider_destroy_invalidates_after_write(): void
+    {
+        $provider = $this->createApprovedProvider();
+        $offer = $this->createOffer($provider, 'Doomed Course');
+        $calls = $this->expectInvalidateAfterWrite(
+            fn () => $this->assertNull(DivingOffer::find($offer->id))
+        );
+
+        $this->actingAs($provider)->deleteJson("/api/provider/offers/{$offer->id}")->assertOk();
+
+        $this->assertSame(1, $calls());
     }
 }

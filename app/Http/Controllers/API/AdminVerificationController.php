@@ -7,12 +7,14 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Notifications\ProviderVerificationApprovedNotification;
 use App\Notifications\ProviderVerificationRejectedNotification;
+use App\Services\OfferListCache;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
 class AdminVerificationController extends Controller
 {
+    public function __construct(private readonly OfferListCache $offerListCache) {}
+
     public function index(Request $request)
     {
         $status = $request->query('status', VerificationStatus::Pending->value);
@@ -49,7 +51,7 @@ class AdminVerificationController extends Controller
         $profile->update(['verification_status' => VerificationStatus::Approved, 'rejection_reason' => null]);
 
         // 驗證狀態影響公開課程可見性，需立即讓快取失效
-        Cache::tags(['diving_offers'])->flush();
+        $this->offerListCache->invalidate();
 
         $this->notify($profile->user, new ProviderVerificationApprovedNotification());
 
@@ -71,7 +73,7 @@ class AdminVerificationController extends Controller
             'rejection_reason'    => $data['reason'],
         ]);
 
-        Cache::tags(['diving_offers'])->flush();
+        $this->offerListCache->invalidate();
 
         $this->notify($profile->user, new ProviderVerificationRejectedNotification($data['reason']));
 
