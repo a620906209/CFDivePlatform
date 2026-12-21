@@ -1,0 +1,37 @@
+## MODIFIED Requirements
+
+### Requirement: 管理員啟用/停用教練帳號
+後端 SHALL 提供 `PUT /api/admin/providers/{id}/toggle-active`，行為同會員版本（含停用時撤銷 token）。此外，不論停用或啟用，SHALL 在狀態變更 commit 後使公開課程列表快取失效（機制見 api-cache-layer「課程列表快取」）：
+
+- 失效成功時，失效完成之後開始的列表查詢 SHALL 反映新狀態，包括在 commit 前就已開始查詢、於失效後才寫入快取的列表請求存在的情況。
+- 失效失敗時，toggle SHALL 仍回應 HTTP 200（狀態與 token 撤銷已生效），錯誤以 `report()` 回報。若快取仍可讀寫（只有失效動作失敗），公開課程列表 SHALL 最遲在快取 TTL（180 秒）後反映新狀態；快取服務整個不可用時列表端點本身無法讀取快取，不在此保證範圍內。
+- 詳情、時段、評價與預約端點不經過此快取，兩種情況下都 SHALL 立即反映。
+
+#### Scenario: 停用/啟用教練帳號
+- **WHEN** 管理員對教練帳號發送 toggle-active 請求
+- **THEN** 反轉 is_active，回傳對應訊息；停用時該教練的 `personal_access_tokens` 筆數為 0
+
+#### Scenario: 停用教練後公開列表立即更新（快取清除成功）
+- **WHEN** approved 且啟用中的教練 P 有 1 門課程，先呼叫 `GET /api/diving-offers` 讓結果進入快取（P 的課程在列表中），管理員再停用 P，並再次呼叫 `GET /api/diving-offers`
+- **THEN** 第二次的列表不含 P 的課程
+
+#### Scenario: 重新啟用教練後公開列表立即恢復（快取清除成功）
+- **WHEN** 停用的 approved 教練 P，在公開列表已快取（不含 P 的課程）的情況下被管理員重新啟用，再呼叫 `GET /api/diving-offers`
+- **THEN** 列表包含 P 的課程
+
+#### Scenario: 快取清除失敗不影響 toggle 結果
+- **WHEN** 公開列表已快取且包含 approved 教練 P 的課程，管理員停用 P，狀態變更已完成，但清除公開課程快取時拋出例外（快取本身仍可讀寫）
+- **THEN** 回應 HTTP 200，`data.is_active` 為 false，資料庫中 P 的 `is_active` 為 false、token 筆數為 0；該例外以 `report()` 回報，不回應 500；`GET /api/diving-offers/{P 的課程 id}` 回應 404；經過 180 秒以上後，`GET /api/diving-offers` 不含 P 的課程
+
+#### Scenario: 清除快取發生在狀態變更 commit 之後
+- **WHEN** 管理員停用或啟用教練 P
+- **THEN** 清除公開課程快取的當下，資料庫 transaction 已經結束，且從資料庫讀到的 P 的 `is_active` 已是新值
+
+#### Scenario: 非管理員不能切換帳號狀態
+- **WHEN** 分別以 member token、provider token、未帶 token 呼叫 `PUT /api/admin/members/{id}/toggle-active` 與 `PUT /api/admin/providers/{id}/toggle-active`
+- **THEN** member 與 provider 得到 HTTP 403，未帶 token 得到 HTTP 401；目標帳號的 `is_active` 與 token 筆數都不變。admin 呼叫同樣的端點得到 HTTP 200
+
+#### Scenario: 列表查詢期間停用教練，之後的列表不含其課程
+- **GIVEN** approved 且啟用中的教練 P 有 1 門課程，公開列表快取尚未建立
+- **WHEN** 未登入使用者呼叫 `GET /api/diving-offers`，在該請求查詢 `diving_offers` 資料表之後、寫入快取之前，P 被停用（以 toggle-active 所用的同一個帳號狀態服務完成切換與列表快取失效）；該請求完成後，再呼叫一次 `GET /api/diving-offers`
+- **THEN** 第一次回應可以含 P 的課程；第二次回應 200，且不含 P 的課程
