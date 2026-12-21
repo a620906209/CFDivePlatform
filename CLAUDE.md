@@ -123,6 +123,7 @@ MSYS_NO_PATHCONV=1 docker run --rm --entrypoint "" \
 ## 授權規範
 
 - `routes/api.php` 的 `member`、`provider`、`admin` 路由群組分別掛 `auth:sanctum` + `member`／`provider`／`admin` 角色 middleware（`EnsureMember`／`EnsureProvider`／`EnsureAdmin`，規格見 `openspec/specs/role-authorization/`）
+- 所有掛 `auth:sanctum` 的路由（含沒有角色 middleware 的共用路由、`Broadcast::routes`）都必須同時掛 `active`（`EnsureActiveUser`，規格見 `openspec/specs/account-deactivation/`），順序為 `auth:sanctum` → `active` → 角色；漏掛會讓已停用帳號繼續使用該路由
 - 新路由必須掛對應角色 middleware，並保留 Controller 內的資源所有權檢查（middleware 只擋跨角色，不擋同角色存取他人資源）
 - member + provider 共用的路由（通知、即時訊息）沒有角色 middleware，Controller 必須自行檢查資源所有權；admin 能否存取這類路由尚未定案
 - 每個涉及權限的路由都必須有跨角色測試（member / provider / admin / 未登入各自的預期結果，參考 `tests/Feature/AdminEndpointAuthTest.php`）
