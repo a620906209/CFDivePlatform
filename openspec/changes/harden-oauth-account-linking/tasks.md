@@ -39,14 +39,15 @@
 - [ ] 3.2 [後端] `handleGoogleCallback()` 成功路徑：
   - 在 state 驗證通過後、呼叫 `Socialite::driver('google')->user()` 之前，以 `session()->pull('oauth_nonce')` 取 nonce；沒有 nonce 時直接導向 `oauth_failed`，不呼叫 Socialite、不寫入任何資料（design D1 步驟 0）。
   - 產生 `bin2hex(random_bytes(32))` 代碼，`Cache::put('oauth_code:'.hash('sha256', $code), ['user_id' => ..., 'nonce' => ...], 60)`。
+  - `Cache::put` 放在外層 try／catch 內，失敗時導向 `oauth_failed`。
   - 導向 `/auth/callback#code=`。
   - 刪除原本的 `createToken`（design D5）。
 - [ ] 3.3 [後端] 新增 `app/Http/Requests/GoogleTokenExchangeRequest.php`：`code`、`nonce` 皆為 `required|string|max:128`，覆寫 `failedValidation` 回應 422 `{ status: false, message, errors }`（design D7）
 - [ ] 3.4 [後端] 新增 `SocialAuthController::exchangeGoogleCode(GoogleTokenExchangeRequest $request)`：
-  - 先 `Cache::pull`，再以 `hash_equals` 比對 nonce。
+  - 先 `Cache::pull`；值不是陣列、缺 `user_id` 或 `nonce`、或 `nonce` 不是字串時直接 401，再以 `hash_equals` 比對 nonce（design D5）。
   - 重新查詢使用者，確認存在且角色為 member（任一不符都走 401），然後 `createToken('google-auth')`，回應 200 `{ status: true, data: { token } }`。
   - 其餘情況一律回應 401 `{ status: false, message: "登入代碼無效或已過期" }`（design D5）。
-- [ ] 3.5 [後端] `routes/api.php`：在 Google OAuth 路由旁新增 `POST /auth/google/exchange`，掛 `throttle:10,1`，不放在 `StartSession` 群組內，也不掛 `auth:sanctum` 或角色 middleware（design D7）
+- [ ] 3.5 [後端] `routes/api.php`：在 Google OAuth 路由旁新增 `POST /auth/google/exchange`，掛 `throttle:10,1,oauth-exchange`（加 prefix，不與登入端點共用頻率桶），不放在 `StartSession` 群組內，也不掛 `auth:sanctum` 或角色 middleware（design D7）
 - [ ] 3.6 [整合測試] 對應 Scenario「帶合法 nonce 發起登入」「缺少 nonce」「nonce 格式不符」：
   - 以 `Socialite::shouldReceive('driver->scopes->with->redirect')` 模擬，或直接檢查 redirect URL。
   - 合法 nonce → 302 導向 Google，session 有 `oauth_nonce` 與 `oauth_state`。
@@ -69,7 +70,7 @@
 - [ ] 3.11 [整合測試] `GoogleTokenExchangeTest`，對應 Scenario「各角色呼叫 exchange 的結果只取決於代碼」：
   - 未登入、member、provider、admin 的 token 帶無效代碼 → 都是 401。
   - provider token 帶有效代碼與 nonce → 200，發出的 token 屬於代碼對應的會員（`PersonalAccessToken::findToken` 的 `tokenable_id`）。
-- [ ] 3.12 [整合測試] `GoogleTokenExchangeTest`，對應 Scenario「超過頻率上限」：同一來源連續 11 次 → 第 11 次 429
+- [ ] 3.12 [整合測試] `GoogleTokenExchangeTest`，對應 Scenario「超過頻率上限」：同一來源連續 11 次 → 第 11 次 429。另測同一 IP 先對 `/api/member/login` 送 10 次後，exchange 仍回 401 而不是 429（確認頻率桶獨立，design D7）
 
 ## 4. 不保存 Google token（S10）
 
@@ -116,6 +117,7 @@
 - [ ] 7.4 [整合測試] 手動驗收（本機或部署後），對應 member-portal-ui Scenario「Google OAuth 登入」「OAuth callback 成功取得 token」「URL 中不留存 token」：
   - 點「以 Google 登入」，網址帶 `nonce=`。
   - 完成授權後導到 `/courses`，網址列沒有 `code=`，sessionStorage 沒有 `oauth_nonce`，且有 `token`。
+  - 在 callback 頁重新整理、兩個分頁同時發起 Google 登入：失敗的一方導到 `/login?error=oauth_failed`，重試可成功（design Risks）。
 - [ ] 7.5 [整合測試] 手動驗收，對應 Scenario「OAuth callback 缺少 token」「exchange 失敗」「URL 直接帶入 token 不會登入」：
   - 直接開以下網址，都導到 `/login?error=oauth_failed`，且 sessionStorage 沒有 `token`：
     - `/auth/callback`

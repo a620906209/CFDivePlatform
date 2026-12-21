@@ -81,6 +81,9 @@ exchange 時：
 1. 先 `Cache::pull` 取出並刪除。**不論 nonce 是否相符，代碼都會失效**，防止以同一個代碼嘗試多個 nonce。
 2. 以 `hash_equals` 比對 nonce。
 3. 重新查詢使用者，確認存在且角色仍為 `member`。
+   - cache 值不是預期結構（不是陣列、缺 `user_id` 或 `nonce`、`nonce` 不是字串）時一律 401，不讓 `hash_equals` 收到非字串而丟 `TypeError`。
+   - `Cache::pull` 丟例外（Redis 故障）時不另外處理，回 500，屬於 fail-closed；session 同樣依賴 Redis，故障時整條 OAuth 流程本來就會失敗。
+   - callback 端的 `Cache::put` 位於既有的外層 try／catch 內，失敗時導向 `oauth_failed`；此時新會員可能已建立，使用者重試即走「沿用既有綁定」，不會有一致性問題。
 4. 建立 `google-auth` token，名稱與現行相同。
 
 **為什麼延後建立 token**：沒被換走的代碼過期後，不會在 DB 留下孤兒 token。
@@ -100,7 +103,8 @@ exchange 時：
 ### D7：exchange 路由的位置與 middleware
 
 - 新增於 `routes/api.php`，與 Google redirect／callback 放在一起，但不在 `StartSession` 群組內（不需要 session）。
-- 掛 `throttle:10,1`，沒有角色 middleware，也不需要 `auth:sanctum`，因為代碼本身就是憑證。
+- 掛 `throttle:10,1,oauth-exchange`，沒有角色 middleware，也不需要 `auth:sanctum`，因為代碼本身就是憑證。
+  - **為什麼要加第三個參數（prefix）**：數字型 throttle 的 key 只有「domain + IP」，不含路由（`ThrottleRequests.php:101,228`）。不加 prefix 時，exchange 會與 `/member/login`、`/provider/login` 共用同一個每分鐘 10 次的桶，同一 NAT 後的一般登入會擠掉 Google 登入。加上 prefix 即可分開計數，不必新增命名 limiter。
 - 驗證放在新的 FormRequest `app/Http/Requests/GoogleTokenExchangeRequest.php`（`code`、`nonce` 皆為 required string，max 128）。
 - 這是專案第一個 FormRequest（`app/Http/Requests/` 目前不存在）。
 - `bootstrap/app.php` 沒有全域轉換 `ValidationException`，Laravel 預設的 422 回應只有 `{ message, errors }`，沒有 `status`。因此 FormRequest 必須覆寫 `failedValidation`，丟出 `HttpResponseException`，內容為 `{ status: false, message, errors }`。
@@ -155,6 +159,8 @@ exchange 時：
   - 緩解：要同時持有 code 和 nonce 才做得到，也就是同一個瀏覽器的使用者本人，沒有安全上的影響。
 - **[只拿到代碼的人可以讓代碼失效]**：D5 先 `Cache::pull` 再比對 nonce，所以任何取得代碼的人（例如瀏覽器擴充套件讀到網址）即使沒有 nonce，也能搶先呼叫 exchange 讓代碼作廢。
   - 影響：只會讓那一次登入失敗，攻擊者拿不到 token；使用者重新登入即可。這是為了防止以同一代碼反覆嘗試 nonce 而接受的取捨。
+- **[nonce 會出現在 access log]**：redirect 的 URL 帶 `?nonce=`，nginx／proxy 的 access log 會記下。nonce 單獨沒有用，必須搭配只存在 URL fragment（不會送到伺服器）的代碼，風險很低。
+- **[多分頁同時登入]**：server session 跨分頁共用，後發起的分頁會覆蓋 `oauth_state`／`oauth_nonce`，先發起的分頁在 callback 會因 state 不符導向 `oauth_failed`，重試即可（fail-closed）。callback 頁重新整理時 hash 已被清除，同樣導向 `oauth_failed`。
 - **[throttle 可被偽造 `X-Forwarded-For` 繞過]**（F1）：throttle 在這裡只是縱深防禦。代碼有 256 bits 隨機值，而且綁定 nonce，猜不到。F1 會另外處理。
 - **[SQLite 無法驗證 MySQL 的大小寫比對]**：見 D3，在回報中註明。
 - **[過去已被自動綁定的帳號]**：這次修正只防止新的綁定，無法發現或解除過去可能已遭利用的綁定。
