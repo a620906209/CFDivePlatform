@@ -18,12 +18,12 @@ class ProviderOfferController extends Controller
 
         return response()->json([
             'status' => true,
-            'data'   => $offers->items(),
-            'meta'   => [
-                'total'        => $offers->total(),
-                'per_page'     => $offers->perPage(),
+            'data' => $offers->items(),
+            'meta' => [
+                'total' => $offers->total(),
+                'per_page' => $offers->perPage(),
                 'current_page' => $offers->currentPage(),
-                'last_page'    => $offers->lastPage(),
+                'last_page' => $offers->lastPage(),
             ],
         ]);
     }
@@ -32,7 +32,7 @@ class ProviderOfferController extends Controller
     {
         $offer = DivingOffer::find($id);
 
-        if (!$offer) {
+        if (! $offer) {
             return response()->json(['status' => false, 'message' => '課程不存在'], 404);
         }
 
@@ -46,20 +46,20 @@ class ProviderOfferController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'title'       => 'required|string|max:255',
-            'location'    => 'required|string|max:255',
-            'spot'        => 'nullable|string|max:255',
-            'price'       => 'required|integer|min:0',
-            'region'      => 'required|string|max:100',
-            'tag'         => 'nullable|string|max:100',
-            'badges'      => 'nullable|array',
-            'badges.*'    => 'string|max:50',
+            'title' => 'required|string|max:255',
+            'location' => 'required|string|max:255',
+            'spot' => 'nullable|string|max:255',
+            'price' => 'required|integer|min:0',
+            'region' => 'required|string|max:100',
+            'tag' => 'nullable|string|max:100',
+            'badges' => 'nullable|array',
+            'badges.*' => 'string|max:50',
             'description' => 'nullable|string',
         ]);
 
         $validated['provider_id'] = auth()->id();
-        $validated['rating']      = 0;
-        $validated['reviews']     = 0;
+        $validated['rating'] = 0;
+        $validated['reviews'] = 0;
 
         $offer = DivingOffer::create($validated);
 
@@ -72,7 +72,7 @@ class ProviderOfferController extends Controller
     {
         $offer = DivingOffer::find($id);
 
-        if (!$offer) {
+        if (! $offer) {
             return response()->json(['status' => false, 'message' => '課程不存在'], 404);
         }
 
@@ -81,14 +81,14 @@ class ProviderOfferController extends Controller
         }
 
         $validated = $request->validate([
-            'title'       => 'nullable|string|max:255',
-            'location'    => 'nullable|string|max:255',
-            'spot'        => 'nullable|string|max:255',
-            'price'       => 'nullable|integer|min:0',
-            'region'      => 'nullable|string|max:100',
-            'tag'         => 'nullable|string|max:100',
-            'badges'      => 'nullable|array',
-            'badges.*'    => 'string|max:50',
+            'title' => 'nullable|string|max:255',
+            'location' => 'nullable|string|max:255',
+            'spot' => 'nullable|string|max:255',
+            'price' => 'nullable|integer|min:0',
+            'region' => 'nullable|string|max:100',
+            'tag' => 'nullable|string|max:100',
+            'badges' => 'nullable|array',
+            'badges.*' => 'string|max:50',
             'description' => 'nullable|string',
         ]);
 
@@ -103,7 +103,7 @@ class ProviderOfferController extends Controller
     {
         $offer = DivingOffer::find($id);
 
-        if (!$offer) {
+        if (! $offer) {
             return response()->json(['status' => false, 'message' => '課程不存在'], 404);
         }
 

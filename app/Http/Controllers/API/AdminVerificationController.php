@@ -24,17 +24,17 @@ class AdminVerificationController extends Controller
             ->whereHas('providerProfile');
 
         if ($status !== 'all') {
-            $query->whereHas('providerProfile', fn($q) => $q->where('verification_status', $status));
+            $query->whereHas('providerProfile', fn ($q) => $q->where('verification_status', $status));
         }
 
-        $providers = $query->orderByDesc('updated_at')->get()->map(fn($u) => [
-            'user_id'             => $u->id,
-            'name'                => $u->name,
-            'email'               => $u->email,
-            'business_name'       => $u->providerProfile->business_name,
+        $providers = $query->orderByDesc('updated_at')->get()->map(fn ($u) => [
+            'user_id' => $u->id,
+            'name' => $u->name,
+            'email' => $u->email,
+            'business_name' => $u->providerProfile->business_name,
             'verification_status' => $u->providerProfile->verification_status->value,
-            'rejection_reason'    => $u->providerProfile->rejection_reason,
-            'certifications'      => $u->providerCertifications->map(fn($c) => ['id' => $c->id, 'url' => $c->url])->values(),
+            'rejection_reason' => $u->providerProfile->rejection_reason,
+            'certifications' => $u->providerCertifications->map(fn ($c) => ['id' => $c->id, 'url' => $c->url])->values(),
         ]);
 
         return response()->json(['status' => true, 'data' => $providers]);
@@ -44,7 +44,7 @@ class AdminVerificationController extends Controller
     {
         $profile = $this->findProviderProfile($userId);
 
-        if (!$profile->verification_status->canTransitionTo(VerificationStatus::Approved)) {
+        if (! $profile->verification_status->canTransitionTo(VerificationStatus::Approved)) {
             return response()->json(['status' => false, 'message' => '當前狀態無法通過審核'], 422);
         }
 
@@ -53,7 +53,7 @@ class AdminVerificationController extends Controller
         // 驗證狀態影響公開課程可見性，需立即讓快取失效
         $this->offerListCache->invalidate();
 
-        $this->notify($profile->user, new ProviderVerificationApprovedNotification());
+        $this->notify($profile->user, new ProviderVerificationApprovedNotification);
 
         return response()->json(['status' => true, 'message' => '教練已通過審核']);
     }
@@ -64,13 +64,13 @@ class AdminVerificationController extends Controller
 
         $profile = $this->findProviderProfile($userId);
 
-        if (!$profile->verification_status->canTransitionTo(VerificationStatus::Rejected)) {
+        if (! $profile->verification_status->canTransitionTo(VerificationStatus::Rejected)) {
             return response()->json(['status' => false, 'message' => '當前狀態無法駁回'], 422);
         }
 
         $profile->update([
             'verification_status' => VerificationStatus::Rejected,
-            'rejection_reason'    => $data['reason'],
+            'rejection_reason' => $data['reason'],
         ]);
 
         $this->offerListCache->invalidate();
@@ -90,7 +90,7 @@ class AdminVerificationController extends Controller
         try {
             $provider->notify($notification);
         } catch (\Throwable $e) {
-            Log::error('ProviderVerification notification failed: ' . $e->getMessage());
+            Log::error('ProviderVerification notification failed: '.$e->getMessage());
         }
     }
 }

@@ -134,7 +134,7 @@ class AdminVerificationTest extends TestCase
     public function test_non_admin_cannot_access_verification_endpoints(): void
     {
         $provider = $this->makeProvider('pending');
-        $member   = User::factory()->create(['role' => 'member']);
+        $member = User::factory()->create(['role' => 'member']);
 
         $this->actingAs($member)->getJson('/api/admin/verifications')->assertStatus(403);
         $this->actingAs($member)
