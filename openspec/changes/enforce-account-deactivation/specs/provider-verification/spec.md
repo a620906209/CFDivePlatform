@@ -35,5 +35,7 @@
 - **THEN** 該預約的聊天、完課、評價流程照常運作；僅新預約被擋
 
 #### Scenario: 教練被停用後既有預約維持原狀
-- **WHEN** 會員 M 對教練 P 的預約為 confirmed，管理員停用 P
-- **THEN** 該預約的狀態仍為 confirmed；M 仍可以 `GET /api/bookings/{booking}/messages` 讀取聊天（HTTP 200）
+- **WHEN** 會員 M 對教練 P 有一筆 confirmed 預約與一筆 pending 預約，管理員停用 P
+- **THEN** 停用當下兩筆預約的狀態都不變；M 仍可以對 confirmed 那筆預約 `GET /api/bookings/{booking}/messages` 讀取聊天（HTTP 200），並以 `POST /api/bookings/{booking}/messages` 留言（HTTP 201）（聊天本來就只開放 confirmed／completed 預約）
+- **AND** 建立超過 48 小時的 pending 預約由 `app:expire-pending-bookings` 轉為 expired；日期已過的 confirmed 預約由 `app:complete-finished-bookings` 轉為 completed
+- **AND** 預約 completed 後，M 可以 `POST /api/member/reviews` 評價該課程（HTTP 201）

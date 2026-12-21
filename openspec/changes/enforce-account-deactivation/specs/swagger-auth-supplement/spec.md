@@ -2,7 +2,7 @@
 
 ### Requirement: Auth 補全端點 Swagger 文件
 
-`app/Docs/AuthSupplementDoc.php` SHALL 補全未文件化的 Auth 相關端點（Google OAuth、change-password）。
+產生的 Swagger 文件 SHALL 包含下列 Auth 相關端點（Google OAuth、change-password）。註解放在 `app/Docs/` 下哪個檔案不屬於需求：目前 Google OAuth 位於 `AuthSupplementDoc.php`，三個 change-password 位於 `AuthApiDoc.php`。
 
 #### Scenario: Google OAuth 端點文件化
 

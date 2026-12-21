@@ -19,7 +19,7 @@
 | provider-verification | 停用教練的課程不曝光 | 新增 4.1 |
 | provider-verification | 未通過審核教練課程的新預約被拒絕 | 既有 `BookingLifecycleTest::test_cannot_book_unverified_provider_course_via_schedule_id` |
 | provider-verification | 教練被撤銷驗證後既有預約照常 | 既有 `BookingLifecycleTest::test_existing_confirmed_booking_survives_provider_unverification`（聊天、完課）；新增 4.4（評價、新預約被擋） |
-| provider-verification | 停用教練課程的新預約被拒絕、教練被停用後既有預約維持原狀 | 新增 4.2 |
+| provider-verification | 停用教練課程的新預約被拒絕、教練被停用後既有預約維持原狀（聊天讀寫、pending 逾期失效、confirmed 自動完成、完成後評價） | 新增 4.2 |
 | oauth-account-linking | 已綁定的會員再次登入 | 既有 `AuthOAuthTest::test_bound_member_logs_in_again_without_new_rows` |
 | oauth-account-linking | Google email 已變更但 id 相同 | 既有 `AuthOAuthTest::test_bound_member_with_changed_google_email_logs_in_as_same_user` |
 | oauth-account-linking | 已綁定的使用者不是會員 | 既有 `AuthOAuthTest::test_bound_non_member_is_rejected_with_json_403` |
@@ -75,7 +75,7 @@
 - [ ] 3.1 [整合測試] 在 `tests/Feature/AuthOAuthTest.php` 新增「已綁定的會員帳號已停用」：302 導向含 `/login?error=account_disabled`，不含 `#code=`，token、`users`、`social_accounts` 筆數不變；並確認實作前失敗
 - [ ] 3.2 [整合測試] 在 `tests/Feature/GoogleTokenExchangeTest.php` 新增「代碼對應的使用者已被停用」：產生代碼後停用該會員，exchange 回 401「登入代碼無效或已過期」，`personal_access_tokens` 筆數不變；並確認實作前失敗
 - [ ] 3.3 [後端] `SocialAuthController::handleGoogleCallback` 在已綁定分支的角色檢查之後，加上停用檢查 → `redirectToLoginWithError('account_disabled')`；`exchangeGoogleCode` 的失敗條件加上 `! $user->is_active`（design D3）。驗證：3.1、3.2 通過，兩個測試檔的既有測試仍通過
-- [ ] 3.4 [前端] `frontend/src/views/LoginView.vue` 的 `OAUTH_ERROR_MESSAGES` 加入 `account_disabled: '此帳號已被停用'`。驗證：`npm --prefix frontend run lint`、`npm --prefix frontend run build` 通過；畫面文字依 design「測試例外」以 6.5 的人工步驟驗證
+- [ ] 3.4 [前端] `frontend/src/views/LoginView.vue` 的 `OAUTH_ERROR_MESSAGES` 加入 `account_disabled: '此帳號已被停用'`。驗證：`npm --prefix frontend run lint`、`npm --prefix frontend run build` 通過；`grep -n "crypto.getRandomValues(new Uint8Array(32))" frontend/src/views/LoginView.vue` 有結果，且 `grep -n "Math.random" frontend/src/views/LoginView.vue` 沒有結果（design「測試例外」的 nonce 亂數來源檢查）；畫面文字依 design「測試例外」以 6.5 的人工步驟驗證
 - [ ] 3.5 [後端][整合測試] `app/Docs/AuthSupplementDoc.php` 的 callback 錯誤代碼列表加入 `account_disabled`（swagger-auth-supplement）。驗證：新增 `tests/Feature/SwaggerDocTest.php`（或加入既有的文件測試），以 `\OpenApi\Generator::scan([app_path()])` 在記憶體中產生文件（不寫入 `storage/api-docs`），斷言 `/auth/google/callback` 的說明同時包含 `oauth_failed`、`oauth_email_exists`、`oauth_email_unverified`、`account_disabled` 四個代碼；另以 OpenAPI 物件逐欄斷言兩個 Scenario 的文件契約：
   - `GET /auth/google/redirect`：query 參數 `nonce` 為 `required=true`，schema `pattern` 為 `^[0-9a-f]{64}$`；有 302 回應，其說明包含 `oauth_failed`；operation 說明包含「瀏覽器直接導航」與「不是 XHR」
   - `GET /auth/google/callback`：有 302 回應；說明包含 `#code=` 與 `/login?error=`
@@ -88,7 +88,11 @@
 - [ ] 4.1 [整合測試] 在 `tests/Feature/DivingOfferVisibilityTest.php` 新增「停用教練的課程不曝光」：approved 但 `is_active=false` 的教練，其課程不在列表中，詳情、時段、評價回 404；並確認實作前失敗。既有的 approved、非 approved、`provider_id` 為 null 的測試保持通過，並確認「approved 教練的課程正常曝光」的 fixture 教練為 `is_active=true`，且斷言列表非空
 - [ ] 4.2 [整合測試] 在預約測試（`tests/Feature/BookingLifecycleTest.php` 或既有的預約可見性測試所在檔案）新增：
   - 「停用教練課程的新預約被拒絕」：422「此課程目前不開放預約」，不建立 Booking，`current_participants` 不變；並確認實作前失敗
-  - 「教練被停用後既有預約維持原狀」：confirmed 預約狀態不變，會員讀取聊天得到 200
+  - 「教練被停用後既有預約維持原狀」，前置條件一律是「教練 P 已被停用」（以 admin toggle 端點停用，不直接改欄位）：
+    - 停用當下 confirmed 與 pending 預約狀態不變；會員對 confirmed 那筆 GET 聊天 → 200，POST 留言 → 201 且 `booking_messages` 多 1 筆
+    - pending 預約 `created_at` 設為 49 小時前，執行 `app:expire-pending-bookings` → expired
+    - confirmed 預約的時段日期設為昨天，執行 `app:complete-finished-bookings` → completed；接著會員 `POST /api/member/reviews` 評價該課程 → 201，`reviews` 多 1 筆
+    - 這組斷言在實作前應已通過（排程、聊天、評價都不檢查教練狀態），屬回歸保護，用來防止之後在這些路徑加上 `active` 或可見性檢查時誤傷既有預約；在回報中註明不是紅燈測試
 - [ ] 4.3 [後端] 修改 `DivingOffer::scopeVisibleToPublic`，加上教練 `is_active = true` 的條件；修改 `MemberBookingController::store` 的 Layer 1 條件（design D4）。驗證：4.1、4.2、4.4 通過，`DivingOfferListingTest`、`DivingOfferCacheTest`、預約相關測試仍通過
 - [ ] 4.4 [整合測試] 補齊既有 provider-verification Scenario 的語意覆蓋（屬回歸保護，實作前應已通過，不是紅燈測試，在回報中註明；若實作前就失敗，代表既有行為與 spec 不符，先停下回報）：
   - 「非 approved 教練的課程不曝光」：在 `DivingOfferVisibilityTest` 以 data provider 對 pending、rejected、沒有 ProviderProfile 三種教練各建立一門課程，斷言列表不含該課程（同時建立一門 approved 課程並斷言列表非空，避免空列表假通過），詳情、時段、評價皆回 404

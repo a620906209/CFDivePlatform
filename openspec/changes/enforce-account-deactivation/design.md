@@ -111,7 +111,8 @@ $offer->provider_id !== null
 - **適用**：`member-portal-ui`「登入頁」requirement 的全部 7 個 Scenario（Email/Password 登入成功、登入失敗、Google OAuth 登入、超過登入頻率限制、email 已被註冊、email 未驗證、帳號已停用）。本次只新增「帳號已停用」，其餘 6 個是 MODIFIED delta 必須完整複製的既有 Scenario，行為沒有改動，但同樣沒有自動化測試，一併列入例外並以人工步驟回歸檢查。
 - **理由**：`frontend/` 沒有任何元件或 E2E 測試框架（沒有 vitest／jest／playwright／cypress）。只為了一行靜態字串對照表引入測試框架，不符合最小變更。既有的 `oauth_email_exists`、`oauth_email_unverified` 提示也是同樣的狀況。
 - **替代驗證**（可重現、可否證）：tasks 6.5 逐一列出 7 個 Scenario 的操作與判定條件（例如開啟 `/login?error=account_disabled` 畫面必須出現「此帳號已被停用」；開啟未知代碼時不得出現任何提示；Google 登入時 sessionStorage 的 `oauth_nonce` 必須與導向網址的 `nonce` 相同）。另外 lint 與 build 必須通過。
-- Swagger 的 Scenario 不適用例外，以 Feature 測試在記憶體中產生 OpenAPI 文件並斷言內容（tasks 3.5）。
+- **nonce 亂數來源**：瀏覽器端的值無法區分密碼學亂數與一般亂數，所以另外以原始碼檢查驗證（tasks 3.4）：`LoginView.vue` 的 Google 登入必須以 `crypto.getRandomValues(new Uint8Array(32))` 產生 nonce，且檔案中不得出現 `Math.random`。本次不改動這段程式碼，此檢查是防止之後被改掉的回歸保護。
+- Swagger 的 Scenario 不適用例外，以 Feature 測試在記憶體中產生 OpenAPI 文件並斷言內容（tasks 3.5）。requirement 原本把文件限定在 `AuthSupplementDoc.php`，但 change-password 的註解實際在 `AuthApiDoc.php`（既有主規格就不一致）；本次把需求改為「產生的文件包含這些端點」，歸檔時同步到主規格。
 
 ### 安全確認
 
