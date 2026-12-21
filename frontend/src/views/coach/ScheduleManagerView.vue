@@ -24,7 +24,6 @@ const timeHour   = ref('08')
 const timeMinute = ref('00')
 const HOURS_AM = ['06','07','08','09','10','11']
 const HOURS_PM = ['12','13','14','15','16','17','18']
-const MINUTES  = ['00','30']
 
 const hourOptions = computed(() => timePeriod.value === 'AM' ? HOURS_AM : HOURS_PM)
 

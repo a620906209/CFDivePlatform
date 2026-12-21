@@ -52,12 +52,6 @@ async function doCancel(booking) {
 function canCancel(status) {
   return status === 'pending' || status === 'confirmed'
 }
-
-function formatDate(dateStr) {
-  if (!dateStr) return ''
-  const d = new Date(dateStr)
-  return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`
-}
 </script>
 
 <template>

@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import api from '../api/axios'
 import { getSchedulesByOffer } from '../api/scheduleApi'
 import { createBooking } from '../api/bookingApi'
@@ -8,7 +8,6 @@ import { getReviews, createReview, updateReview, deleteReview, toggleHelpful } f
 import { useAuthStore } from '../stores/auth'
 
 const route  = useRoute()
-const router = useRouter()
 const auth   = useAuthStore()
 
 const offer     = ref(null)

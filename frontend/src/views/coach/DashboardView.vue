@@ -1,9 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
 import coachApi from '../../api/coachAxios'
 
-const router  = useRouter()
 const offers  = ref([])
 const loading = ref(true)
 const error   = ref('')
