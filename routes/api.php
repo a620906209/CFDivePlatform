@@ -5,6 +5,7 @@ use App\Http\Controllers\API\AdminOfferController;
 use App\Http\Controllers\API\AdminReviewController;
 use App\Http\Controllers\API\AdminStatsController;
 use App\Http\Controllers\API\AdminUserController;
+use App\Http\Controllers\API\AdminVerificationController;
 use App\Http\Controllers\API\AuthController;
 use App\Http\Controllers\API\BookingMessageController;
 use App\Http\Controllers\API\CourseImageController;
@@ -13,8 +14,11 @@ use App\Http\Controllers\API\MemberBookingController;
 use App\Http\Controllers\API\NotificationController;
 use App\Http\Controllers\API\ProviderBookingController;
 use App\Http\Controllers\API\ProviderOfferController;
+use App\Http\Controllers\API\ProviderVerificationController;
 use App\Http\Controllers\API\ReviewController;
 use App\Http\Controllers\API\ScheduleController;
+use App\Http\Controllers\API\SocialAuthController;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
 
@@ -31,13 +35,13 @@ Route::post('/member/register', [AuthController::class, 'registerMember']);
 Route::middleware('throttle:10,1')->post('/member/login', [AuthController::class, 'loginMember']);
 
 // Google 第三方登入（僅會員）— 需要 StartSession 支援 OAuth state
-Route::middleware([\Illuminate\Session\Middleware\StartSession::class])->group(function () {
-    Route::get('/auth/google/redirect', [\App\Http\Controllers\API\SocialAuthController::class, 'redirectToGoogle']);
-    Route::get('/auth/google/callback', [\App\Http\Controllers\API\SocialAuthController::class, 'handleGoogleCallback']);
+Route::middleware([StartSession::class])->group(function () {
+    Route::get('/auth/google/redirect', [SocialAuthController::class, 'redirectToGoogle']);
+    Route::get('/auth/google/callback', [SocialAuthController::class, 'handleGoogleCallback']);
 });
 // 以一次性代碼換 token：不需要 session；throttle 加 prefix，避免與登入端點共用同一個「domain + IP」頻率桶
 Route::middleware('throttle:10,1,oauth-exchange')
-    ->post('/auth/google/exchange', [\App\Http\Controllers\API\SocialAuthController::class, 'exchangeGoogleCode']);
+    ->post('/auth/google/exchange', [SocialAuthController::class, 'exchangeGoogleCode']);
 
 // 會員專屬 API（需登入）
 Route::middleware(['auth:sanctum', 'member'])->prefix('member')->group(function () {
@@ -88,10 +92,10 @@ Route::middleware(['auth:sanctum', 'provider'])->prefix('provider')->group(funct
     Route::put('/offers/{id}', [ProviderOfferController::class, 'update']);
     Route::delete('/offers/{id}', [ProviderOfferController::class, 'destroy']);
     // 驗證申請（證照送審）
-    Route::get('/verification', [\App\Http\Controllers\API\ProviderVerificationController::class, 'show']);
-    Route::post('/verification/certifications', [\App\Http\Controllers\API\ProviderVerificationController::class, 'uploadCertification']);
-    Route::delete('/verification/certifications/{id}', [\App\Http\Controllers\API\ProviderVerificationController::class, 'deleteCertification']);
-    Route::post('/verification/submit', [\App\Http\Controllers\API\ProviderVerificationController::class, 'submit']);
+    Route::get('/verification', [ProviderVerificationController::class, 'show']);
+    Route::post('/verification/certifications', [ProviderVerificationController::class, 'uploadCertification']);
+    Route::delete('/verification/certifications/{id}', [ProviderVerificationController::class, 'deleteCertification']);
+    Route::post('/verification/submit', [ProviderVerificationController::class, 'submit']);
     // 課程圖片
     Route::post('/offers/{id}/cover', [CourseImageController::class, 'uploadCover']);
     Route::delete('/offers/{id}/cover', [CourseImageController::class, 'deleteCover']);
@@ -139,9 +143,9 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     Route::get('/providers/{id}', [AdminUserController::class, 'provider']);
     Route::put('/providers/{id}/toggle-active', [AdminUserController::class, 'toggleProviderActive']);
     // 教練審核（toggle-verified 已由審核狀態機取代）
-    Route::get('/verifications', [\App\Http\Controllers\API\AdminVerificationController::class, 'index']);
-    Route::put('/verifications/{userId}/approve', [\App\Http\Controllers\API\AdminVerificationController::class, 'approve']);
-    Route::put('/verifications/{userId}/reject', [\App\Http\Controllers\API\AdminVerificationController::class, 'reject']);
+    Route::get('/verifications', [AdminVerificationController::class, 'index']);
+    Route::put('/verifications/{userId}/approve', [AdminVerificationController::class, 'approve']);
+    Route::put('/verifications/{userId}/reject', [AdminVerificationController::class, 'reject']);
     // 課程管理
     Route::get('/offers', [AdminOfferController::class, 'index']);
     Route::delete('/offers/{id}', [AdminOfferController::class, 'destroy']);

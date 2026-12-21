@@ -120,7 +120,7 @@ class SocialAuthController extends Controller
                 self::LOGIN_CODE_TTL_SECONDS,
             );
 
-            return redirect(config('app.frontend_url') . '/auth/callback#code=' . $code);
+            return redirect(config('app.frontend_url').'/auth/callback#code='.$code);
         } catch (\Exception $e) {
             // 例外訊息可能含 SQL 與 email，只記類別
             Log::warning('Google OAuth callback failed', ['exception' => $e::class]);
@@ -186,7 +186,7 @@ class SocialAuthController extends Controller
      */
     private function loginCodeCacheKey(string $code): string
     {
-        return 'oauth_code:' . hash('sha256', $code);
+        return 'oauth_code:'.hash('sha256', $code);
     }
 
     private function invalidLoginCodeResponse(): JsonResponse
@@ -199,6 +199,6 @@ class SocialAuthController extends Controller
 
     private function redirectToLoginWithError(string $error): RedirectResponse
     {
-        return redirect(config('app.frontend_url') . '/login?error=' . $error);
+        return redirect(config('app.frontend_url').'/login?error='.$error);
     }
 }

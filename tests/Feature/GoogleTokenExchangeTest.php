@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\SocialAccount;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\PersonalAccessToken;
 use Laravel\Socialite\Facades\Socialite;
@@ -39,7 +40,7 @@ class GoogleTokenExchangeTest extends TestCase
      */
     private function issueCode(): string
     {
-        $googleUser = new SocialiteUser();
+        $googleUser = new SocialiteUser;
         $googleUser->id = 'g-ex';
         $googleUser->email = $this->member->email;
         $googleUser->setRaw(['email_verified' => true]);
@@ -56,7 +57,7 @@ class GoogleTokenExchangeTest extends TestCase
 
     /**
      * @param  array<string, string>  $body
-     * @return TestResponse<\Illuminate\Http\JsonResponse>
+     * @return TestResponse<JsonResponse>
      */
     private function exchange(array $body): TestResponse
     {
@@ -146,15 +147,15 @@ class GoogleTokenExchangeTest extends TestCase
     public function test_invalid_code_is_rejected_for_every_caller_role(): void
     {
         $callers = [
-            'guest'    => null,
-            'member'   => User::factory()->create(['role' => 'member']),
+            'guest' => null,
+            'member' => User::factory()->create(['role' => 'member']),
             'provider' => User::factory()->create(['role' => 'provider']),
-            'admin'    => User::factory()->create(['role' => 'admin']),
+            'admin' => User::factory()->create(['role' => 'admin']),
         ];
 
         foreach ($callers as $role => $caller) {
             $request = $caller ? $this->withToken($caller->createToken('t')->plainTextToken) : $this;
-            $response = $request->postJson('/api/auth/google/exchange', ['code' => 'nope-' . $role, 'nonce' => self::NONCE]);
+            $response = $request->postJson('/api/auth/google/exchange', ['code' => 'nope-'.$role, 'nonce' => self::NONCE]);
             $this->assertSame(401, $response->status(), "caller {$role} should get 401");
             $this->app['auth']->forgetGuards();
         }

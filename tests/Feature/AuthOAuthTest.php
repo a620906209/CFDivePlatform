@@ -6,6 +6,7 @@ use App\Models\MemberProfile;
 use App\Models\SocialAccount;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -33,13 +34,13 @@ class AuthOAuthTest extends TestCase
         bool|string|null $emailVerified = true,
         string $name = 'Google Test User',
     ): SocialiteUser {
-        $user               = new SocialiteUser();
-        $user->id           = $id;
-        $user->name         = $name;
-        $user->email        = $email;
-        $user->token        = 'fake-access-token-' . $id;
-        $user->refreshToken = 'fake-refresh-token-' . $id;
-        $user->expiresIn    = 3599;
+        $user = new SocialiteUser;
+        $user->id = $id;
+        $user->name = $name;
+        $user->email = $email;
+        $user->token = 'fake-access-token-'.$id;
+        $user->refreshToken = 'fake-refresh-token-'.$id;
+        $user->expiresIn = 3599;
 
         $raw = ['sub' => $id, 'email' => $email];
         if ($emailVerified !== null) {
@@ -63,7 +64,7 @@ class AuthOAuthTest extends TestCase
         return $this->withSession($session);
     }
 
-    private function callbackWith(SocialiteUser $googleUser): \Illuminate\Testing\TestResponse
+    private function callbackWith(SocialiteUser $googleUser): TestResponse
     {
         Socialite::shouldReceive('driver->user')->andReturn($googleUser);
 
@@ -73,9 +74,9 @@ class AuthOAuthTest extends TestCase
     private function configureGoogle(): void
     {
         config(['services.google' => [
-            'client_id'     => 'test-client-id',
+            'client_id' => 'test-client-id',
             'client_secret' => 'test-client-secret',
-            'redirect'      => 'http://localhost/api/auth/google/callback',
+            'redirect' => 'http://localhost/api/auth/google/callback',
         ]]);
     }
 
@@ -103,7 +104,7 @@ class AuthOAuthTest extends TestCase
         Socialite::shouldReceive('driver')->never();
 
         $response = $this->withSession(['oauth_state' => 'correct-state'])
-                         ->get('/api/auth/google/callback?state=wrong-state');
+            ->get('/api/auth/google/callback?state=wrong-state');
 
         $response->assertRedirectContains('error=oauth_failed');
     }
@@ -115,10 +116,10 @@ class AuthOAuthTest extends TestCase
         // state 與 nonce 都對得上時，系統完成登入，但 URL 只帶一次性代碼，
         // 不再帶 Sanctum token（token 放在 URL 會進瀏覽器歷史與 log，S9）。
         Socialite::shouldReceive('driver->user')
-                 ->andReturn($this->fakeGoogleUser('google-state-ok', 'state-ok@example.com'));
+            ->andReturn($this->fakeGoogleUser('google-state-ok', 'state-ok@example.com'));
 
         $response = $this->startOAuthSession('matching-state')
-                         ->get('/api/auth/google/callback?state=matching-state');
+            ->get('/api/auth/google/callback?state=matching-state');
 
         $response->assertRedirectContains('/auth/callback#code=');
         $this->assertStringNotContainsString('token=', (string) $response->headers->get('Location'));
@@ -129,12 +130,12 @@ class AuthOAuthTest extends TestCase
         // 驗證「state 是一次性的」：用過一次就該從 session 移除，
         // 避免同一組 state 被重放（replay attack）拿來再次完成登入。
         Socialite::shouldReceive('driver->user')
-                 ->andReturn($this->fakeGoogleUser('google-one-time', 'one-time@example.com'));
+            ->andReturn($this->fakeGoogleUser('google-one-time', 'one-time@example.com'));
 
         // 第一次：state 正確，完成登入；session 中的 oauth_state 在驗證時被 pull() 消耗
         $this->startOAuthSession('one-time-state')
-             ->get('/api/auth/google/callback?state=one-time-state')
-             ->assertRedirectContains('#code=');
+            ->get('/api/auth/google/callback?state=one-time-state')
+            ->assertRedirectContains('#code=');
 
         // 第二次：再帶相同 state 呼叫，但 session 已無 oauth_state，視同 state 缺失
         $response = $this->get('/api/auth/google/callback?state=one-time-state');
@@ -246,9 +247,9 @@ class AuthOAuthTest extends TestCase
     public static function existingRoleProvider(): array
     {
         return [
-            'member'   => ['member'],
+            'member' => ['member'],
             'provider' => ['provider'],
-            'admin'    => ['admin'],
+            'admin' => ['admin'],
         ];
     }
 
@@ -309,7 +310,7 @@ class AuthOAuthTest extends TestCase
     {
         $this->configureGoogle();
 
-        $response = $this->get('/api/auth/google/redirect?nonce=' . self::NONCE);
+        $response = $this->get('/api/auth/google/redirect?nonce='.self::NONCE);
 
         $response->assertStatus(302);
         $location = (string) $response->headers->get('Location');
@@ -327,9 +328,9 @@ class AuthOAuthTest extends TestCase
     public static function invalidNonceProvider(): array
     {
         return [
-            'missing'      => [''],
-            'too short'    => ['?nonce=abc'],
-            'uppercase'    => ['?nonce=' . strtoupper(self::NONCE)],
+            'missing' => [''],
+            'too short' => ['?nonce=abc'],
+            'uppercase' => ['?nonce='.strtoupper(self::NONCE)],
         ];
     }
 
@@ -338,7 +339,7 @@ class AuthOAuthTest extends TestCase
     {
         $this->configureGoogle();
 
-        $response = $this->get('/api/auth/google/redirect' . $query);
+        $response = $this->get('/api/auth/google/redirect'.$query);
 
         $response->assertRedirectContains('error=oauth_failed');
         $response->assertSessionMissing('oauth_state');
@@ -351,7 +352,7 @@ class AuthOAuthTest extends TestCase
         Socialite::shouldReceive('driver')->never();
 
         $response = $this->startOAuthSession('state-1', null)
-                         ->get('/api/auth/google/callback?state=state-1');
+            ->get('/api/auth/google/callback?state=state-1');
 
         $response->assertRedirectContains('error=oauth_failed');
         $this->assertStringNotContainsString('#code=', (string) $response->headers->get('Location'));
@@ -366,7 +367,7 @@ class AuthOAuthTest extends TestCase
         SocialAccount::create(['user_id' => $member->id, 'provider' => 'google', 'provider_id' => 'g-1']);
 
         $this->callbackWith($this->fakeGoogleUser('g-1', $member->email))
-             ->assertRedirectContains('#code=');
+            ->assertRedirectContains('#code=');
 
         $this->assertSame(0, $member->tokens()->count());
     }
@@ -376,7 +377,7 @@ class AuthOAuthTest extends TestCase
     public function test_new_social_account_does_not_store_google_tokens(): void
     {
         $this->callbackWith($this->fakeGoogleUser('g-6', 'tokens@example.com'))
-             ->assertRedirectContains('#code=');
+            ->assertRedirectContains('#code=');
 
         $account = SocialAccount::where('provider_id', 'g-6')->firstOrFail();
         $this->assertNull($account->getRawOriginal('access_token'));
@@ -386,14 +387,14 @@ class AuthOAuthTest extends TestCase
 
     // ── helpers（需要 exchange）───────────────────────────────
 
-    private function exchangeAndFetchProfileId(\Illuminate\Testing\TestResponse $callbackResponse): int
+    private function exchangeAndFetchProfileId(TestResponse $callbackResponse): int
     {
         $location = (string) $callbackResponse->headers->get('Location');
         parse_str((string) parse_url($location, PHP_URL_FRAGMENT), $fragment);
 
         $token = $this->postJson('/api/auth/google/exchange', ['code' => $fragment['code'], 'nonce' => self::NONCE])
-                      ->assertOk()
-                      ->json('data.token');
+            ->assertOk()
+            ->json('data.token');
 
         return (int) $this->withToken($token)->getJson('/api/member/profile')->assertOk()->json('data.id');
     }

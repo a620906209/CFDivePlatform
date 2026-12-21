@@ -16,15 +16,15 @@ class ClearGoogleTokensMigrationTest extends TestCase
         // 部署失敗後重新部署會再跑一次，必須可重跑且不動到綁定本身
         $user = User::factory()->create(['role' => 'member']);
         DB::table('social_accounts')->insert([
-            'user_id'        => $user->id,
-            'provider'       => 'google',
-            'provider_id'    => 'g-legacy',
+            'user_id' => $user->id,
+            'provider' => 'google',
+            'provider_id' => 'g-legacy',
             'provider_email' => 'legacy@example.com',
-            'access_token'   => 'legacy-access',
-            'refresh_token'  => 'legacy-refresh',
-            'expires_in'     => 3599,
-            'created_at'     => now(),
-            'updated_at'     => now(),
+            'access_token' => 'legacy-access',
+            'refresh_token' => 'legacy-refresh',
+            'expires_in' => 3599,
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
 
         $migration = require database_path('migrations/2026_12_21_000001_clear_google_tokens_from_social_accounts.php');
