@@ -159,25 +159,32 @@ class AdminApiDoc
     }
 
     /**
-     * 確認會員存在
+     * 查詢會員資料
      *
      * @OA\Get(
      *     path="/admin/check-member/{id}",
-     *     summary="確認會員存在",
-     *     description="快速確認指定 ID 的會員是否存在（角色為 member）",
+     *     summary="查詢會員資料",
+     *     description="查詢指定會員的基本資料與 profile",
      *     operationId="checkMember",
      *     tags={"Admin 會員管理"},
      *     security={{"bearerAuth": {}}},
      *     @OA\Parameter(name="id", in="path", required=true, description="使用者 ID", @OA\Schema(type="integer")),
      *     @OA\Response(
      *         response=200,
-     *         description="會員存在",
+     *         description="查詢成功",
      *         @OA\JsonContent(
      *             @OA\Property(property="status", type="boolean", example=true),
-     *             @OA\Property(property="exists", type="boolean", example=true)
+     *             @OA\Property(property="data", type="object",
+     *                 @OA\Property(property="id", type="integer", example=1),
+     *                 @OA\Property(property="name", type="string", example="王小明"),
+     *                 @OA\Property(property="email", type="string", example="user@example.com"),
+     *                 @OA\Property(property="created_at", type="string", example="2026-01-01 12:00:00")
+     *             ),
+     *             @OA\Property(property="profile", type="object", nullable=true)
      *         )
      *     ),
-     *     @OA\Response(response=403, description="非 admin 角色", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
+     *     @OA\Response(response=403, description="非 admin 角色", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse")),
+     *     @OA\Response(response=404, description="用戶不存在或角色不符", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
      * )
      */
     public function checkMember()
@@ -366,11 +373,12 @@ class AdminApiDoc
     }
 
     /**
-     * 確認教練存在
+     * 查詢教練資料
      *
      * @OA\Get(
      *     path="/admin/check-provider/{id}",
-     *     summary="確認教練存在",
+     *     summary="查詢教練資料",
+     *     description="查詢指定教練的基本資料與 profile",
      *     operationId="checkProvider",
      *     tags={"Admin 教練管理"},
      *     security={{"bearerAuth": {}}},
@@ -380,10 +388,17 @@ class AdminApiDoc
      *         description="查詢成功",
      *         @OA\JsonContent(
      *             @OA\Property(property="status", type="boolean", example=true),
-     *             @OA\Property(property="exists", type="boolean", example=true)
+     *             @OA\Property(property="data", type="object",
+     *                 @OA\Property(property="id", type="integer", example=1),
+     *                 @OA\Property(property="name", type="string", example="王小明"),
+     *                 @OA\Property(property="email", type="string", example="user@example.com"),
+     *                 @OA\Property(property="created_at", type="string", example="2026-01-01 12:00:00")
+     *             ),
+     *             @OA\Property(property="profile", type="object", nullable=true)
      *         )
      *     ),
-     *     @OA\Response(response=403, description="非 admin 角色", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
+     *     @OA\Response(response=403, description="非 admin 角色", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse")),
+     *     @OA\Response(response=404, description="用戶不存在或角色不符", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
      * )
      */
     public function checkProvider()

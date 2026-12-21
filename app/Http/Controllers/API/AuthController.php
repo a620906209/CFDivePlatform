@@ -58,12 +58,11 @@ class AuthController extends Controller
             ], 404);
         }
         
-        // 取得用戶資料（包含已加密的密碼）
+        // 取得用戶基本資料
         $userData = [
             'id' => $targetUser->id,
             'name' => $targetUser->name,
             'email' => $targetUser->email,
-            'password_hash' => $targetUser->password, // 已經加密的密碼
             'created_at' => $targetUser->created_at->format('Y-m-d H:i:s'),
         ];
         
