@@ -47,6 +47,9 @@ MSYS_NO_PATHCONV=1 docker run --rm --entrypoint "" \
 
 - 測試：上面的指令；可加 `--filter=<TestName>`
 - 格式：同一個容器執行 `./vendor/bin/pint --test <檔案>`。以**整個檔案**為單位，只跑本次改到的檔案；格式化造成的變動另開 `style:` commit，不和功能變更混在一起
+- 靜態分析：同一個容器執行 `./vendor/bin/phpstan analyse --memory-limit=1G`（Larastan，level 5，設定在 `phpstan.neon`；CI 也會跑，失敗就擋 PR）
+  - 既有錯誤記錄在 `phpstan-baseline.neon`；**禁止為了讓新錯誤通過而重新產生 baseline 或加 ignore**，新程式碼必須自己修到通過
+  - 修掉既有錯誤後，PHPStan 會回報 baseline 有對不上的項目；此時才用 `--generate-baseline` 重新產生，並確認 diff 只有減少
 - OpenSpec：`openspec validate --specs --strict`、`openspec status --change <name>`
 - 測試的限制：SQLite 不能驗證 `lockForUpdate` 等行鎖行為，JSON 函式、外鍵約束、enum、collation（大小寫、排序）的行為也與 MySQL 不同；涉及這些的變更不可只憑測試通過就宣稱正確，需註明並另外人工確認
 - 完成 task 後的回報格式見 `.claude/skills/verify-and-report/SKILL.md`

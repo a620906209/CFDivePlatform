@@ -33,6 +33,10 @@ jobs:
       - name: Generate application key
         run: php artisan key:generate
 
+      # 既有錯誤記錄在 phpstan-baseline.neon；新寫的程式碼必須通過 level 5
+      - name: Static analysis (Larastan)
+        run: ./vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
       - name: Run tests
         run: php artisan test
 

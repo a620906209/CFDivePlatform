@@ -1,0 +1,589 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Broadcasting/BookingPresenceChannel.php
+
+		-
+			message: '#^Relation ''schedule'' is not found in App\\Models\\Booking model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Broadcasting/BookingPresenceChannel.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$member\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/CompleteFinishedBookings.php
+
+		-
+			message: '#^Relation ''member'' is not found in App\\Models\\Booking model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Console/Commands/CompleteFinishedBookings.php
+
+		-
+			message: '#^Relation ''schedule'' is not found in App\\Models\\Booking model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Console/Commands/CompleteFinishedBookings.php
+
+		-
+			message: '#^Offset ''approved''\|''pending''\|''rejected''\|''unsubmitted'' on array\{unsubmitted\: array\{''pending''\}, pending\: array\{''approved'', ''rejected''\}, approved\: array\{''rejected''\}, rejected\: array\{''pending''\}\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Enums/VerificationStatus.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$member\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/API/AdminBookingController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/API/AdminBookingController.php
+
+		-
+			message: '#^Relation ''member'' is not found in App\\Models\\Booking model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/API/AdminBookingController.php
+
+		-
+			message: '#^Relation ''schedule'' is not found in App\\Models\\Booking model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/API/AdminBookingController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Review\:\:\$avg_rating\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/AdminReviewController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Review\:\:\$divingOffer\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/AdminReviewController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Review\:\:\$member\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/AdminReviewController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Review\:\:\$total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/AdminReviewController.php
+
+		-
+			message: '#^Relation ''divingOffer'' is not found in App\\Models\\Review model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/API/AdminReviewController.php
+
+		-
+			message: '#^Relation ''member'' is not found in App\\Models\\Review model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/API/AdminReviewController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$providerCertifications\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/AdminVerificationController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$business_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/AdminVerificationController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$rejection_reason\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/AdminVerificationController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$verification_status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/AdminVerificationController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\User\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/API/AdminVerificationController.php
+
+		-
+			message: '#^Relation ''providerCertifications'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/API/AdminVerificationController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$address\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$business_hours\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$business_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$certifications\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$contact_email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$contact_person\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$contact_phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$department\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$dive_sites\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$facilities\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$position\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$services\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$social_media\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$website\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AuthController\:\:commonChangePassword\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AuthController\:\:commonLogout\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\API\\AuthController\:\:commonProfile\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/API/BookingMessageController.php
+
+		-
+			message: '#^Relation ''schedule'' is not found in App\\Models\\Booking model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/API/BookingMessageController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CourseImage\:\:\$divingOffer\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/CourseImageController.php
+
+		-
+			message: '#^Relation ''divingOffer'' is not found in App\\Models\\CourseImage model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/API/CourseImageController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\DivingOffer\:\:\$courseImages\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/DivingOfferController.php
+
+		-
+			message: '#^Relation ''courseImages'' is not found in App\\Models\\DivingOffer model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/API/DivingOfferController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
+			identifier: property.notFound
+			count: 6
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CourseSchedule\:\:\$divingOffer\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CourseSchedule\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\CourseSchedule\>\:\:\$divingOffer\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Anonymous function has an unused use \$schedule\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Relation ''divingOffer'' is not found in App\\Models\\CourseSchedule model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Relation ''schedule'' is not found in App\\Models\\Booking model\.$#'
+			identifier: larastan.relationExistence
+			count: 5
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$member\.$#'
+			identifier: property.notFound
+			count: 6
+			path: app/Http/Controllers/API/ProviderBookingController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/API/ProviderBookingController.php
+
+		-
+			message: '#^Relation ''member'' is not found in App\\Models\\Booking model\.$#'
+			identifier: larastan.relationExistence
+			count: 5
+			path: app/Http/Controllers/API/ProviderBookingController.php
+
+		-
+			message: '#^Relation ''schedule'' is not found in App\\Models\\Booking model\.$#'
+			identifier: larastan.relationExistence
+			count: 6
+			path: app/Http/Controllers/API/ProviderBookingController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$providerCertifications\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/ProviderVerificationController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$rejection_reason\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/ProviderVerificationController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$verification_status\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/API/ProviderVerificationController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Review\:\:\$avg_rating\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/ReviewController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Review\:\:\$total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/ReviewController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Review\:\:\$votes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/ReviewController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:notify\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/API/ReviewController.php
+
+		-
+			message: '#^Relation ''schedule'' is not found in App\\Models\\Booking model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/API/ReviewController.php
+
+		-
+			message: '#^Relation ''votes'' is not found in App\\Models\\Review model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/API/ReviewController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CourseSchedule\:\:\$divingOffer\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/ScheduleController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CourseSchedule\:\:\$start_time\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/API/ScheduleController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\CourseSchedule\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/API/ScheduleController.php
+
+		-
+			message: '#^Relation ''divingOffer'' is not found in App\\Models\\CourseSchedule model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/API/ScheduleController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/API/ScheduleController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SocialAccount\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/SocialAuthController.php
+
+		-
+			message: '#^Access to an undefined property Laravel\\Socialite\\Contracts\\User\:\:\$token\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/API/SocialAuthController.php
+
+		-
+			message: '#^Call to an undefined method Laravel\\Socialite\\Contracts\\Provider\:\:scopes\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/API/SocialAuthController.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\AdminProfile\:\:\$casts is not covariant with PHPDoc type array\<string, string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$casts\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/AdminProfile.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\AdminProfile\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/AdminProfile.php
+
+		-
+			message: '#^Offset ''completed''\|''confirmed''\|''expired''\|''member_cancelled''\|''pending''\|''provider_cancelled''\|''rejected'' on array\{pending\: array\{''confirmed'', ''rejected'', ''expired'', ''member_cancelled''\}, confirmed\: array\{''completed'', ''member_cancelled'', ''provider_cancelled''\}, completed\: array\{\}, rejected\: array\{\}, expired\: array\{\}, member_cancelled\: array\{\}, provider_cancelled\: array\{\}\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Models/Booking.php
+
+		-
+			message: '#^Class App\\Models\\Subscription not found\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/Models/MemberProfile.php
+
+		-
+			message: '#^Method App\\Models\\MemberProfile\:\:getAge\(\) should return int\|null but returns float\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/MemberProfile.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\MemberProfile\:\:\$casts is not covariant with PHPDoc type array\<string, string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$casts\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/MemberProfile.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\MemberProfile\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/MemberProfile.php
+
+		-
+			message: '#^Parameter \#1 \$related of method Illuminate\\Database\\Eloquent\\Model\:\:hasMany\(\) expects class\-string\<Illuminate\\Database\\Eloquent\\Model\>, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/MemberProfile.php
+
+		-
+			message: '#^Parameter \#1 \$related of method Illuminate\\Database\\Eloquent\\Model\:\:hasOne\(\) expects class\-string\<Illuminate\\Database\\Eloquent\\Model\>, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/MemberProfile.php
+
+		-
+			message: '#^Parameter \#2 \$through of method Illuminate\\Database\\Eloquent\\Model\:\:hasManyThrough\(\) expects class\-string\<Illuminate\\Database\\Eloquent\\Model\>, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/MemberProfile.php
+
+		-
+			message: '#^Property App\\Models\\MemberProfile\:\:\$birthday \(Carbon\\Carbon\|null\) does not accept string\|null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Models/MemberProfile.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\ProviderProfile\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/ProviderProfile.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\SocialAccount\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/SocialAccount.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\SocialAccount\:\:\$hidden is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$hidden\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/SocialAccount.php
+
+		-
+			message: '#^Class App\\Models\\Subscription not found\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/Models/User.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\User\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\User\:\:\$hidden is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$hidden\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Parameter \#1 \$related of method Illuminate\\Database\\Eloquent\\Model\:\:hasMany\(\) expects class\-string\<Illuminate\\Database\\Eloquent\\Model\>, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Parameter \#1 \$related of method Illuminate\\Database\\Eloquent\\Model\:\:hasOne\(\) expects class\-string\<Illuminate\\Database\\Eloquent\\Model\>, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Notifications/BookingCancelledNotification.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Notifications/BookingCompletedNotification.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Notifications/BookingConfirmedNotification.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Notifications/BookingCreatedNotification.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Notifications/BookingRejectedNotification.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Review\:\:\$divingOffer\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/ReviewReceivedNotification.php
