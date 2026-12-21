@@ -47,6 +47,9 @@ MSYS_NO_PATHCONV=1 docker run --rm --entrypoint "" \
 
 - 測試：上面的指令；可加 `--filter=<TestName>`
 - 格式：同一個容器執行 `./vendor/bin/pint --test <檔案>`。以**整個檔案**為單位，只跑本次改到的檔案；格式化造成的變動另開 `style:` commit，不和功能變更混在一起
+- 靜態分析：同一個容器執行 `./vendor/bin/phpstan analyse --memory-limit=1G`（Larastan，level 5，設定在 `phpstan.neon`；CI 也會跑，失敗就擋 PR）
+  - 既有錯誤記錄在 `phpstan-baseline.neon`；**禁止為了讓新錯誤通過而重新產生 baseline 或加 ignore**，新程式碼必須自己修到通過
+  - 修掉既有錯誤後，PHPStan 會回報 baseline 有對不上的項目；此時才用 `--generate-baseline` 重新產生，並確認 diff 只有減少
 - OpenSpec：`openspec validate --specs --strict`、`openspec status --change <name>`
 - 測試的限制：SQLite 不能驗證 `lockForUpdate` 等行鎖行為，JSON 函式、外鍵約束、enum、collation（大小寫、排序）的行為也與 MySQL 不同；涉及這些的變更不可只憑測試通過就宣稱正確，需註明並另外人工確認
 - 完成 task 後的回報格式見 `.claude/skills/verify-and-report/SKILL.md`
@@ -132,7 +135,7 @@ MSYS_NO_PATHCONV=1 docker run --rm --entrypoint "" \
 **問題**
 
 - **輸入驗證**：外部輸入在哪一層驗證？有沒有直接拼接進 SQL 或 shell 指令？
-- **資料庫**：是否使用 Eloquent / Query Builder？有沒有 N+1 風險？多表寫入是否在 transaction 內？
+- **資料庫**：是否使用 Eloquent / Query Builder？多表寫入是否在 transaction 內？（N+1 由 `preventLazyLoading` 在非正式環境直接拋例外；列表類的測試至少建立 2 筆資料才觸發得到）
 - **權限**：需要什麼權限？檢查在哪一層？有沒有可能被未授權使用者觸發？
 - **前端**：有沒有直接將使用者輸入渲染進 DOM？API 呼叫有沒有帶正確的 Auth Header？
 - **輸出**：回應或 log 是否可能帶出密碼、雜湊、token 等機敏資料？
@@ -164,12 +167,29 @@ MSYS_NO_PATHCONV=1 docker run --rm --entrypoint "" \
   - 新增欄位：設為 nullable 或給 default；在既有資料表加 `NOT NULL` 欄位必須有 default
   - 新程式碼在 migration 完成前就會執行，讀寫新欄位／新資料表的路徑不能讓整個請求失敗；做不到時，先單獨部署 migration，再部署使用它的程式碼
   - 刪除欄位或資料表：分兩次部署——第一次移除所有使用處，第二次才刪
-  - 改名欄位、改型別或縮小長度：視同「新增 + 搬資料 + 切換 + 刪除」，至少分兩次部署；不要用 `renameColumn` 一次完成
+  - 改名欄位、改型別或縮小長度（**enum 增減值也算**，MySQL 會執行 `ALTER TABLE`）：視同「新增 + 搬資料 + 切換 + 刪除」，至少分兩次部署；不要用 `renameColumn` 一次完成
 - **一個 migration 只做一件 schema 變更**：MySQL 的 DDL 會隱式 commit，不能包在 transaction 裡回滾；一個檔案做多件事，中途失敗會留下做一半的 schema，需要人工修復
 - **資料搬移必須可重跑**（idempotent）：失敗後重新部署要能從中途繼續，不會重複寫入或覆蓋
 - **破壞性 migration**（刪除、改名、改型別、會更新既有資料）：PR 描述必須標明，並在 merge 前由使用者在 VPS 手動備份（`mysqldump`）；不確定是否破壞性時，視為破壞性
-- **驗證**：測試用 SQLite，不能證明 migration 在 MySQL 上可行（enum、改欄位、外鍵、索引長度行為都不同）；含 migration 的變更必須在本機 MySQL 容器實際跑一次 `migrate`，並確認 `down()` 能執行，再提 PR
+- **驗證**：測試用 SQLite，不能證明 migration 在 MySQL 上可行（enum、改欄位、外鍵、索引長度行為都不同）。含 migration 的變更，提 PR 前必須執行：
+  ```bash
+  bash docker/check-migrations.sh [N] --seed   # N = 本次新增的 migration 數量，預設 1
+  ```
+  腳本會建立一次性的 MySQL 8.0 容器（tmpfs，結束即刪），不讀 `.env` 的 DB 設定，也不會連到開發或正式資料庫。**不要自行組指令連其他資料庫**。`--seed` 會先退回本次變更之前的 schema、以 `DemoSeeder` 塞入資料，再執行新的 migration；只有 DemoSeeder 依賴本次新 schema 而無法執行時，才改用不加 `--seed` 的空資料庫模式，並在回報中註明
+- **demo 資料通過不代表正式資料能通過**：以下變更在 PR 描述中必須說明風險，並附上讓使用者在 VPS 執行的唯讀預檢 SQL（例如查重複值、超長值、孤兒列的 `SELECT`），預檢結果確認為 0 才 merge：
+  - 在既有資料表加 unique 索引
+  - 縮小欄位長度、改型別或 enum 減值（既有資料可能被截斷，或在 strict mode 直接報錯）
+  - 新增外鍵或把欄位改成 `NOT NULL`
+- `down()` 只用於本機回滾與上面的驗證；正式環境部署**永遠不會執行** `down()`，不能把它當成上線失敗時的安全網
 - 含 migration 的 change，規劃必須獨立成一個 PR（見「Git 與 PR 流程」），且需經過 `design-hardener`
+
+### Queue 與自動部署
+
+部署前已排入佇列的任務，會在部署後由新程式碼反序列化執行。目前進佇列的是 `ShouldQueue` 的 Notification（`app/Notifications/`）；`app/Events/` 的廣播事件都是 `ShouldBroadcastNow`（同步送出、不進佇列），若改成 `ShouldBroadcast` 就同樣適用以下規則：
+
+- 已上線的 queued 類別（Job、Notification、Listener、Mailable）禁止改名或搬 namespace，也不可移除或改變建構子參數、屬性的型別
+- 需要變更時，新增一個類別；舊類別保留至少一次部署，確認佇列中已無舊任務再刪除
+- 新增的屬性**不可使用 constructor promotion**，必須宣告為一般屬性並給預設值（舊 payload 反序列化時不會呼叫建構子，參數預設值不會生效）
 
 ---
 
