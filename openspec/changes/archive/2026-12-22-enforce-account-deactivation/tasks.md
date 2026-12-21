@@ -113,7 +113,7 @@
 - [x] 5.3 [後端] 執行 `./vendor/bin/phpstan analyse --memory-limit=1G` 通過，不新增 ignore，也不重新產生 baseline
 - [x] 5.4 [後端] 執行 `composer audit --abandoned=ignore` 與 `npm --prefix frontend audit --audit-level=high`，沒有新的漏洞
 - [x] 5.5 [後端] `openspec validate enforce-account-deactivation --strict` 通過
-- [ ] 5.6 [整合測試] PR 描述必須包含以下各點，缺一不可：
+- [x] 5.6 [整合測試] PR 描述必須包含以下各點，缺一不可：
   - 並發 toggle 的 `lockForUpdate` 序列化只在 SQLite 上測試，未在 MySQL 驗證
   - 正式環境的 `CACHE_STORE` 必須是 redis（`Cache::tags` 需要）；請使用者在 VPS 自行確認，不讀 `.env`
   - merge 前的唯讀預檢 SQL：`SELECT role, COUNT(*) FROM users WHERE is_active = 0 GROUP BY role;`，結果應為 0 列
@@ -121,11 +121,11 @@
 
 ## 6. 部署後人工驗證（正式環境，由使用者執行）
 
-- [ ] 6.1 以測試會員登入後，由管理員停用該會員：原本開著的頁面下一個請求會被登出，再以密碼登入顯示「帳號已被停用」
-- [ ] 6.2 以 Google 綁定的測試會員重複 6.1：Google 登入後回到登入頁，顯示「此帳號已被停用」
-- [ ] 6.3 停用一位測試教練：公開課程列表立即不顯示其課程，直接開啟課程詳情頁得到「找不到」；重新啟用後恢復顯示
-- [ ] 6.4 重新啟用 6.1、6.2 的測試會員，確認可以正常登入
-- [ ] 6.5 以瀏覽器開啟 `/login?error=account_disabled`，畫面顯示「此帳號已被停用」；`/login?error=oauth_email_exists`、`/login?error=oauth_email_unverified` 仍顯示原本的提示；開啟 `/login?error=unknown_code` 不顯示任何提示；以錯誤密碼登入顯示錯誤訊息且不跳轉、以正確密碼登入導向 `/courses`、Google nonce 執行期探針：開啟登入頁後，在 DevTools 的 Network 與 Console 都勾選 Preserve log，於 Console 執行 `const o = crypto.getRandomValues.bind(crypto); crypto.getRandomValues = a => { const r = o(a); console.log('nonce-probe', r.constructor.name, r.length, Array.from(r, b => b.toString(16).padStart(2, '0')).join('')); return r }`，再點擊「以 Google 登入」。判定：Console 恰有一行 `nonce-probe Uint8Array 32 <hex>`；Network 中第一個請求為後端 `/api/auth/google/redirect?nonce=<值>`，`<值>` 與 `<hex>` 完全相同（證明導向網址的 nonce 就是密碼學亂數 API 這次產生的 32 bytes，改用其他亂數來源時兩者不會相同或不會出現探針輸出）；按上一頁回到登入頁，DevTools Application → Session Storage 中 `oauth_nonce` 也與 `<值>` 相同（OAuth 流程可在 Google 頁面中止）；以正確密碼登入後 Session Storage 有 `token`；於本機環境以測試帳號在 1 分鐘內送出第 11 次登入，畫面顯示頻率限制的錯誤訊息（不在正式環境做，避免觸發帳號鎖定）（可在部署前以本機 `npm --prefix frontend run dev` 先做一次）
+- [x] 6.1 以測試會員登入後，由管理員停用該會員：原本開著的頁面下一個請求會被登出，再以密碼登入顯示「帳號已被停用」
+- [x] 6.2 以 Google 綁定的測試會員重複 6.1：Google 登入後回到登入頁，顯示「此帳號已被停用」
+- [x] 6.3 停用一位測試教練：公開課程列表立即不顯示其課程，直接開啟課程詳情頁得到「找不到」；重新啟用後恢復顯示
+- [x] 6.4 重新啟用 6.1、6.2 的測試會員，確認可以正常登入
+- [x] 6.5 以瀏覽器開啟 `/login?error=account_disabled`，畫面顯示「此帳號已被停用」；`/login?error=oauth_email_exists`、`/login?error=oauth_email_unverified` 仍顯示原本的提示；開啟 `/login?error=unknown_code` 不顯示任何提示；以錯誤密碼登入顯示錯誤訊息且不跳轉、以正確密碼登入導向 `/courses`、Google nonce 執行期探針：開啟登入頁後，在 DevTools 的 Network 與 Console 都勾選 Preserve log，於 Console 執行 `const o = crypto.getRandomValues.bind(crypto); crypto.getRandomValues = a => { const r = o(a); console.log('nonce-probe', r.constructor.name, r.length, Array.from(r, b => b.toString(16).padStart(2, '0')).join('')); return r }`，再點擊「以 Google 登入」。判定：Console 恰有一行 `nonce-probe Uint8Array 32 <hex>`；Network 中第一個請求為後端 `/api/auth/google/redirect?nonce=<值>`，`<值>` 與 `<hex>` 完全相同（證明導向網址的 nonce 就是密碼學亂數 API 這次產生的 32 bytes，改用其他亂數來源時兩者不會相同或不會出現探針輸出）；按上一頁回到登入頁，DevTools Application → Session Storage 中 `oauth_nonce` 也與 `<值>` 相同（OAuth 流程可在 Google 頁面中止）；以正確密碼登入後 Session Storage 有 `token`；於本機環境以測試帳號在 1 分鐘內送出第 11 次登入，畫面顯示頻率限制的錯誤訊息（不在正式環境做，避免觸發帳號鎖定）（可在部署前以本機 `npm --prefix frontend run dev` 先做一次）
 
 ## Workflow follow-up
 

@@ -32,7 +32,7 @@ OAuth callback 成功時，SHALL NOT 在 URL 中放入 Sanctum token，也 SHALL
 - **THEN** 回應 302，導向包含 `error=oauth_failed` 的 URL，不含 `#code=`；Socialite 沒有被呼叫取得使用者資料，`users`、`social_accounts` 筆數不變
 
 ### Requirement: 以代碼換取 token
-`POST /api/auth/google/exchange` SHALL 接收 `code` 與 `nonce`（皆為必填字串），不需要登入。代碼存在、未過期、未使用，且 nonce 與代碼綁定的值相同時，SHALL 回應 HTTP 200 `{ status: true, data: { token } }`，並使代碼失效。其餘情況（代碼不存在、已過期、已使用、nonce 不符、對應的使用者已不存在、使用者角色已不是 `member`）SHALL 一律回應 HTTP 401 `{ status: false, message: "登入代碼無效或已過期" }`，各情況不可區分。
+`POST /api/auth/google/exchange` SHALL 接收 `code` 與 `nonce`（皆為必填字串），不需要登入。代碼存在、未過期、未使用，且 nonce 與代碼綁定的值相同時，SHALL 回應 HTTP 200 `{ status: true, data: { token } }`，並使代碼失效。其餘情況（代碼不存在、已過期、已使用、nonce 不符、對應的使用者已不存在、使用者角色已不是 `member`、使用者已被停用）SHALL 一律回應 HTTP 401 `{ status: false, message: "登入代碼無效或已過期" }`，各情況不可區分。
 
 #### Scenario: 正確的代碼與 nonce
 - **WHEN** 以 callback 產生的代碼與發起登入時的 nonce 呼叫 exchange
@@ -56,6 +56,10 @@ OAuth callback 成功時，SHALL NOT 在 URL 中放入 Sanctum token，也 SHALL
 
 #### Scenario: 代碼對應的使用者角色已不是 member
 - **WHEN** callback 產生代碼後、呼叫 exchange 前，該使用者的角色被改為 `provider`
+- **THEN** 回應 401，`message` 為「登入代碼無效或已過期」，`personal_access_tokens` 筆數不變
+
+#### Scenario: 代碼對應的使用者已被停用
+- **WHEN** callback 產生代碼後、呼叫 exchange 前，管理員停用該會員（`is_active = false`）
 - **THEN** 回應 401，`message` 為「登入代碼無效或已過期」，`personal_access_tokens` 筆數不變
 
 #### Scenario: 缺少欄位
