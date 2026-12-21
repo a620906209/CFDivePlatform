@@ -51,10 +51,10 @@
 - [x] 4.2 容器執行 `./vendor/bin/pint --test`（改到的檔案，以整個檔案為單位）；有格式變動時另開 `style:` commit。
 - [x] 4.3 容器執行 `./vendor/bin/phpstan analyse --memory-limit=1G`，不新增 baseline 與 ignore。
 - [x] 4.4 `openspec validate --specs --strict` 通過。
-- [ ] 4.5 PR 描述包含：沒有 migration；部署後舊的 tagged 快取最多 180 秒後過期，可選擇執行 `php artisan cache:prune-stale-tags`；測試使用 array store，Redis 上的行為以第 5 組人工確認；本 change 移除 S1 的已知限制。
+- [x] 4.5 PR 描述包含：沒有 migration；部署後舊的 tagged 快取最多 180 秒後過期，可選擇執行 `php artisan cache:prune-stale-tags`；測試使用 array store，Redis 上的行為以第 5 組人工確認；本 change 移除 S1 的已知限制。
 
 ## 5. 正式環境人工驗證（merge 後）
 
-- [ ] 5.1 部署後開啟公開課程列表，再以測試教練修改一門課程標題，重新整理列表，標題立即更新。
-- [ ] 5.2 管理員停用該測試教練，重新整理列表，其課程立即消失；重新啟用後立即恢復。
-- [ ] 5.3 在 VPS 以 `php artisan tinker` 執行 `Cache::get('diving_offers:generation')`，確認有值；完成 5.1 後再查一次，值已改變（只看是否改變，不需要記錄值）。
+- [x] 5.1 部署後開啟公開課程列表，再以測試教練修改一門課程標題，重新整理列表，標題立即更新。
+- [x] 5.2 管理員停用該測試教練，重新整理列表，其課程立即消失；重新啟用後立即恢復。
+- [x] 5.3 在 VPS 以 `php artisan tinker` 執行 `Cache::get('diving_offers:generation')`，確認有值；完成 5.1 後再查一次，值已改變（只看是否改變，不需要記錄值）。

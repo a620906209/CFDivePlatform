@@ -53,10 +53,10 @@
 ---
 
 ### Requirement: 管理員啟用/停用教練帳號
-後端 SHALL 提供 `PUT /api/admin/providers/{id}/toggle-active`，行為同會員版本（含停用時撤銷 token）。此外，不論停用或啟用，SHALL 在狀態變更 commit 後清除公開課程快取：
+後端 SHALL 提供 `PUT /api/admin/providers/{id}/toggle-active`，行為同會員版本（含停用時撤銷 token）。此外，不論停用或啟用，SHALL 在狀態變更 commit 後使公開課程列表快取失效（機制見 api-cache-layer「課程列表快取失效」）：
 
-- 清除成功、且沒有在 commit 前開始查詢的列表請求於清除後把舊結果寫回快取時，之後的列表查詢 SHALL 反映新狀態。已知限制：若有這樣的舊請求寫回，之後開始的列表查詢也可能讀到舊結果，最長 180 秒（TTL）；此競態與既有的其他課程快取清除點相同，另以獨立 change 統一處理，不在本次保證範圍內。
-- 清除失敗時，toggle SHALL 仍回應 HTTP 200（狀態與 token 撤銷已生效），錯誤以 `report()` 回報。若快取仍可讀寫（只有清除失敗），公開課程列表 SHALL 最遲在快取 TTL（180 秒）後反映新狀態；快取服務整個不可用時列表端點本身無法讀取快取，不在此保證範圍內。
+- 失效成功時，失效完成之後開始的列表查詢 SHALL 反映新狀態，包括在 commit 前就已開始查詢、於失效後才寫入快取的列表請求存在的情況。此保證自所有服務實例都執行新版本起適用，部署切換期間不在保證範圍內（見 api-cache-layer「課程列表快取失效」）。
+- 失效失敗時，toggle SHALL 仍回應 HTTP 200（狀態與 token 撤銷已生效），錯誤以 `report()` 回報。若快取仍可讀寫（只有失效動作失敗），公開課程列表 SHALL 最遲在快取 TTL（180 秒）後反映新狀態；快取服務整個不可用時列表端點本身無法讀取快取，不在此保證範圍內。
 - 詳情、時段、評價與預約端點不經過此快取，兩種情況下都 SHALL 立即反映。
 
 #### Scenario: 停用/啟用教練帳號
@@ -82,6 +82,11 @@
 #### Scenario: 非管理員不能切換帳號狀態
 - **WHEN** 分別以 member token、provider token、未帶 token 呼叫 `PUT /api/admin/members/{id}/toggle-active` 與 `PUT /api/admin/providers/{id}/toggle-active`
 - **THEN** member 與 provider 得到 HTTP 403，未帶 token 得到 HTTP 401；目標帳號的 `is_active` 與 token 筆數都不變。admin 呼叫同樣的端點得到 HTTP 200
+
+#### Scenario: 列表查詢期間停用教練，之後的列表不含其課程
+- **GIVEN** approved 且啟用中的教練 P 有 1 門課程，公開列表快取尚未建立
+- **WHEN** 未登入使用者呼叫 `GET /api/diving-offers`，在該請求讀完列表資料（分頁的筆數查詢與取資料查詢都已執行完畢）之後、寫入快取之前，P 被停用（以 toggle-active 所用的同一個帳號狀態服務完成切換與列表快取失效）；該請求完成後，再呼叫一次 `GET /api/diving-offers`
+- **THEN** 第一次回應可以含 P 的課程；第二次回應 200，且不含 P 的課程
 
 ### Requirement: 管理員驗證教練（已由審核狀態機取代）
 系統 SHALL NOT 提供 `PUT /api/admin/providers/{id}/toggle-verified` 端點（已於 2026-06-12 移除——單鍵切換允許繞過審核狀態機，無原因駁回、未送審直接通過）。教練驗證狀態的變更 SHALL 一律透過 `PUT /api/admin/verifications/{userId}/approve|reject`（見 provider-verification 規格「Admin 審核佇列與裁決」）。
