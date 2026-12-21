@@ -37,6 +37,13 @@
 - [ ] 3.6 [整合測試] `tests/Feature/AdminVerificationTest.php` 新增 `test_approve_makes_offer_visible_in_cached_list` 與 `test_reject_hides_offer_from_cached_list`：對應 provider-verification「通過審核」與「撤銷已通過教練」。暖快取 → 呼叫 approve／reject 端點（回 200）→ 列表立即反映。這兩項同時驗證 controller 有呼叫 `invalidate()`，補足 1.3 直接改資料的部分。
 - [ ] 3.7 [整合測試] `tests/Feature/AdminUserManagementTest.php` 既有的「停用／重新啟用後列表立即更新」「清除失敗不影響 toggle 結果（含 179／181 秒）」「清除在 commit 之後」測試維持通過，不需修改；若因 key 格式變更而失敗，只調整取 key 的方式，不改斷言。
 - [ ] 3.8 [整合測試] `tests/Feature/DivingOfferVisibilityTest.php` 既有測試維持通過，對應 provider-verification「未通過審核教練的課程不對公開端點曝光」的四個 scenario。
+- [ ] 3.9 [整合測試] 失效順序：對 Provider 三種異動與 Admin 兩種裁決，各驗證「換 token 時資料已寫入」，對應 api-cache-layer「使列表快取失效的動作 MUST 在資料變更 commit 之後」與 provider-verification「裁決後 SHALL 使公開課程列表快取失效」。
+  - 測試放在 `tests/Feature/DivingOfferCacheTest.php`（`test_provider_{store,update,destroy}_invalidates_after_write`）與 `tests/Feature/AdminVerificationTest.php`（`test_{approve,reject}_invalidates_after_write`）。
+  - 以 `$this->mock(OfferListCache::class)` 取代容器中的服務，`invalidate()` 設為 `once()`，並以 `andReturnUsing` 在被呼叫的當下斷言：
+    - `DB::transactionLevel()` 等於測試開始時記下的基準值（沿用 `AdminUserManagementTest` 第 200–220 行的做法；`RefreshDatabase` 會讓基準值不是 0）。
+    - 以新的查詢獨立讀到新狀態：store 為新課程已存在、update 為標題已是新值、destroy 為課程已不存在、approve／reject 為 `ProviderProfile::verification_status` 已是新值。
+  - 端點回應 201／200，且斷言 callback 實際執行過一次（計數器），避免 mock 未被呼叫時測試空轉通過。
+  - mutation 檢查：暫時把任一個 controller 的 `invalidate()` 移到寫入之前，確認對應測試失敗，再還原；在工作紀錄寫下結果。
 
 ## 4. 驗證
 
