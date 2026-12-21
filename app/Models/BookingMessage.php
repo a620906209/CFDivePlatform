@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BookingMessage extends Model
 {
@@ -19,12 +20,14 @@ class BookingMessage extends Model
         'read_at' => 'datetime',
     ];
 
-    public function booking()
+    /** @return BelongsTo<Booking, $this> */
+    public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class);
     }
 
-    public function sender()
+    /** @return BelongsTo<User, $this> */
+    public function sender(): BelongsTo
     {
         return $this->belongsTo(User::class, 'sender_id');
     }

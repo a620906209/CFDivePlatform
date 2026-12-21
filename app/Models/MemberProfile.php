@@ -4,12 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @OA\Schema(
  *     schema="MemberProfile",
  *     title="會員個人資料",
  *     description="會員的詳細個人資料",
+ *
  *     @OA\Property(property="id", type="integer", format="int64", example=1, description="資料ID"),
  *     @OA\Property(property="user_id", type="integer", format="int64", example=1, description="關聯的使用者ID"),
  *     @OA\Property(property="birthday", type="string", format="date", example="1990-01-01", description="生日"),
@@ -57,54 +59,12 @@ class MemberProfile extends Model
 
     /**
      * 獲取擁有此會員資料的用戶
+     *
+     * @return BelongsTo<User, $this>
      */
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
-    }
-
-    /**
-     * 獲取會員的訂閱記錄
-     */
-    public function subscriptions()
-    {
-        return $this->hasMany(Subscription::class, 'user_id', 'user_id');
-    }
-
-    /**
-     * 獲取會員的活躍訂閱
-     */
-    public function activeSubscription()
-    {
-        return $this->hasOne(Subscription::class, 'user_id', 'user_id')
-                    ->where('status', 'active')
-                    ->where('end_date', '>=', now())
-                    ->latest();
-    }
-
-    /**
-     * 獲取會員的服務提供者
-     */
-    public function providers()
-    {
-        return $this->hasManyThrough(
-            ProviderProfile::class,
-            'provider_member',
-            'member_id',
-            'user_id',
-            'user_id',
-            'provider_id'
-        );
-    }
-
-    /**
-     * 檢查會員是否有活躍訂閱
-     *
-     * @return bool
-     */
-    public function hasActiveSubscription()
-    {
-        return $this->activeSubscription()->exists();
     }
 
     /**
@@ -114,17 +74,17 @@ class MemberProfile extends Model
      */
     public function getAge()
     {
-        if (!$this->birthday) {
+        if (! $this->birthday) {
             return null;
         }
-        
+
         return now()->diffInYears($this->birthday);
     }
 
     /**
      * 設定會員生日
      *
-     * @param string|null $date
+     * @param  string|null  $date
      * @return void
      */
     public function setBirthday($date)
@@ -136,8 +96,8 @@ class MemberProfile extends Model
     /**
      * 更新會員緊急聯絡資訊
      *
-     * @param string $contact
-     * @param string $phone
+     * @param  string  $contact
+     * @param  string  $phone
      * @return void
      */
     public function updateEmergencyContact($contact, $phone)

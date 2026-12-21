@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ReviewEdit extends Model
 {
@@ -17,10 +18,11 @@ class ReviewEdit extends Model
 
     protected $casts = [
         'old_rating' => 'integer',
-        'edited_at'  => 'datetime',
+        'edited_at' => 'datetime',
     ];
 
-    public function review()
+    /** @return BelongsTo<Review, $this> */
+    public function review(): BelongsTo
     {
         return $this->belongsTo(Review::class);
     }

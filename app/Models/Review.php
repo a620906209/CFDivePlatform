@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Review extends Model
 {
@@ -16,27 +19,31 @@ class Review extends Model
     ];
 
     protected $casts = [
-        'rating'        => 'integer',
+        'rating' => 'integer',
         'helpful_count' => 'integer',
-        'is_edited'     => 'boolean',
+        'is_edited' => 'boolean',
     ];
 
-    public function divingOffer()
+    /** @return BelongsTo<DivingOffer, $this> */
+    public function divingOffer(): BelongsTo
     {
         return $this->belongsTo(DivingOffer::class);
     }
 
-    public function member()
+    /** @return BelongsTo<User, $this> */
+    public function member(): BelongsTo
     {
         return $this->belongsTo(User::class, 'member_id');
     }
 
-    public function edit()
+    /** @return HasOne<ReviewEdit, $this> */
+    public function edit(): HasOne
     {
         return $this->hasOne(ReviewEdit::class);
     }
 
-    public function votes()
+    /** @return HasMany<ReviewVote, $this> */
+    public function votes(): HasMany
     {
         return $this->hasMany(ReviewVote::class);
     }

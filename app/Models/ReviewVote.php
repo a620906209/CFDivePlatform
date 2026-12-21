@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ReviewVote extends Model
 {
@@ -14,12 +15,14 @@ class ReviewVote extends Model
         'created_at',
     ];
 
-    public function review()
+    /** @return BelongsTo<Review, $this> */
+    public function review(): BelongsTo
     {
         return $this->belongsTo(Review::class);
     }
 
-    public function member()
+    /** @return BelongsTo<User, $this> */
+    public function member(): BelongsTo
     {
         return $this->belongsTo(User::class, 'member_id');
     }

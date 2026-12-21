@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
 class CourseImage extends Model
 {
     public $timestamps = false;
+
     const CREATED_AT = 'created_at';
 
     protected $fillable = [
@@ -21,7 +23,8 @@ class CourseImage extends Model
         'created_at' => 'datetime',
     ];
 
-    public function divingOffer()
+    /** @return BelongsTo<DivingOffer, $this> */
+    public function divingOffer(): BelongsTo
     {
         return $this->belongsTo(DivingOffer::class);
     }

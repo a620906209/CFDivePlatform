@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -16,6 +19,7 @@ use Laravel\Sanctum\HasApiTokens;
  *     schema="User",
  *     title="使用者",
  *     description="使用者資料模型",
+ *
  *     @OA\Property(property="id", type="integer", format="int64", example=1, description="使用者ID"),
  *     @OA\Property(property="name", type="string", example="王小明", description="使用者姓名"),
  *     @OA\Property(property="email", type="string", format="email", example="user@example.com", description="電子郵件"),
@@ -41,6 +45,7 @@ class User extends Authenticatable
      */
     /**
      * 可批次賦值的欄位（對應 users 資料表）
+     *
      * @var array<int, string>
      */
     protected $fillable = [
@@ -59,6 +64,7 @@ class User extends Authenticatable
      */
     /**
      * 隱藏於序列化時的欄位
+     *
      * @var array<int, string>
      */
     protected $hidden = [
@@ -73,6 +79,7 @@ class User extends Authenticatable
      */
     /**
      * 欄位型別轉換
+     *
      * @var array<string, string>
      */
     protected $casts = [
@@ -85,6 +92,7 @@ class User extends Authenticatable
      */
     /**
      * 判斷用戶是否為管理員
+     *
      * @return bool
      */
     public function isAdmin()
@@ -97,6 +105,7 @@ class User extends Authenticatable
      */
     /**
      * 判斷用戶是否為服務提供者
+     *
      * @return bool
      */
     public function isProvider()
@@ -109,6 +118,7 @@ class User extends Authenticatable
      */
     /**
      * 判斷用戶是否為一般會員
+     *
      * @return bool
      */
     public function isMember()
@@ -121,9 +131,10 @@ class User extends Authenticatable
      */
     /**
      * 取得用戶的管理員詳細資料（關聯 admin_profiles）
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     *
+     * @return HasOne<AdminProfile, $this>
      */
-    public function adminProfile()
+    public function adminProfile(): HasOne
     {
         return $this->hasOne(AdminProfile::class);
     }
@@ -133,17 +144,20 @@ class User extends Authenticatable
      */
     /**
      * 取得用戶的服務提供者詳細資料（關聯 provider_profiles）
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     *
+     * @return HasOne<ProviderProfile, $this>
      */
-    public function providerProfile()
+    public function providerProfile(): HasOne
     {
         return $this->hasOne(ProviderProfile::class);
     }
 
     /**
      * 教練驗證證照圖片（送審用）
+     *
+     * @return HasMany<ProviderCertification, $this>
      */
-    public function providerCertifications()
+    public function providerCertifications(): HasMany
     {
         return $this->hasMany(ProviderCertification::class);
     }
@@ -153,9 +167,10 @@ class User extends Authenticatable
      */
     /**
      * 取得用戶的會員詳細資料（關聯 member_profiles）
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     *
+     * @return HasOne<MemberProfile, $this>
      */
-    public function memberProfile()
+    public function memberProfile(): HasOne
     {
         return $this->hasOne(MemberProfile::class);
     }
@@ -165,6 +180,7 @@ class User extends Authenticatable
      */
     /**
      * 取得用戶的詳細資料（依角色自動選擇對應 profile）
+     *
      * @return mixed
      */
     public function profile()
@@ -183,16 +199,17 @@ class User extends Authenticatable
      */
     /**
      * 取得服務提供者所帶的會員（僅服務提供者角色適用）
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany|null
+     *
+     * @return BelongsToMany|null
      */
     public function members()
     {
-        if (!$this->isProvider()) {
+        if (! $this->isProvider()) {
             return null;
         }
-        
+
         return $this->belongsToMany(User::class, 'provider_member', 'provider_id', 'member_id')
-                    ->where('role', 'member');
+            ->where('role', 'member');
     }
 
     /**
@@ -200,42 +217,16 @@ class User extends Authenticatable
      */
     /**
      * 取得會員對應的服務提供者（僅會員角色適用）
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany|null
+     *
+     * @return BelongsToMany|null
      */
     public function providers()
     {
-        if (!$this->isMember()) {
+        if (! $this->isMember()) {
             return null;
         }
-        
+
         return $this->belongsToMany(User::class, 'provider_member', 'member_id', 'provider_id')
-                    ->where('role', 'provider');
-    }
-
-    /**
-     * 獲取用戶的訂閱
-     */
-    /**
-     * 取得用戶的所有訂閱紀錄
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
-     */
-    public function subscriptions()
-    {
-        return $this->hasMany(Subscription::class);
-    }
-
-    /**
-     * 獲取用戶目前有效的訂閱
-     */
-    /**
-     * 取得用戶目前有效的訂閱（狀態為 active 且未過期）
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
-     */
-    public function activeSubscription()
-    {
-        return $this->hasOne(Subscription::class)
-                    ->where('status', 'active')
-                    ->where('end_date', '>=', now())
-                    ->latest();
+            ->where('role', 'provider');
     }
 }

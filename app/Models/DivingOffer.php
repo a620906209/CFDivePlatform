@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Enums\VerificationStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 
 class DivingOffer extends Model
@@ -31,8 +33,8 @@ class DivingOffer extends Model
     protected $casts = [
         'badges' => 'array',
         'rating' => 'float',
-        'price'  => 'integer',
-        'reviews'=> 'integer',
+        'price' => 'integer',
+        'reviews' => 'integer',
     ];
 
     protected static function booted(): void
@@ -49,6 +51,7 @@ class DivingOffer extends Model
             : null;
     }
 
+    /** @return BelongsTo<User, $this> */
     public function provider(): BelongsTo
     {
         return $this->belongsTo(User::class, 'provider_id');
@@ -62,21 +65,24 @@ class DivingOffer extends Model
     {
         return $query->where(function (Builder $visible) {
             $visible->whereNull('provider_id')
-                ->orWhereHas('provider.providerProfile', fn (Builder $profile) => $profile->where('verification_status', \App\Enums\VerificationStatus::Approved->value));
+                ->orWhereHas('provider.providerProfile', fn (Builder $profile) => $profile->where('verification_status', VerificationStatus::Approved->value));
         });
     }
 
-    public function schedules()
+    /** @return HasMany<CourseSchedule, $this> */
+    public function schedules(): HasMany
     {
         return $this->hasMany(CourseSchedule::class, 'diving_offer_id');
     }
 
-    public function courseImages()
+    /** @return HasMany<CourseImage, $this> */
+    public function courseImages(): HasMany
     {
         return $this->hasMany(CourseImage::class)->orderBy('sort_order');
     }
 
-    public function reviews()
+    /** @return HasMany<Review, $this> */
+    public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);
     }

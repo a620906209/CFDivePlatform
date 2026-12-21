@@ -47,7 +47,8 @@ MSYS_NO_PATHCONV=1 docker run --rm --entrypoint "" \
 
 - 測試：上面的指令；可加 `--filter=<TestName>`
 - 格式：同一個容器執行 `./vendor/bin/pint --test <檔案>`。以**整個檔案**為單位，只跑本次改到的檔案；格式化造成的變動另開 `style:` commit，不和功能變更混在一起
-- 靜態分析：同一個容器執行 `./vendor/bin/phpstan analyse --memory-limit=1G`（Larastan，level 5，設定在 `phpstan.neon`；CI 也會跑，失敗就擋 PR）
+- 靜態分析：同一個容器執行 `./vendor/bin/phpstan analyse --memory-limit=1G`（Larastan，level 8，設定在 `phpstan.neon`；CI 也會跑，失敗就擋 PR）
+  - level 8 會擋「對可能為 null 的值存取屬性或呼叫方法」：`Model::find()`、`first()` 的結果要先檢查；`$request->user()` 即使路由掛了 `auth:sanctum` 也會被視為可能 null，寫成 `$user = $request->user(); abort_if($user === null, 401);` 再使用
   - 既有錯誤記錄在 `phpstan-baseline.neon`；**禁止為了讓新錯誤通過而重新產生 baseline 或加 ignore**，新程式碼必須自己修到通過
   - 修掉既有錯誤後，PHPStan 會回報 baseline 有對不上的項目；此時才用 `--generate-baseline` 重新產生，並確認 diff 只有減少
 - 前端：改到 `frontend/` 時執行 `npm --prefix frontend run lint` 與 `npm --prefix frontend run build`（本機 Node 即可）。ESLint 只開正確性規則（`eslint-plugin-vue` essential），`vue/no-v-html` 為 error；不要為了通過而加 `eslint-disable`
