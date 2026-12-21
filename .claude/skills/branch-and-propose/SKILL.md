@@ -44,6 +44,6 @@ argument-hint: [功能名稱]
 ## Notes
 
 - 這個 skill 只負責「開分支 → 交接給 OpenSpec 流程」，不涉及 spec 內容本身的產出邏輯，避免與 CLAUDE.md 與 `openspec/config.yaml` 的規則重複維護。
-- OpenSpec 的規劃、實作、歸檔各自是獨立的 PR（見 CLAUDE.md「Git 與 PR 流程」）；本 skill 開的分支通常先用於「規劃」PR。
+- OpenSpec 規劃、實作、歸檔是否拆成不同 PR，依 CLAUDE.md「Git 與 PR 流程」的切分條件決定；預設同一個 PR、分開 commit。
 - 不要在任何輸出中顯示 remote URL（可能含有憑證）。
 - 若專案的預設分支不是 `master`，使用前請調整步驟 2。

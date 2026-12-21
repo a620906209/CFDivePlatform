@@ -22,7 +22,7 @@ argument-hint: [commit 描述，可省略]
 
 3. **確認提交內容**
    - 用 `git diff --stat` 檢視，檢查是否混入無關檔案（`.env`、`.phpunit.result.cache`、`storage/`、`node_modules/`、除錯用的暫存檔）
-   - OpenSpec 的規劃、實作、歸檔應是各自獨立的 PR；若同一個分支混了不同階段，提醒使用者拆開
+   - OpenSpec 的規劃、實作、歸檔依 CLAUDE.md「Git 與 PR 流程」決定是否拆 PR；放在同一個 PR 時，確認各階段是分開的 commit，符合拆分條件卻混在一起時提醒使用者
    - 逐一 `git add <檔案或目錄>`，避免 `git add -A` 把無關檔案帶進去
 
 4. **提交**
