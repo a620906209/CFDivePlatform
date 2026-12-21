@@ -5,9 +5,12 @@ namespace Tests\Feature;
 use App\Models\DivingOffer;
 use App\Models\ProviderProfile;
 use App\Models\User;
+use App\Services\OfferListCache;
+use Illuminate\Cache\Events\KeyWritten;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
 
 /**
@@ -187,6 +190,12 @@ class DivingOfferListingTest extends TestCase
         Cache::flush();
         $tooLong = str_repeat('潛', 101);
 
+        $this->assertFalse(Cache::has(OfferListCache::GENERATION_KEY), '前置條件：token 尚未建立');
+        $writtenKeys = [];
+        Event::listen(KeyWritten::class, function (KeyWritten $event) use (&$writtenKeys) {
+            $writtenKeys[] = $event->key;
+        });
+
         $response = null;
         $queries = $this->countOfferQueriesWhile(function () use (&$response, $tooLong) {
             $response = $this->getJson('/api/diving-offers?q='.urlencode($tooLong));
@@ -198,12 +207,10 @@ class DivingOfferListingTest extends TestCase
         $this->assertArrayHasKey('q', $response->json('errors'));
         $this->assertSame(0, $queries, '驗證失敗不該查詢 diving_offers');
 
-        $normalizedKey = 'diving_offers_'.md5(serialize([
-            'q' => $tooLong, 'region' => null, 'tag' => null, 'per_page' => 12, 'page' => 1,
-        ]));
-        $legacyKey = 'diving_offers_'.md5(serialize(['q' => $tooLong]));
-        $this->assertFalse(Cache::tags(['diving_offers'])->has($normalizedKey), '驗證失敗不該寫入正規化 key 的快取');
-        $this->assertFalse(Cache::tags(['diving_offers'])->has($legacyKey), '驗證失敗不該寫入舊格式 key 的快取');
+        // 不能在這裡呼叫 key() 取 key：那會自行建立 token，斷言在新舊實作都會通過
+        $this->assertFalse(Cache::has(OfferListCache::GENERATION_KEY), '驗證失敗不該建立世代 token');
+        $offerKeys = array_filter($writtenKeys, fn ($key) => str_contains($key, 'diving_offers'));
+        $this->assertSame([], array_values($offerKeys), '驗證失敗不該寫入任何列表快取項目');
     }
 
     public function test_search_term_of_exactly_100_characters_is_accepted(): void

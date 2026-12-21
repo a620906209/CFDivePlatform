@@ -3,12 +3,13 @@
 namespace App\Services;
 
 use App\Models\User;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
 class AccountStatusService
 {
+    public function __construct(private readonly OfferListCache $offerListCache) {}
+
     /**
      * 切換帳號啟用狀態，回傳切換後的 is_active。
      *
@@ -53,6 +54,6 @@ class AccountStatusService
 
     protected function flushOfferCache(): void
     {
-        Cache::tags(['diving_offers'])->flush();
+        $this->offerListCache->invalidate();
     }
 }
