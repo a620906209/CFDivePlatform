@@ -39,14 +39,15 @@ Member SHALL 能選擇一個開放時段送出預約，系統記錄價格快照�
 - `confirmed` → `member_cancelled`（Member 取消）
 - `confirmed` → `provider_cancelled`（Provider 取消）
 
-各狀態對應訊息頻道語義：
-- `confirmed`：`presence-booking.{id}` 頻道開放，可讀寫訊息
-- `completed`：頻道關閉，訊息歷史封存唯讀
-- 其餘狀態（`pending`、`rejected`、`expired`、`member_cancelled`、`provider_cancelled`）：無訊息頻道
-
 #### Scenario: 非法狀態轉換被拒絕
 - **WHEN** 任何角色嘗試執行上述以外的狀態轉換
 - **THEN** 系統回傳 422，說明當前狀態不允許此操作
+
+### Requirement: 預約狀態對應的訊息頻道
+各預約狀態 SHALL 對應以下訊息頻道語義：
+- `confirmed`：`presence-booking.{id}` 頻道開放，可讀寫訊息
+- `completed`：頻道關閉，訊息歷史封存唯讀
+- 其餘狀態（`pending`、`rejected`、`expired`、`member_cancelled`、`provider_cancelled`）：無訊息頻道
 
 #### Scenario: confirmed 轉 completed 時封存訊息頻道
 - **WHEN** Scheduler 將 `confirmed` 預約轉為 `completed`

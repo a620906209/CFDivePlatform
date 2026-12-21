@@ -22,11 +22,15 @@
 - **THEN** `composer install` 所在的 layer 命中 Docker build cache，不重新執行
 
 ### Requirement: COPY . 之後補跑 composer 的 post-autoload 腳本
-`composer.json` 的 `post-autoload-dump` 定義了 `Illuminate\Foundation\ComposerScripts::postAutoloadDump` 與 `php artisan package:discover --ansi`，這兩者依賴 Laravel 應用程式碼已存在才能執行，因此 `composer install` 階段 SHALL 使用 `--no-scripts` 跳過。`Dockerfile` 的 `app` 階段 SHALL 在 `COPY . /var/www` 之後補執行 `composer dump-autoload --optimize`（不重複加 `--no-dev`——該旗標已在 `composer install` 階段決定 vendor 內容，此處只是重新掃描 vendor 與新增的 `app/` 目錄產生 classmap）與 `php artisan package:discover --ansi`，確保 optimized classmap 包含專案自身 `App\` 命名空間下的類別、服務提供者自動發現快取正確產生。
+`composer.json` 的 `post-autoload-dump` 定義了 `Illuminate\Foundation\ComposerScripts::postAutoloadDump` 與 `php artisan package:discover --ansi`，這兩者依賴 Laravel 應用程式碼已存在才能執行，因此 `composer install` 階段 SHALL 使用 `--no-scripts` 跳過。`Dockerfile` 的 `app` 階段 SHALL 在 `COPY . /var/www` 之後補執行 `composer dump-autoload --optimize` 與 `php artisan package:discover --ansi`，確保 optimized classmap 包含專案自身 `App\` 命名空間下的類別、服務提供者自動發現快取正確產生。
 
 #### Scenario: Image 內服務提供者自動發現快取存在
 - **WHEN** `docker build` 執行完成
 - **THEN** `/var/www/bootstrap/cache/packages.php` 與 `/var/www/bootstrap/cache/services.php` 存在且內容反映 `composer.json` 宣告的套件
+
+#### Scenario: dump-autoload 不重複指定 --no-dev
+- **WHEN** `app` 階段在 `COPY . /var/www` 之後執行 `composer dump-autoload --optimize`
+- **THEN** 指令不帶 `--no-dev`；vendor 內容已由 `composer install` 階段決定，此處只重新掃描 vendor 與新增的 `app/` 目錄產生 classmap
 
 #### Scenario: 專案自身類別可被 optimized autoloader 找到
 - **WHEN** container 以烘好的 image 啟動並執行任一使用 `App\` 命名空間類別的 artisan 指令
