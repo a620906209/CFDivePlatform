@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\BookingStatus;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Booking extends Model
 {
@@ -39,17 +41,20 @@ class Booking extends Model
         return in_array($newStatus->value, $allowed);
     }
 
-    public function schedule()
+    /** @return BelongsTo<CourseSchedule, $this> */
+    public function schedule(): BelongsTo
     {
         return $this->belongsTo(CourseSchedule::class, 'schedule_id');
     }
 
-    public function member()
+    /** @return BelongsTo<User, $this> */
+    public function member(): BelongsTo
     {
         return $this->belongsTo(User::class, 'member_id');
     }
 
-    public function messages()
+    /** @return HasMany<BookingMessage, $this> */
+    public function messages(): HasMany
     {
         return $this->hasMany(BookingMessage::class);
     }

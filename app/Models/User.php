@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * User 使用者模型
@@ -121,9 +123,9 @@ class User extends Authenticatable
      */
     /**
      * 取得用戶的管理員詳細資料（關聯 admin_profiles）
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     * @return HasOne<AdminProfile, $this>
      */
-    public function adminProfile()
+    public function adminProfile(): HasOne
     {
         return $this->hasOne(AdminProfile::class);
     }
@@ -133,17 +135,18 @@ class User extends Authenticatable
      */
     /**
      * 取得用戶的服務提供者詳細資料（關聯 provider_profiles）
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     * @return HasOne<ProviderProfile, $this>
      */
-    public function providerProfile()
+    public function providerProfile(): HasOne
     {
         return $this->hasOne(ProviderProfile::class);
     }
 
     /**
      * 教練驗證證照圖片（送審用）
+     * @return HasMany<ProviderCertification, $this>
      */
-    public function providerCertifications()
+    public function providerCertifications(): HasMany
     {
         return $this->hasMany(ProviderCertification::class);
     }
@@ -153,9 +156,9 @@ class User extends Authenticatable
      */
     /**
      * 取得用戶的會員詳細資料（關聯 member_profiles）
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     * @return HasOne<MemberProfile, $this>
      */
-    public function memberProfile()
+    public function memberProfile(): HasOne
     {
         return $this->hasOne(MemberProfile::class);
     }
@@ -212,30 +215,4 @@ class User extends Authenticatable
                     ->where('role', 'provider');
     }
 
-    /**
-     * 獲取用戶的訂閱
-     */
-    /**
-     * 取得用戶的所有訂閱紀錄
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
-     */
-    public function subscriptions()
-    {
-        return $this->hasMany(Subscription::class);
-    }
-
-    /**
-     * 獲取用戶目前有效的訂閱
-     */
-    /**
-     * 取得用戶目前有效的訂閱（狀態為 active 且未過期）
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
-     */
-    public function activeSubscription()
-    {
-        return $this->hasOne(Subscription::class)
-                    ->where('status', 'active')
-                    ->where('end_date', '>=', now())
-                    ->latest();
-    }
 }

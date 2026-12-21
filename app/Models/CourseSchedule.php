@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\ScheduleStatus;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CourseSchedule extends Model
 {
@@ -25,17 +27,20 @@ class CourseSchedule extends Model
         'status'               => ScheduleStatus::class,
     ];
 
-    public function divingOffer()
+    /** @return BelongsTo<DivingOffer, $this> */
+    public function divingOffer(): BelongsTo
     {
         return $this->belongsTo(DivingOffer::class);
     }
 
-    public function provider()
+    /** @return BelongsTo<User, $this> */
+    public function provider(): BelongsTo
     {
         return $this->belongsTo(User::class, 'provider_id');
     }
 
-    public function bookings()
+    /** @return HasMany<Booking, $this> */
+    public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class, 'schedule_id');
     }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CourseImage extends Model
 {
@@ -21,7 +22,8 @@ class CourseImage extends Model
         'created_at' => 'datetime',
     ];
 
-    public function divingOffer()
+    /** @return BelongsTo<DivingOffer, $this> */
+    public function divingOffer(): BelongsTo
     {
         return $this->belongsTo(DivingOffer::class);
     }

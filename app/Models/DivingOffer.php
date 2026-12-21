@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class DivingOffer extends Model
 {
@@ -49,6 +50,7 @@ class DivingOffer extends Model
             : null;
     }
 
+    /** @return BelongsTo<User, $this> */
     public function provider(): BelongsTo
     {
         return $this->belongsTo(User::class, 'provider_id');
@@ -66,17 +68,20 @@ class DivingOffer extends Model
         });
     }
 
-    public function schedules()
+    /** @return HasMany<CourseSchedule, $this> */
+    public function schedules(): HasMany
     {
         return $this->hasMany(CourseSchedule::class, 'diving_offer_id');
     }
 
-    public function courseImages()
+    /** @return HasMany<CourseImage, $this> */
+    public function courseImages(): HasMany
     {
         return $this->hasMany(CourseImage::class)->orderBy('sort_order');
     }
 
-    public function reviews()
+    /** @return HasMany<Review, $this> */
+    public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);
     }

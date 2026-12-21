@@ -1,39 +1,15 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Broadcasting/BookingPresenceChannel.php
-
-		-
 			message: '#^Method App\\Broadcasting\\BookingPresenceChannel\:\:join\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: app/Broadcasting/BookingPresenceChannel.php
 
 		-
-			message: '#^Relation ''schedule'' is not found in App\\Models\\Booking model\.$#'
-			identifier: larastan.relationExistence
+			message: '#^Cannot call method notify\(\) on App\\Models\\User\|null\.$#'
+			identifier: method.nonObject
 			count: 1
-			path: app/Broadcasting/BookingPresenceChannel.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$member\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Console/Commands/CompleteFinishedBookings.php
-
-		-
-			message: '#^Relation ''member'' is not found in App\\Models\\Booking model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Console/Commands/CompleteFinishedBookings.php
-
-		-
-			message: '#^Relation ''schedule'' is not found in App\\Models\\Booking model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
 			path: app/Console/Commands/CompleteFinishedBookings.php
 
 		-
@@ -583,15 +559,9 @@ parameters:
 			path: app/Events/NotificationCreated.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$member\.$#'
+			message: '#^Access to an undefined property App\\Models\\CourseSchedule\:\:\$start_time\.$#'
 			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/API/AdminBookingController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
-			identifier: property.notFound
-			count: 3
+			count: 1
 			path: app/Http/Controllers/API/AdminBookingController.php
 
 		-
@@ -607,14 +577,14 @@ parameters:
 			path: app/Http/Controllers/API/AdminBookingController.php
 
 		-
-			message: '#^Relation ''member'' is not found in App\\Models\\Booking model\.$#'
-			identifier: larastan.relationExistence
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Booking\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
 			count: 1
 			path: app/Http/Controllers/API/AdminBookingController.php
 
 		-
-			message: '#^Relation ''schedule'' is not found in App\\Models\\Booking model\.$#'
-			identifier: larastan.relationExistence
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Booking\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
 			count: 1
 			path: app/Http/Controllers/API/AdminBookingController.php
 
@@ -643,18 +613,6 @@ parameters:
 			path: app/Http/Controllers/API/AdminOfferController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Review\:\:\$divingOffer\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/API/AdminReviewController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Review\:\:\$member\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/API/AdminReviewController.php
-
-		-
 			message: '#^Cannot access property \$avg_rating on App\\Models\\Review\|null\.$#'
 			identifier: property.nonObject
 			count: 1
@@ -675,18 +633,6 @@ parameters:
 		-
 			message: '#^Method App\\Http\\Controllers\\API\\AdminReviewController\:\:index\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/API/AdminReviewController.php
-
-		-
-			message: '#^Relation ''divingOffer'' is not found in App\\Models\\Review model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/API/AdminReviewController.php
-
-		-
-			message: '#^Relation ''member'' is not found in App\\Models\\Review model\.$#'
-			identifier: larastan.relationExistence
 			count: 1
 			path: app/Http/Controllers/API/AdminReviewController.php
 
@@ -757,25 +703,19 @@ parameters:
 			path: app/Http/Controllers/API/AdminUserController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$providerCertifications\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/API/AdminVerificationController.php
-
-		-
-			message: '#^Cannot access property \$business_name on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			message: '#^Cannot access property \$business_name on App\\Models\\ProviderProfile\|null\.$#'
 			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AdminVerificationController.php
 
 		-
-			message: '#^Cannot access property \$rejection_reason on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			message: '#^Cannot access property \$rejection_reason on App\\Models\\ProviderProfile\|null\.$#'
 			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AdminVerificationController.php
 
 		-
-			message: '#^Cannot access property \$verification_status on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			message: '#^Cannot access property \$verification_status on App\\Models\\ProviderProfile\|null\.$#'
 			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AdminVerificationController.php
@@ -805,25 +745,7 @@ parameters:
 			path: app/Http/Controllers/API/AdminVerificationController.php
 
 		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\User\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Http/Controllers/API/AdminVerificationController.php
-
-		-
-			message: '#^Relation ''providerCertifications'' is not found in App\\Models\\User model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/API/AdminVerificationController.php
-
-		-
-			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\User\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: method.unresolvableReturnType
-			count: 1
-			path: app/Http/Controllers/API/AdminVerificationController.php
-
-		-
-			message: '#^Cannot access property \$address on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			message: '#^Cannot access property \$address on App\\Models\\ProviderProfile\|null\.$#'
 			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
@@ -835,55 +757,55 @@ parameters:
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Cannot access property \$business_hours on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			message: '#^Cannot access property \$business_hours on App\\Models\\ProviderProfile\|null\.$#'
 			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Cannot access property \$business_name on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			message: '#^Cannot access property \$business_name on App\\Models\\ProviderProfile\|null\.$#'
 			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Cannot access property \$certifications on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			message: '#^Cannot access property \$certifications on App\\Models\\ProviderProfile\|null\.$#'
 			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Cannot access property \$contact_email on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			message: '#^Cannot access property \$contact_email on App\\Models\\ProviderProfile\|null\.$#'
 			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Cannot access property \$contact_person on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			message: '#^Cannot access property \$contact_person on App\\Models\\ProviderProfile\|null\.$#'
 			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Cannot access property \$contact_phone on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			message: '#^Cannot access property \$contact_phone on App\\Models\\ProviderProfile\|null\.$#'
 			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Cannot access property \$department on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			message: '#^Cannot access property \$department on App\\Models\\AdminProfile\|null\.$#'
 			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Cannot access property \$description on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			message: '#^Cannot access property \$description on App\\Models\\ProviderProfile\|null\.$#'
 			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Cannot access property \$dive_sites on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			message: '#^Cannot access property \$dive_sites on App\\Models\\ProviderProfile\|null\.$#'
 			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
@@ -895,7 +817,7 @@ parameters:
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Cannot access property \$facilities on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			message: '#^Cannot access property \$facilities on App\\Models\\ProviderProfile\|null\.$#'
 			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
@@ -925,7 +847,7 @@ parameters:
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Cannot access property \$position on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			message: '#^Cannot access property \$position on App\\Models\\AdminProfile\|null\.$#'
 			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
@@ -943,19 +865,19 @@ parameters:
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Cannot access property \$services on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			message: '#^Cannot access property \$services on App\\Models\\ProviderProfile\|null\.$#'
 			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Cannot access property \$social_media on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			message: '#^Cannot access property \$social_media on App\\Models\\ProviderProfile\|null\.$#'
 			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Cannot access property \$website on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			message: '#^Cannot access property \$website on App\\Models\\ProviderProfile\|null\.$#'
 			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/AuthController.php
@@ -1003,15 +925,21 @@ parameters:
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Cannot call method save\(\) on App\\Models\\User\|null\.$#'
+			message: '#^Cannot call method save\(\) on App\\Models\\AdminProfile\|null\.$#'
 			identifier: method.nonObject
-			count: 7
+			count: 1
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Cannot call method save\(\) on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			message: '#^Cannot call method save\(\) on App\\Models\\ProviderProfile\|null\.$#'
 			identifier: method.nonObject
-			count: 2
+			count: 1
+			path: app/Http/Controllers/API/AuthController.php
+
+		-
+			message: '#^Cannot call method save\(\) on App\\Models\\User\|null\.$#'
+			identifier: method.nonObject
+			count: 7
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
@@ -1165,27 +1093,15 @@ parameters:
 			path: app/Http/Controllers/API/AuthController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/API/BookingMessageController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\User\>\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/API/BookingMessageController.php
-
-		-
-			message: '#^Call to an undefined method App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\User\>\:\:notify\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/API/BookingMessageController.php
-
-		-
 			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
 			identifier: property.nonObject
 			count: 6
+			path: app/Http/Controllers/API/BookingMessageController.php
+
+		-
+			message: '#^Cannot access property \$provider_id on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: property.nonObject
+			count: 2
 			path: app/Http/Controllers/API/BookingMessageController.php
 
 		-
@@ -1201,21 +1117,15 @@ parameters:
 			path: app/Http/Controllers/API/BookingMessageController.php
 
 		-
-			message: '#^Relation ''schedule'' is not found in App\\Models\\Booking model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/API/BookingMessageController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\CourseImage\:\:\$divingOffer\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/API/CourseImageController.php
-
-		-
 			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
 			identifier: property.nonObject
 			count: 2
+			path: app/Http/Controllers/API/CourseImageController.php
+
+		-
+			message: '#^Cannot access property \$provider_id on App\\Models\\DivingOffer\|null\.$#'
+			identifier: property.nonObject
+			count: 1
 			path: app/Http/Controllers/API/CourseImageController.php
 
 		-
@@ -1243,18 +1153,6 @@ parameters:
 			path: app/Http/Controllers/API/CourseImageController.php
 
 		-
-			message: '#^Relation ''divingOffer'' is not found in App\\Models\\CourseImage model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/API/CourseImageController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\DivingOffer\:\:\$courseImages\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/API/DivingOfferController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\API\\DivingOfferController\:\:formatOffer\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -1273,15 +1171,9 @@ parameters:
 			path: app/Http/Controllers/API/DivingOfferController.php
 
 		-
-			message: '#^Relation ''courseImages'' is not found in App\\Models\\DivingOffer model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/API/DivingOfferController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
+			message: '#^Access to an undefined property App\\Models\\CourseSchedule\:\:\$start_time\.$#'
 			identifier: property.notFound
-			count: 6
+			count: 1
 			path: app/Http/Controllers/API/MemberBookingController.php
 
 		-
@@ -1315,9 +1207,15 @@ parameters:
 			path: app/Http/Controllers/API/MemberBookingController.php
 
 		-
-			message: '#^Cannot access property \$divingOffer on App\\Models\\CourseSchedule\|null\.$#'
+			message: '#^Cannot access property \$current_participants on App\\Models\\CourseSchedule\|null\.$#'
 			identifier: property.nonObject
 			count: 1
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Cannot access property \$divingOffer on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: property.nonObject
+			count: 3
 			path: app/Http/Controllers/API/MemberBookingController.php
 
 		-
@@ -1333,7 +1231,73 @@ parameters:
 			path: app/Http/Controllers/API/MemberBookingController.php
 
 		-
+			message: '#^Cannot access property \$max_participants on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Cannot access property \$price on App\\Models\\DivingOffer\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Cannot access property \$provider on App\\Models\\DivingOffer\|null\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Cannot access property \$provider_id on App\\Models\\DivingOffer\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Cannot access property \$scheduled_date on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Cannot access property \$start_time on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Cannot access property \$status on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Cannot call method decrement\(\) on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Cannot call method notify\(\) on App\\Models\\User\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Cannot call method refresh\(\) on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
 			message: '#^Cannot call method remainingSpots\(\) on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/API/MemberBookingController.php
+
+		-
+			message: '#^Cannot call method update\(\) on App\\Models\\CourseSchedule\|null\.$#'
 			identifier: method.nonObject
 			count: 1
 			path: app/Http/Controllers/API/MemberBookingController.php
@@ -1372,18 +1336,6 @@ parameters:
 			message: '#^Parameter \#1 \$b of method App\\Http\\Controllers\\API\\MemberBookingController\:\:formatBooking\(\) expects App\\Models\\Booking, App\\Models\\Booking\|null given\.$#'
 			identifier: argument.type
 			count: 1
-			path: app/Http/Controllers/API/MemberBookingController.php
-
-		-
-			message: '#^Relation ''divingOffer'' is not found in App\\Models\\CourseSchedule model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/API/MemberBookingController.php
-
-		-
-			message: '#^Relation ''schedule'' is not found in App\\Models\\Booking model\.$#'
-			identifier: larastan.relationExistence
-			count: 5
 			path: app/Http/Controllers/API/MemberBookingController.php
 
 		-
@@ -1441,20 +1393,68 @@ parameters:
 			path: app/Http/Controllers/API/NotificationController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$member\.$#'
+			message: '#^Access to an undefined property App\\Models\\CourseSchedule\:\:\$start_time\.$#'
 			identifier: property.notFound
-			count: 6
+			count: 1
 			path: app/Http/Controllers/API/ProviderBookingController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
-			identifier: property.notFound
-			count: 4
+			message: '#^Cannot access property \$current_participants on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: property.nonObject
+			count: 3
 			path: app/Http/Controllers/API/ProviderBookingController.php
 
 		-
 			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
 			identifier: property.nonObject
+			count: 2
+			path: app/Http/Controllers/API/ProviderBookingController.php
+
+		-
+			message: '#^Cannot access property \$max_participants on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: app/Http/Controllers/API/ProviderBookingController.php
+
+		-
+			message: '#^Cannot access property \$provider_id on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/API/ProviderBookingController.php
+
+		-
+			message: '#^Cannot access property \$status on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/API/ProviderBookingController.php
+
+		-
+			message: '#^Cannot call method decrement\(\) on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/API/ProviderBookingController.php
+
+		-
+			message: '#^Cannot call method increment\(\) on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/API/ProviderBookingController.php
+
+		-
+			message: '#^Cannot call method notify\(\) on App\\Models\\User\|null\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: app/Http/Controllers/API/ProviderBookingController.php
+
+		-
+			message: '#^Cannot call method refresh\(\) on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/API/ProviderBookingController.php
+
+		-
+			message: '#^Cannot call method update\(\) on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: method.nonObject
 			count: 2
 			path: app/Http/Controllers/API/ProviderBookingController.php
 
@@ -1498,18 +1498,6 @@ parameters:
 			message: '#^Parameter \#1 \$b of method App\\Http\\Controllers\\API\\ProviderBookingController\:\:formatBooking\(\) expects App\\Models\\Booking, App\\Models\\Booking\|null given\.$#'
 			identifier: argument.type
 			count: 1
-			path: app/Http/Controllers/API/ProviderBookingController.php
-
-		-
-			message: '#^Relation ''member'' is not found in App\\Models\\Booking model\.$#'
-			identifier: larastan.relationExistence
-			count: 5
-			path: app/Http/Controllers/API/ProviderBookingController.php
-
-		-
-			message: '#^Relation ''schedule'' is not found in App\\Models\\Booking model\.$#'
-			identifier: larastan.relationExistence
-			count: 6
 			path: app/Http/Controllers/API/ProviderBookingController.php
 
 		-
@@ -1561,13 +1549,13 @@ parameters:
 			path: app/Http/Controllers/API/ProviderVerificationController.php
 
 		-
-			message: '#^Cannot access property \$rejection_reason on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			message: '#^Cannot access property \$rejection_reason on App\\Models\\ProviderProfile\|null\.$#'
 			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/API/ProviderVerificationController.php
 
 		-
-			message: '#^Cannot access property \$verification_status on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			message: '#^Cannot access property \$verification_status on App\\Models\\ProviderProfile\|null\.$#'
 			identifier: property.nonObject
 			count: 3
 			path: app/Http/Controllers/API/ProviderVerificationController.php
@@ -1579,7 +1567,7 @@ parameters:
 			path: app/Http/Controllers/API/ProviderVerificationController.php
 
 		-
-			message: '#^Cannot call method update\(\) on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			message: '#^Cannot call method update\(\) on App\\Models\\ProviderProfile\|null\.$#'
 			identifier: method.nonObject
 			count: 1
 			path: app/Http/Controllers/API/ProviderVerificationController.php
@@ -1617,18 +1605,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\DivingOffer\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\DivingOffer\>\:\:\$provider\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/API/ReviewController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Review\:\:\$votes\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/API/ReviewController.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:notify\(\)\.$#'
-			identifier: method.notFound
 			count: 1
 			path: app/Http/Controllers/API/ReviewController.php
 
@@ -1705,24 +1681,6 @@ parameters:
 			path: app/Http/Controllers/API/ReviewController.php
 
 		-
-			message: '#^Relation ''schedule'' is not found in App\\Models\\Booking model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/API/ReviewController.php
-
-		-
-			message: '#^Relation ''votes'' is not found in App\\Models\\Review model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/API/ReviewController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\CourseSchedule\:\:\$divingOffer\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/API/ScheduleController.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\CourseSchedule\:\:\$start_time\.$#'
 			identifier: property.notFound
 			count: 2
@@ -1789,12 +1747,6 @@ parameters:
 			path: app/Http/Controllers/API/ScheduleController.php
 
 		-
-			message: '#^Relation ''divingOffer'' is not found in App\\Models\\CourseSchedule model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/API/ScheduleController.php
-
-		-
 			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\CourseSchedule\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: method.unresolvableReturnType
 			count: 1
@@ -1807,12 +1759,6 @@ parameters:
 			path: app/Http/Controllers/API/ScheduleController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\SocialAccount\:\:\$user\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/API/SocialAuthController.php
-
-		-
 			message: '#^Access to an undefined property Laravel\\Socialite\\Contracts\\User\:\:\$token\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1821,6 +1767,18 @@ parameters:
 		-
 			message: '#^Call to an undefined method Laravel\\Socialite\\Contracts\\Provider\:\:scopes\(\)\.$#'
 			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/API/SocialAuthController.php
+
+		-
+			message: '#^Cannot access property \$role on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/API/SocialAuthController.php
+
+		-
+			message: '#^Cannot call method createToken\(\) on App\\Models\\User\|null\.$#'
+			identifier: method.nonObject
 			count: 1
 			path: app/Http/Controllers/API/SocialAuthController.php
 
@@ -1855,12 +1813,6 @@ parameters:
 			path: app/Models/AdminProfile.php
 
 		-
-			message: '#^Method App\\Models\\AdminProfile\:\:user\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/AdminProfile.php
-
-		-
 			message: '#^PHPDoc type array of property App\\Models\\AdminProfile\:\:\$casts is not covariant with PHPDoc type array\<string, string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$casts\.$#'
 			identifier: property.phpDocType
 			count: 1
@@ -1885,94 +1837,16 @@ parameters:
 			path: app/Models/AdminProfile.php
 
 		-
-			message: '#^Method App\\Models\\Booking\:\:member\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Booking.php
-
-		-
-			message: '#^Method App\\Models\\Booking\:\:messages\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Booking.php
-
-		-
-			message: '#^Method App\\Models\\Booking\:\:schedule\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Booking.php
-
-		-
 			message: '#^Offset ''completed''\|''confirmed''\|''expired''\|''member_cancelled''\|''pending''\|''provider_cancelled''\|''rejected'' on array\{pending\: array\{''confirmed'', ''rejected'', ''expired'', ''member_cancelled''\}, confirmed\: array\{''completed'', ''member_cancelled'', ''provider_cancelled''\}, completed\: array\{\}, rejected\: array\{\}, expired\: array\{\}, member_cancelled\: array\{\}, provider_cancelled\: array\{\}\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
 			path: app/Models/Booking.php
 
 		-
-			message: '#^Method App\\Models\\BookingMessage\:\:booking\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/BookingMessage.php
-
-		-
-			message: '#^Method App\\Models\\BookingMessage\:\:sender\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/BookingMessage.php
-
-		-
-			message: '#^Method App\\Models\\CourseImage\:\:divingOffer\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/CourseImage.php
-
-		-
-			message: '#^Method App\\Models\\CourseSchedule\:\:bookings\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/CourseSchedule.php
-
-		-
-			message: '#^Method App\\Models\\CourseSchedule\:\:divingOffer\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/CourseSchedule.php
-
-		-
-			message: '#^Method App\\Models\\CourseSchedule\:\:provider\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/CourseSchedule.php
-
-		-
 			message: '#^Method App\\Models\\CourseSchedule\:\:startTime\(\) return type with generic class Illuminate\\Database\\Eloquent\\Casts\\Attribute does not specify its types\: TGet, TSet$#'
 			identifier: missingType.generics
 			count: 1
 			path: app/Models/CourseSchedule.php
-
-		-
-			message: '#^Method App\\Models\\DivingOffer\:\:courseImages\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/DivingOffer.php
-
-		-
-			message: '#^Method App\\Models\\DivingOffer\:\:provider\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/DivingOffer.php
-
-		-
-			message: '#^Method App\\Models\\DivingOffer\:\:reviews\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/DivingOffer.php
-
-		-
-			message: '#^Method App\\Models\\DivingOffer\:\:schedules\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/DivingOffer.php
 
 		-
 			message: '#^Method App\\Models\\DivingOffer\:\:scopeVisibleToPublic\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
@@ -1993,38 +1867,8 @@ parameters:
 			path: app/Models/MemberProfile.php
 
 		-
-			message: '#^Class App\\Models\\Subscription not found\.$#'
-			identifier: class.notFound
-			count: 2
-			path: app/Models/MemberProfile.php
-
-		-
-			message: '#^Method App\\Models\\MemberProfile\:\:activeSubscription\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/MemberProfile.php
-
-		-
 			message: '#^Method App\\Models\\MemberProfile\:\:getAge\(\) should return int\|null but returns float\.$#'
 			identifier: return.type
-			count: 1
-			path: app/Models/MemberProfile.php
-
-		-
-			message: '#^Method App\\Models\\MemberProfile\:\:providers\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/MemberProfile.php
-
-		-
-			message: '#^Method App\\Models\\MemberProfile\:\:subscriptions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/MemberProfile.php
-
-		-
-			message: '#^Method App\\Models\\MemberProfile\:\:user\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: app/Models/MemberProfile.php
 
@@ -2037,24 +1881,6 @@ parameters:
 		-
 			message: '#^PHPDoc type array of property App\\Models\\MemberProfile\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
 			identifier: property.phpDocType
-			count: 1
-			path: app/Models/MemberProfile.php
-
-		-
-			message: '#^Parameter \#1 \$related of method Illuminate\\Database\\Eloquent\\Model\:\:hasMany\(\) expects class\-string\<Illuminate\\Database\\Eloquent\\Model\>, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/MemberProfile.php
-
-		-
-			message: '#^Parameter \#1 \$related of method Illuminate\\Database\\Eloquent\\Model\:\:hasOne\(\) expects class\-string\<Illuminate\\Database\\Eloquent\\Model\>, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/MemberProfile.php
-
-		-
-			message: '#^Parameter \#2 \$through of method Illuminate\\Database\\Eloquent\\Model\:\:hasManyThrough\(\) expects class\-string\<Illuminate\\Database\\Eloquent\\Model\>, string given\.$#'
-			identifier: argument.type
 			count: 1
 			path: app/Models/MemberProfile.php
 
@@ -2077,92 +1903,14 @@ parameters:
 			path: app/Models/MemberProfile.php
 
 		-
-			message: '#^Unable to resolve the template type TIntermediateModel in call to method Illuminate\\Database\\Eloquent\\Model\:\:hasManyThrough\(\)$#'
-			identifier: argument.templateType
-			count: 1
-			path: app/Models/MemberProfile.php
-
-		-
-			message: '#^Unable to resolve the template type TRelatedModel in call to method Illuminate\\Database\\Eloquent\\Model\:\:hasMany\(\)$#'
-			identifier: argument.templateType
-			count: 1
-			path: app/Models/MemberProfile.php
-
-		-
-			message: '#^Unable to resolve the template type TRelatedModel in call to method Illuminate\\Database\\Eloquent\\Model\:\:hasOne\(\)$#'
-			identifier: argument.templateType
-			count: 1
-			path: app/Models/MemberProfile.php
-
-		-
-			message: '#^Method App\\Models\\ProviderCertification\:\:user\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/ProviderCertification.php
-
-		-
-			message: '#^Method App\\Models\\ProviderProfile\:\:user\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/ProviderProfile.php
-
-		-
 			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\ProviderProfile\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
 			identifier: property.phpDocType
 			count: 1
 			path: app/Models/ProviderProfile.php
 
 		-
-			message: '#^Method App\\Models\\Review\:\:divingOffer\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Review.php
-
-		-
-			message: '#^Method App\\Models\\Review\:\:edit\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Review.php
-
-		-
-			message: '#^Method App\\Models\\Review\:\:member\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Review.php
-
-		-
-			message: '#^Method App\\Models\\Review\:\:votes\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Review.php
-
-		-
-			message: '#^Method App\\Models\\ReviewEdit\:\:review\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/ReviewEdit.php
-
-		-
-			message: '#^Method App\\Models\\ReviewVote\:\:member\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/ReviewVote.php
-
-		-
-			message: '#^Method App\\Models\\ReviewVote\:\:review\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/ReviewVote.php
-
-		-
 			message: '#^Class App\\Models\\SocialAccount uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
 			identifier: missingType.generics
-			count: 1
-			path: app/Models/SocialAccount.php
-
-		-
-			message: '#^Method App\\Models\\SocialAccount\:\:user\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: app/Models/SocialAccount.php
 
@@ -2179,31 +1927,7 @@ parameters:
 			path: app/Models/SocialAccount.php
 
 		-
-			message: '#^Class App\\Models\\Subscription not found\.$#'
-			identifier: class.notFound
-			count: 2
-			path: app/Models/User.php
-
-		-
 			message: '#^Class App\\Models\\User uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Method App\\Models\\User\:\:activeSubscription\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasOne does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Method App\\Models\\User\:\:adminProfile\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasOne does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Method App\\Models\\User\:\:memberProfile\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasOne does not specify its types\: TRelatedModel, TDeclaringModel$#'
 			identifier: missingType.generics
 			count: 1
 			path: app/Models/User.php
@@ -2215,25 +1939,7 @@ parameters:
 			path: app/Models/User.php
 
 		-
-			message: '#^Method App\\Models\\User\:\:providerCertifications\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Method App\\Models\\User\:\:providerProfile\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasOne does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/User.php
-
-		-
 			message: '#^Method App\\Models\\User\:\:providers\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany does not specify its types\: TRelatedModel, TDeclaringModel, TPivotModel, TAccessor \(2\-4 required\)$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Method App\\Models\\User\:\:subscriptions\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
 			identifier: missingType.generics
 			count: 1
 			path: app/Models/User.php
@@ -2251,32 +1957,20 @@ parameters:
 			path: app/Models/User.php
 
 		-
-			message: '#^Parameter \#1 \$related of method Illuminate\\Database\\Eloquent\\Model\:\:hasMany\(\) expects class\-string\<Illuminate\\Database\\Eloquent\\Model\>, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/User.php
+			message: '#^Cannot access property \$divingOffer on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Notifications/BookingCancelledNotification.php
 
 		-
-			message: '#^Parameter \#1 \$related of method Illuminate\\Database\\Eloquent\\Model\:\:hasOne\(\) expects class\-string\<Illuminate\\Database\\Eloquent\\Model\>, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/User.php
+			message: '#^Cannot access property \$scheduled_date on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Notifications/BookingCancelledNotification.php
 
 		-
-			message: '#^Unable to resolve the template type TRelatedModel in call to method Illuminate\\Database\\Eloquent\\Model\:\:hasMany\(\)$#'
-			identifier: argument.templateType
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Unable to resolve the template type TRelatedModel in call to method Illuminate\\Database\\Eloquent\\Model\:\:hasOne\(\)$#'
-			identifier: argument.templateType
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
-			identifier: property.notFound
+			message: '#^Cannot access property \$title on App\\Models\\DivingOffer\|null\.$#'
+			identifier: property.nonObject
 			count: 4
 			path: app/Notifications/BookingCancelledNotification.php
 
@@ -2293,8 +1987,20 @@ parameters:
 			path: app/Notifications/BookingCancelledNotification.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
-			identifier: property.notFound
+			message: '#^Cannot access property \$divingOffer on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Notifications/BookingCompletedNotification.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\DivingOffer\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Notifications/BookingCompletedNotification.php
+
+		-
+			message: '#^Cannot access property \$title on App\\Models\\DivingOffer\|null\.$#'
+			identifier: property.nonObject
 			count: 2
 			path: app/Notifications/BookingCompletedNotification.php
 
@@ -2311,9 +2017,21 @@ parameters:
 			path: app/Notifications/BookingCompletedNotification.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
-			identifier: property.notFound
-			count: 4
+			message: '#^Cannot access property \$divingOffer on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Notifications/BookingConfirmedNotification.php
+
+		-
+			message: '#^Cannot access property \$scheduled_date on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Notifications/BookingConfirmedNotification.php
+
+		-
+			message: '#^Cannot access property \$title on App\\Models\\DivingOffer\|null\.$#'
+			identifier: property.nonObject
+			count: 2
 			path: app/Notifications/BookingConfirmedNotification.php
 
 		-
@@ -2329,9 +2047,21 @@ parameters:
 			path: app/Notifications/BookingConfirmedNotification.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
-			identifier: property.notFound
-			count: 4
+			message: '#^Cannot access property \$divingOffer on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Notifications/BookingCreatedNotification.php
+
+		-
+			message: '#^Cannot access property \$scheduled_date on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Notifications/BookingCreatedNotification.php
+
+		-
+			message: '#^Cannot access property \$title on App\\Models\\DivingOffer\|null\.$#'
+			identifier: property.nonObject
+			count: 2
 			path: app/Notifications/BookingCreatedNotification.php
 
 		-
@@ -2347,9 +2077,21 @@ parameters:
 			path: app/Notifications/BookingCreatedNotification.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Booking\:\:\$schedule\.$#'
-			identifier: property.notFound
-			count: 4
+			message: '#^Cannot access property \$divingOffer on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Notifications/BookingRejectedNotification.php
+
+		-
+			message: '#^Cannot access property \$scheduled_date on App\\Models\\CourseSchedule\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Notifications/BookingRejectedNotification.php
+
+		-
+			message: '#^Cannot access property \$title on App\\Models\\DivingOffer\|null\.$#'
+			identifier: property.nonObject
+			count: 2
 			path: app/Notifications/BookingRejectedNotification.php
 
 		-
@@ -2419,8 +2161,8 @@ parameters:
 			path: app/Notifications/ProviderVerificationRejectedNotification.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Review\:\:\$divingOffer\.$#'
-			identifier: property.notFound
+			message: '#^Cannot access property \$title on App\\Models\\DivingOffer\|null\.$#'
+			identifier: property.nonObject
 			count: 1
 			path: app/Notifications/ReviewReceivedNotification.php
 
