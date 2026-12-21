@@ -2,7 +2,7 @@
 
 ### Requirement: 課程列表快取
 
-`GET /api/diving-offers` SHALL 快取搜尋結果，TTL 3 分鐘，並以「列表世代 token」管理失效：token 是存於快取、不設 TTL 的隨機字串，列表請求 MUST 在查詢資料庫之前讀取 token 並將其納入 cache key；使列表快取失效的動作 MUST 在資料變更 commit 之後把 token 換成新的隨機值，且不使用 cache tag。讀完列表資料之後、寫入快取之前若發生失效，該請求寫入的結果 MUST NOT 被失效之後開始的列表請求讀到。Cache key 除世代 token 外，MUST 只由正規化後的 `q`、`region`、`tag`、`per_page`、`page` 組成（`per_page`、`page` 依「課程列表 API」的規則正規化；`q`、`region`、`tag` 未帶入或為空字串時視為未篩選），其他 query 參數不影響 cache key；驗證失敗（HTTP 422）的請求 MUST NOT 寫入快取。快取內容 MUST 只包含純量與陣列（不存物件），使得在會序列化的快取 store（如 Redis）上命中快取時，回傳內容與未命中時完全相同。
+`GET /api/diving-offers` SHALL 快取搜尋結果，TTL 3 分鐘，並以「列表世代 token」管理失效：token 是存於快取、不設 TTL 的隨機字串，列表請求 MUST 在查詢資料庫之前讀取 token 並將其納入 cache key；使列表快取失效的動作 MUST 在資料變更 commit 之後把 token 換成新的隨機值，且不使用 cache tag。讀完列表資料之後、寫入快取之前若發生失效，該請求寫入的結果 MUST NOT 被失效之後開始的列表請求讀到。本段的失效保證自所有服務實例（app、queue-worker、scheduler）都執行使用世代 token 的版本起適用；部署切換期間新舊版本並存時，舊版的失效不會更換 token、新版的失效也不會清除舊版的快取，這段期間的異動 SHALL 最遲在快取 TTL（180 秒）後反映。Cache key 除世代 token 外，MUST 只由正規化後的 `q`、`region`、`tag`、`per_page`、`page` 組成（`per_page`、`page` 依「課程列表 API」的規則正規化；`q`、`region`、`tag` 未帶入或為空字串時視為未篩選），其他 query 參數不影響 cache key；驗證失敗（HTTP 422）的請求 MUST NOT 寫入快取。快取內容 MUST 只包含純量與陣列（不存物件），使得在會序列化的快取 store（如 Redis）上命中快取時，回傳內容與未命中時完全相同。
 
 #### Scenario: 相同搜尋條件命中快取
 
