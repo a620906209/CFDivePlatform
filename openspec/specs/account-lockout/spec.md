@@ -25,18 +25,6 @@
 ### Requirement: 帳號層登入失敗鎖定
 後端 SHALL 追蹤每個帳號（以正規化 email 為 key）的登入失敗次數。計數採用 **Fixed Window**：第一次失敗時建立 Cache key 並設 TTL = `decay_minutes * 60` 秒，後續失敗只遞增計數而**不重設 TTL**（window 不延長）。當失敗次數達到閾值（預設 5 次）時，系統 SHALL 鎖定該帳號，鎖定期間任何密碼登入 SHALL 被拒絕並回傳 HTTP 423（含 `locked_until` ISO 8601 欄位），直到 Cache key 自然過期。`locked_until` 的值來源為第一次失敗時同步寫入的 companion key `login_expires_at:{role}:{email}`。
 
-**登入端點完整 Response Semantics**（按後端處理順序）：
-
-| 情境 | 檢查順序 | HTTP | Response Body 重點欄位 |
-|------|---------|------|----------------------|
-| 帳號已鎖定（Cache 計數 ≥ max_attempts） | 1st | 423 | `message: "帳號已暫時鎖定..."`, `locked_until: "<ISO8601>"` |
-| 帳號不存在（DB 查無 email） | 2nd | 401 | `message: "電子郵件或密碼錯誤"` |
-| 帳號存在，密碼錯，失敗 1–4 次 | 3rd | 401 | `message: "電子郵件或密碼錯誤"` |
-| 帳號存在，密碼錯，**第 5 次**（當場觸發鎖定） | 3rd | 423 | `message: "帳號已暫時鎖定..."`, `locked_until: "<ISO8601>"` |
-| 帳號存在，密碼正確 | 3rd | 200 | `token`, `user` |
-
-「帳號不存在」與「密碼錯誤 1–4 次」的 HTTP status 和 message SHALL 完全相同，不得有任何可區分的差異（防帳號枚舉）。
-
 #### Scenario: 未達閾值的登入失敗
 - **WHEN** 帳號在 15 分鐘內累計失敗次數少於 5 次
 - **THEN** 系統正常回傳 HTTP 401，`failed_attempts` 計數遞增，帳號不鎖定
@@ -44,10 +32,6 @@
 #### Scenario: 第 5 次失敗觸發鎖定
 - **WHEN** 帳號在 15 分鐘內第 5 次登入失敗
 - **THEN** 系統回傳 HTTP 423，body 包含 `{ status: false, message: "帳號已暫時鎖定，請於 15 分鐘後再試", locked_until: "<ISO8601 timestamp>" }`，後續任何密碼登入均被拒絕直到時間到期
-
-#### Scenario: 鎖定期間嘗試登入
-- **WHEN** 帳號處於鎖定狀態，使用者送出任何 email/password 組合
-- **THEN** 系統不驗證密碼，直接回傳 HTTP 423 並附帶 `locked_until` 欄位
 
 #### Scenario: 登入成功後清除失敗計數
 - **WHEN** 使用者在未達閾值前成功登入
@@ -68,6 +52,22 @@
 #### Scenario: `locked_until` 來自 companion key
 - **WHEN** 系統回傳 HTTP 423
 - **THEN** response body 的 `locked_until` 欄位值等於 `login_expires_at:{role}:{email}` Cache key 的儲存值（ISO 8601），即第一次失敗時計算的 `now + decay_minutes`
+
+### Requirement: 登入端點回應語意
+登入端點 SHALL 依以下順序檢查並回應：
+1. 帳號已鎖定（Cache 計數 ≥ max_attempts）：HTTP 423，含 `message: "帳號已暫時鎖定..."` 與 `locked_until: "<ISO8601>"`
+2. 帳號不存在（DB 查無 email）：HTTP 401，`message: "電子郵件或密碼錯誤"`
+3. 帳號存在時驗證密碼：密碼錯且失敗 1–4 次回 HTTP 401（同上 message）；密碼錯且為**第 5 次**時當場觸發鎖定，回 HTTP 423（同第 1 點欄位）；密碼正確回 HTTP 200，含 `token`、`user`
+
+「帳號不存在」與「密碼錯誤 1–4 次」的 HTTP status 和 message SHALL 完全相同，不得有任何可區分的差異（防帳號枚舉）。
+
+#### Scenario: 鎖定期間嘗試登入
+- **WHEN** 帳號處於鎖定狀態，使用者送出任何 email/password 組合
+- **THEN** 系統不驗證密碼，直接回傳 HTTP 423 並附帶 `locked_until` 欄位
+
+#### Scenario: 密碼正確且未鎖定
+- **WHEN** 帳號存在、未鎖定且密碼正確
+- **THEN** 系統回傳 HTTP 200，body 含 `token` 與 `user`
 
 ### Requirement: 不存在帳號不累計失敗計數
 後端 SHALL 在遞增失敗計數**前**先查詢 DB 確認帳號是否存在。若查無此 email，SHALL 直接回傳 HTTP 401，訊息與密碼錯誤**相同**（`"電子郵件或密碼錯誤"`），**不**遞增任何 Cache 計數。
