@@ -38,10 +38,13 @@ class AdminApiDoc
      *     operationId="getAdminStats",
      *     tags={"Admin 統計"},
      *     security={{"bearerAuth": {}}},
+     *
      *     @OA\Response(
      *         response=200,
      *         description="取得成功",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="status", type="boolean", example=true),
      *             @OA\Property(
      *                 property="data",
@@ -52,12 +55,11 @@ class AdminApiDoc
      *             )
      *         )
      *     ),
+     *
      *     @OA\Response(response=403, description="非 admin 角色", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
      * )
      */
-    public function getAdminStats()
-    {
-    }
+    public function getAdminStats() {}
 
     // -----------------------------------------------------------------------
     // Admin Member Management
@@ -73,18 +75,24 @@ class AdminApiDoc
      *     operationId="listAdminMembers",
      *     tags={"Admin 會員管理"},
      *     security={{"bearerAuth": {}}},
+     *
      *     @OA\Parameter(name="page", in="query", description="頁碼", @OA\Schema(type="integer", default=1)),
      *     @OA\Parameter(name="per_page", in="query", description="每頁筆數", @OA\Schema(type="integer", default=15)),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="取得成功",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="status", type="boolean", example=true),
      *             @OA\Property(
      *                 property="data",
      *                 type="array",
+     *
      *                 @OA\Items(
      *                     type="object",
+     *
      *                     @OA\Property(property="id", type="integer", example=1),
      *                     @OA\Property(property="name", type="string", example="王小明"),
      *                     @OA\Property(property="email", type="string", example="member@example.com"),
@@ -97,12 +105,11 @@ class AdminApiDoc
      *             @OA\Property(property="meta", ref="#/components/schemas/PaginationMeta")
      *         )
      *     ),
+     *
      *     @OA\Response(response=403, description="非 admin 角色", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
      * )
      */
-    public function listAdminMembers()
-    {
-    }
+    public function listAdminMembers() {}
 
     /**
      * 取得單一會員
@@ -113,22 +120,25 @@ class AdminApiDoc
      *     operationId="getAdminMember",
      *     tags={"Admin 會員管理"},
      *     security={{"bearerAuth": {}}},
+     *
      *     @OA\Parameter(name="id", in="path", required=true, description="使用者 ID", @OA\Schema(type="integer")),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="取得成功",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="status", type="boolean", example=true),
      *             @OA\Property(property="data", type="object")
      *         )
      *     ),
+     *
      *     @OA\Response(response=403, description="非 admin 角色", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse")),
      *     @OA\Response(response=404, description="會員不存在", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
      * )
      */
-    public function getAdminMember()
-    {
-    }
+    public function getAdminMember() {}
 
     /**
      * 切換會員啟用狀態
@@ -140,23 +150,26 @@ class AdminApiDoc
      *     operationId="toggleMemberActive",
      *     tags={"Admin 會員管理"},
      *     security={{"bearerAuth": {}}},
+     *
      *     @OA\Parameter(name="id", in="path", required=true, description="使用者 ID", @OA\Schema(type="integer")),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="切換成功",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="status", type="boolean", example=true),
      *             @OA\Property(property="message", type="string", example="帳號已停用"),
      *             @OA\Property(property="is_active", type="boolean", example=false)
      *         )
      *     ),
+     *
      *     @OA\Response(response=403, description="非 admin 角色", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse")),
      *     @OA\Response(response=404, description="會員不存在", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
      * )
      */
-    public function toggleMemberActive()
-    {
-    }
+    public function toggleMemberActive() {}
 
     /**
      * 查詢會員資料
@@ -168,11 +181,15 @@ class AdminApiDoc
      *     operationId="checkMember",
      *     tags={"Admin 會員管理"},
      *     security={{"bearerAuth": {}}},
+     *
      *     @OA\Parameter(name="id", in="path", required=true, description="使用者 ID", @OA\Schema(type="integer")),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="查詢成功",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="status", type="boolean", example=true),
      *             @OA\Property(property="data", type="object",
      *                 @OA\Property(property="id", type="integer", example=1),
@@ -183,13 +200,12 @@ class AdminApiDoc
      *             @OA\Property(property="profile", type="object", nullable=true)
      *         )
      *     ),
+     *
      *     @OA\Response(response=403, description="非 admin 角色", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse")),
      *     @OA\Response(response=404, description="用戶不存在或角色不符", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
      * )
      */
-    public function checkMember()
-    {
-    }
+    public function checkMember() {}
 
     // -----------------------------------------------------------------------
     // Admin Provider Management
@@ -205,18 +221,24 @@ class AdminApiDoc
      *     operationId="listAdminProviders",
      *     tags={"Admin 教練管理"},
      *     security={{"bearerAuth": {}}},
+     *
      *     @OA\Parameter(name="page", in="query", description="頁碼", @OA\Schema(type="integer", default=1)),
      *     @OA\Parameter(name="per_page", in="query", description="每頁筆數", @OA\Schema(type="integer", default=15)),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="取得成功",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="status", type="boolean", example=true),
      *             @OA\Property(
      *                 property="data",
      *                 type="array",
+     *
      *                 @OA\Items(
      *                     type="object",
+     *
      *                     @OA\Property(property="id", type="integer", example=2),
      *                     @OA\Property(property="name", type="string", example="林教練"),
      *                     @OA\Property(property="email", type="string", example="coach@example.com"),
@@ -229,12 +251,11 @@ class AdminApiDoc
      *             @OA\Property(property="meta", ref="#/components/schemas/PaginationMeta")
      *         )
      *     ),
+     *
      *     @OA\Response(response=403, description="非 admin 角色", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
      * )
      */
-    public function listAdminProviders()
-    {
-    }
+    public function listAdminProviders() {}
 
     /**
      * 取得單一教練
@@ -245,22 +266,25 @@ class AdminApiDoc
      *     operationId="getAdminProvider",
      *     tags={"Admin 教練管理"},
      *     security={{"bearerAuth": {}}},
+     *
      *     @OA\Parameter(name="id", in="path", required=true, description="使用者 ID", @OA\Schema(type="integer")),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="取得成功",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="status", type="boolean", example=true),
      *             @OA\Property(property="data", type="object")
      *         )
      *     ),
+     *
      *     @OA\Response(response=403, description="非 admin 角色", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse")),
      *     @OA\Response(response=404, description="教練不存在", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
      * )
      */
-    public function getAdminProvider()
-    {
-    }
+    public function getAdminProvider() {}
 
     /**
      * 切換教練啟用狀態
@@ -271,23 +295,26 @@ class AdminApiDoc
      *     operationId="toggleProviderActive",
      *     tags={"Admin 教練管理"},
      *     security={{"bearerAuth": {}}},
+     *
      *     @OA\Parameter(name="id", in="path", required=true, description="使用者 ID", @OA\Schema(type="integer")),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="切換成功",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="status", type="boolean", example=true),
      *             @OA\Property(property="message", type="string", example="帳號已停用"),
      *             @OA\Property(property="is_active", type="boolean", example=false)
      *         )
      *     ),
+     *
      *     @OA\Response(response=403, description="非 admin 角色", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse")),
      *     @OA\Response(response=404, description="教練不存在", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
      * )
      */
-    public function toggleProviderActive()
-    {
-    }
+    public function toggleProviderActive() {}
 
     /**
      * 教練審核佇列
@@ -299,11 +326,15 @@ class AdminApiDoc
      *     operationId="adminVerificationIndex",
      *     tags={"Admin 教練管理"},
      *     security={{"bearerAuth": {}}},
+     *
      *     @OA\Parameter(name="status", in="query", required=false, description="unsubmitted / pending / approved / rejected / all", @OA\Schema(type="string", default="pending")),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="查詢成功",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="status", type="boolean", example=true),
      *             @OA\Property(property="data", type="array", @OA\Items(
      *                 @OA\Property(property="user_id", type="integer", example=5),
@@ -319,12 +350,11 @@ class AdminApiDoc
      *             ))
      *         )
      *     ),
+     *
      *     @OA\Response(response=403, description="非 admin 角色", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
      * )
      */
-    public function adminVerificationIndex()
-    {
-    }
+    public function adminVerificationIndex() {}
 
     /**
      * 通過教練審核
@@ -336,16 +366,16 @@ class AdminApiDoc
      *     operationId="adminVerificationApprove",
      *     tags={"Admin 教練管理"},
      *     security={{"bearerAuth": {}}},
+     *
      *     @OA\Parameter(name="userId", in="path", required=true, description="教練使用者 ID", @OA\Schema(type="integer")),
+     *
      *     @OA\Response(response=200, description="已通過審核"),
      *     @OA\Response(response=403, description="非 admin 角色", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse")),
      *     @OA\Response(response=404, description="教練不存在", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse")),
      *     @OA\Response(response=422, description="當前狀態無法通過審核", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
      * )
      */
-    public function adminVerificationApprove()
-    {
-    }
+    public function adminVerificationApprove() {}
 
     /**
      * 駁回教練審核
@@ -357,20 +387,22 @@ class AdminApiDoc
      *     operationId="adminVerificationReject",
      *     tags={"Admin 教練管理"},
      *     security={{"bearerAuth": {}}},
+     *
      *     @OA\Parameter(name="userId", in="path", required=true, description="教練使用者 ID", @OA\Schema(type="integer")),
+     *
      *     @OA\RequestBody(required=true, @OA\JsonContent(
      *         required={"reason"},
+     *
      *         @OA\Property(property="reason", type="string", maxLength=500, example="證照影像不清晰，請重新拍攝上傳")
      *     )),
+     *
      *     @OA\Response(response=200, description="已駁回"),
      *     @OA\Response(response=403, description="非 admin 角色", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse")),
      *     @OA\Response(response=404, description="教練不存在", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse")),
      *     @OA\Response(response=422, description="原因未填或狀態不可駁回", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
      * )
      */
-    public function adminVerificationReject()
-    {
-    }
+    public function adminVerificationReject() {}
 
     /**
      * 查詢教練資料
@@ -382,11 +414,15 @@ class AdminApiDoc
      *     operationId="checkProvider",
      *     tags={"Admin 教練管理"},
      *     security={{"bearerAuth": {}}},
+     *
      *     @OA\Parameter(name="id", in="path", required=true, description="使用者 ID", @OA\Schema(type="integer")),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="查詢成功",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="status", type="boolean", example=true),
      *             @OA\Property(property="data", type="object",
      *                 @OA\Property(property="id", type="integer", example=1),
@@ -397,13 +433,12 @@ class AdminApiDoc
      *             @OA\Property(property="profile", type="object", nullable=true)
      *         )
      *     ),
+     *
      *     @OA\Response(response=403, description="非 admin 角色", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse")),
      *     @OA\Response(response=404, description="用戶不存在或角色不符", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
      * )
      */
-    public function checkProvider()
-    {
-    }
+    public function checkProvider() {}
 
     // -----------------------------------------------------------------------
     // Admin Offers / Bookings / Reviews
@@ -419,23 +454,26 @@ class AdminApiDoc
      *     operationId="listAdminOffers",
      *     tags={"Admin 課程管理"},
      *     security={{"bearerAuth": {}}},
+     *
      *     @OA\Parameter(name="page", in="query", description="頁碼", @OA\Schema(type="integer", default=1)),
      *     @OA\Parameter(name="per_page", in="query", description="每頁筆數", @OA\Schema(type="integer", default=15)),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="取得成功",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="status", type="boolean", example=true),
      *             @OA\Property(property="data", type="array", @OA\Items(ref="#/components/schemas/DivingOffer")),
      *             @OA\Property(property="meta", ref="#/components/schemas/PaginationMeta")
      *         )
      *     ),
+     *
      *     @OA\Response(response=403, description="非 admin 角色", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
      * )
      */
-    public function listAdminOffers()
-    {
-    }
+    public function listAdminOffers() {}
 
     /**
      * 刪除課程（Admin）
@@ -446,22 +484,25 @@ class AdminApiDoc
      *     operationId="deleteAdminOffer",
      *     tags={"Admin 課程管理"},
      *     security={{"bearerAuth": {}}},
+     *
      *     @OA\Parameter(name="id", in="path", required=true, description="課程 ID", @OA\Schema(type="integer")),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="刪除成功",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="status", type="boolean", example=true),
      *             @OA\Property(property="message", type="string", example="課程已刪除")
      *         )
      *     ),
+     *
      *     @OA\Response(response=403, description="非 admin 角色", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse")),
      *     @OA\Response(response=404, description="課程不存在", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
      * )
      */
-    public function deleteAdminOffer()
-    {
-    }
+    public function deleteAdminOffer() {}
 
     /**
      * 取得所有預約（Admin）
@@ -473,23 +514,26 @@ class AdminApiDoc
      *     operationId="listAdminBookings",
      *     tags={"Admin 課程管理"},
      *     security={{"bearerAuth": {}}},
+     *
      *     @OA\Parameter(name="page", in="query", description="頁碼", @OA\Schema(type="integer", default=1)),
      *     @OA\Parameter(name="per_page", in="query", description="每頁筆數", @OA\Schema(type="integer", default=15)),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="取得成功",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="status", type="boolean", example=true),
      *             @OA\Property(property="data", type="array", @OA\Items(ref="#/components/schemas/Booking")),
      *             @OA\Property(property="meta", ref="#/components/schemas/PaginationMeta")
      *         )
      *     ),
+     *
      *     @OA\Response(response=403, description="非 admin 角色", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
      * )
      */
-    public function listAdminBookings()
-    {
-    }
+    public function listAdminBookings() {}
 
     /**
      * 標記預約完成（Admin）
@@ -500,23 +544,26 @@ class AdminApiDoc
      *     operationId="completeBookingByAdmin",
      *     tags={"Admin 課程管理"},
      *     security={{"bearerAuth": {}}},
+     *
      *     @OA\Parameter(name="id", in="path", required=true, description="預約 ID", @OA\Schema(type="integer")),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="標記成功",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="status", type="boolean", example=true),
      *             @OA\Property(property="message", type="string", example="預約已完成"),
      *             @OA\Property(property="data", ref="#/components/schemas/Booking")
      *         )
      *     ),
+     *
      *     @OA\Response(response=403, description="非 admin 角色", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse")),
      *     @OA\Response(response=422, description="狀態不允許完成", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
      * )
      */
-    public function completeBookingByAdmin()
-    {
-    }
+    public function completeBookingByAdmin() {}
 
     /**
      * 取得所有評價（Admin）
@@ -528,23 +575,26 @@ class AdminApiDoc
      *     operationId="listAdminReviews",
      *     tags={"Admin 課程管理"},
      *     security={{"bearerAuth": {}}},
+     *
      *     @OA\Parameter(name="page", in="query", description="頁碼", @OA\Schema(type="integer", default=1)),
      *     @OA\Parameter(name="per_page", in="query", description="每頁筆數（最大 100）", @OA\Schema(type="integer", default=20, maximum=100)),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="取得成功",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="status", type="boolean", example=true),
      *             @OA\Property(property="data", type="array", @OA\Items(ref="#/components/schemas/Review")),
      *             @OA\Property(property="meta", ref="#/components/schemas/PaginationMeta")
      *         )
      *     ),
+     *
      *     @OA\Response(response=403, description="非 admin 角色", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
      * )
      */
-    public function listAdminReviews()
-    {
-    }
+    public function listAdminReviews() {}
 
     /**
      * 刪除評價（Admin）
@@ -555,20 +605,23 @@ class AdminApiDoc
      *     operationId="deleteAdminReview",
      *     tags={"Admin 課程管理"},
      *     security={{"bearerAuth": {}}},
+     *
      *     @OA\Parameter(name="id", in="path", required=true, description="評價 ID", @OA\Schema(type="integer")),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="刪除成功",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="status", type="boolean", example=true),
      *             @OA\Property(property="message", type="string", example="評價已刪除")
      *         )
      *     ),
+     *
      *     @OA\Response(response=403, description="非 admin 角色", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse")),
      *     @OA\Response(response=404, description="評價不存在", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
      * )
      */
-    public function deleteAdminReview()
-    {
-    }
+    public function deleteAdminReview() {}
 }
