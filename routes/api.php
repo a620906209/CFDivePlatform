@@ -22,7 +22,7 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
 
-Broadcast::routes(['middleware' => ['auth:sanctum']]);
+Broadcast::routes(['middleware' => ['auth:sanctum', 'active']]);
 
 // 潛水課程（公開）
 Route::get('/diving-offers', [DivingOfferController::class, 'index']);
@@ -44,7 +44,7 @@ Route::middleware('throttle:10,1,oauth-exchange')
     ->post('/auth/google/exchange', [SocialAuthController::class, 'exchangeGoogleCode']);
 
 // 會員專屬 API（需登入）
-Route::middleware(['auth:sanctum', 'member'])->prefix('member')->group(function () {
+Route::middleware(['auth:sanctum', 'active', 'member'])->prefix('member')->group(function () {
     // 會員登出
     Route::post('/logout', [AuthController::class, 'logoutMember']);
     // Token Refresh
@@ -67,14 +67,14 @@ Route::middleware(['auth:sanctum', 'member'])->prefix('member')->group(function 
 });
 
 // 有幫助投票（需登入，但不限 member prefix）
-Route::middleware('auth:sanctum')->post('/reviews/{id}/helpful', [ReviewController::class, 'toggleHelpful']);
+Route::middleware(['auth:sanctum', 'active'])->post('/reviews/{id}/helpful', [ReviewController::class, 'toggleHelpful']);
 
 // 服務提供者註冊／登入
 Route::post('/provider/register', [AuthController::class, 'registerProvider']);
 Route::middleware('throttle:10,1')->post('/provider/login', [AuthController::class, 'loginProvider']);
 
 // 服務提供者專屬 API（需登入）
-Route::middleware(['auth:sanctum', 'provider'])->prefix('provider')->group(function () {
+Route::middleware(['auth:sanctum', 'active', 'provider'])->prefix('provider')->group(function () {
     // 服務提供者登出
     Route::post('/logout', [AuthController::class, 'logoutProvider']);
     // Token Refresh
@@ -118,7 +118,7 @@ Route::middleware(['auth:sanctum', 'provider'])->prefix('provider')->group(funct
 Route::middleware('throttle:3,1')->post('/admin/login', [AuthController::class, 'loginAdmin']);
 
 // 管理員專屬 API（需登入）
-Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
+Route::middleware(['auth:sanctum', 'active', 'admin'])->prefix('admin')->group(function () {
     // 管理員登出
     Route::post('/logout', [AuthController::class, 'logoutAdmin']);
     // Token Refresh
@@ -158,7 +158,7 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
 });
 
 // 通知（Member + Provider 共用）
-Route::middleware('auth:sanctum')->prefix('notifications')->group(function () {
+Route::middleware(['auth:sanctum', 'active'])->prefix('notifications')->group(function () {
     Route::get('/', [NotificationController::class, 'index']);
     Route::get('/unread-count', [NotificationController::class, 'unreadCount']);
     Route::patch('/read-all', [NotificationController::class, 'markAllRead']);
@@ -167,7 +167,7 @@ Route::middleware('auth:sanctum')->prefix('notifications')->group(function () {
 });
 
 // 即時訊息（Member + Provider 共用，依 booking 參與方驗證）
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'active'])->group(function () {
     // unread-counts 必須在 {booking} 之前，否則會被 route model binding 吃掉
     Route::get('/bookings/messages/unread-counts', [BookingMessageController::class, 'unreadCounts']);
     Route::get('/bookings/{booking}/messages', [BookingMessageController::class, 'index']);
@@ -176,7 +176,7 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 // 需要認證的通用路由
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
 });

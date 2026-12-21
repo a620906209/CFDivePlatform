@@ -146,6 +146,8 @@ $offer->provider_id !== null
   - → 使用者已決定維持原狀；pending 由既有排程自動失效。
 - **[`is_active` 在 `$fillable` 內]** `User::$fillable` 包含 `is_active`。目前沒有端點把使用者輸入整包寫進 `User`，所以不構成這次的風險。
   - → 不在本次範圍修改，記錄起來供後續審查。
+- **[列表生成與清除的競態]** 公開列表在 cache miss 時先查資料庫、再寫入快取。若某個列表請求在停用 commit 之前查到舊狀態，卻在清除快取之後才寫回，舊列表會被重新快取，最長 180 秒。Laravel 的 Redis tagged cache 以 tag 名稱決定命名空間，清除後的寫回仍然有效。
+  - → 同樣的競態已存在於審核通過／退回與課程新增／修改／刪除共 5 處清除點，不是本次引入。由於舊請求的寫回會影響清除後才開始的查詢，本次 spec（admin-user-management 與 provider-verification）只在「沒有舊請求於清除後寫回快取」的情況下保證列表反映新狀態；6 處清除點改用版本號 key 的修正另開 change 統一處理。
 - **[SQLite 測試限制]** `lockForUpdate` 在 SQLite 上沒有實際效果，並發 toggle 的序列化無法用自動化測試驗證；`Cache::tags` 在測試中使用的是 array driver。
   - → PR 中註明「並發行為未在 MySQL 驗證」。快取清除的效果以「先快取、toggle 後再查詢」的 Feature 測試驗證。
 

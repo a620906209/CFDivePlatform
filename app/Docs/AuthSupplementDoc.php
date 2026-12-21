@@ -69,7 +69,7 @@ class AuthSupplementDoc
      *
      *     @OA\Response(
      *         response=302,
-     *         description="成功：導向 {frontend_url}/auth/callback#code=<一次性代碼>（60 秒內有效）。失敗：導向 {frontend_url}/login?error=<錯誤碼>，錯誤碼為 oauth_failed（state／nonce 驗證失敗或處理錯誤）、oauth_email_exists（此 email 已註冊，不自動綁定）、oauth_email_unverified（Google email 未驗證）"
+     *         description="成功：導向 {frontend_url}/auth/callback#code=<一次性代碼>（60 秒內有效）。失敗：導向 {frontend_url}/login?error=<錯誤碼>，錯誤碼為 oauth_failed（state／nonce 驗證失敗或處理錯誤）、oauth_email_exists（此 email 已註冊，不自動綁定）、oauth_email_unverified（Google email 未驗證）、account_disabled（此會員帳號已被停用，不會發出登入代碼）"
      *     ),
      *     @OA\Response(
      *         response=403,
@@ -123,7 +123,7 @@ class AuthSupplementDoc
      *
      *     @OA\Response(
      *         response=401,
-     *         description="代碼不存在、已過期、已使用、nonce 不符，或對應的使用者已不存在或不是會員（各情況回應相同）",
+     *         description="代碼不存在、已過期、已使用、nonce 不符，或對應的使用者已不存在、不是會員或已停用（各情況回應相同）",
      *
      *         @OA\JsonContent(
      *

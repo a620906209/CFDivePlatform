@@ -6,6 +6,7 @@ use App\Models\DivingOffer;
 use App\Models\ProviderProfile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -23,7 +24,7 @@ class DivingOfferVisibilityTest extends TestCase
         $provider = User::factory()->create(['role' => 'provider']);
 
         ProviderProfile::create([
-            'user_id'     => $provider->id,
+            'user_id' => $provider->id,
             'verification_status' => $isVerified ? 'approved' : 'unsubmitted',
         ]);
 
@@ -34,13 +35,13 @@ class DivingOfferVisibilityTest extends TestCase
     {
         return DivingOffer::create([
             'provider_id' => $providerId,
-            'title'       => $title,
-            'location'    => 'Test',
-            'spot'        => 'Test Spot',
-            'price'       => 1000,
-            'region'      => '南部',
-            'rating'      => 0,
-            'reviews'     => 0,
+            'title' => $title,
+            'location' => 'Test',
+            'spot' => 'Test Spot',
+            'price' => 1000,
+            'region' => '南部',
+            'rating' => 0,
+            'reviews' => 0,
         ]);
     }
 
@@ -54,6 +55,8 @@ class DivingOfferVisibilityTest extends TestCase
         $response = $this->getJson('/api/diving-offers');
 
         $response->assertOk();
+        $this->assertTrue((bool) $verified->fresh()->is_active);
+        $this->assertNotEmpty($response->json('data'));
         $this->assertContains('Verified Course', array_column($response->json('data'), 'title'));
     }
 
@@ -121,6 +124,71 @@ class DivingOfferVisibilityTest extends TestCase
         $verified = $this->makeProvider(true);
         $offer = $this->makeOffer($verified->id, 'Visible Sub Course');
 
+        $this->getJson("/api/diving-offers/{$offer->id}/schedules")->assertOk();
+        $this->getJson("/api/diving-offers/{$offer->id}/reviews")->assertOk();
+    }
+
+    // ── 停用教練的課程不曝光 ─────────────────────────────────
+
+    public function test_deactivated_provider_offers_are_hidden_from_all_public_endpoints(): void
+    {
+        $active = $this->makeProvider(true);
+        $this->makeOffer($active->id, 'Active Provider Course');
+
+        $deactivated = $this->makeProvider(true);
+        $deactivated->update(['is_active' => false]);
+        $hidden = $this->makeOffer($deactivated->id, 'Deactivated Provider Course');
+
+        $titles = array_column($this->getJson('/api/diving-offers')->assertOk()->json('data'), 'title');
+        $this->assertContains('Active Provider Course', $titles);
+        $this->assertNotContains('Deactivated Provider Course', $titles);
+
+        $this->getJson("/api/diving-offers/{$hidden->id}")->assertStatus(404);
+        $this->getJson("/api/diving-offers/{$hidden->id}/schedules")->assertStatus(404);
+        $this->getJson("/api/diving-offers/{$hidden->id}/reviews")->assertStatus(404);
+    }
+
+    // ── 非 approved 教練：各種狀態與四個公開端點 ─────────────
+
+    /** @return array<string, array{?string}> */
+    public static function nonApprovedStateProvider(): array
+    {
+        return [
+            'pending' => ['pending'],
+            'rejected' => ['rejected'],
+            'no profile' => [null],
+        ];
+    }
+
+    #[DataProvider('nonApprovedStateProvider')]
+    public function test_non_approved_provider_offers_are_hidden_from_all_public_endpoints(?string $status): void
+    {
+        $approved = $this->makeProvider(true);
+        $this->makeOffer($approved->id, 'Approved Course');
+
+        $provider = User::factory()->create(['role' => 'provider']);
+        if ($status !== null) {
+            ProviderProfile::create(['user_id' => $provider->id, 'verification_status' => $status]);
+        }
+        $hidden = $this->makeOffer($provider->id, 'Non Approved Course');
+
+        $titles = array_column($this->getJson('/api/diving-offers')->assertOk()->json('data'), 'title');
+        $this->assertNotEmpty($titles);
+        $this->assertContains('Approved Course', $titles);
+        $this->assertNotContains('Non Approved Course', $titles);
+
+        $this->getJson("/api/diving-offers/{$hidden->id}")->assertStatus(404);
+        $this->getJson("/api/diving-offers/{$hidden->id}/schedules")->assertStatus(404);
+        $this->getJson("/api/diving-offers/{$hidden->id}/reviews")->assertStatus(404);
+    }
+
+    public function test_platform_owned_offer_is_reachable_on_all_public_endpoints(): void
+    {
+        $offer = $this->makeOffer(null, 'Platform Detail Course');
+
+        $this->getJson("/api/diving-offers/{$offer->id}")
+            ->assertOk()
+            ->assertJsonPath('data.title', 'Platform Detail Course');
         $this->getJson("/api/diving-offers/{$offer->id}/schedules")->assertOk();
         $this->getJson("/api/diving-offers/{$offer->id}/reviews")->assertOk();
     }

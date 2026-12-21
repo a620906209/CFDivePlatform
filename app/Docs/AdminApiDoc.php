@@ -146,7 +146,7 @@ class AdminApiDoc
      * @OA\Put(
      *     path="/admin/members/{id}/toggle-active",
      *     summary="切換會員啟用狀態",
-     *     description="啟用或停用指定會員帳號",
+     *     description="啟用或停用指定會員帳號。停用時會撤銷該帳號的全部 token（舊 token 立即失效），重新啟用不會發出 token",
      *     operationId="toggleMemberActive",
      *     tags={"Admin 會員管理"},
      *     security={{"bearerAuth": {}}},
@@ -292,6 +292,7 @@ class AdminApiDoc
      * @OA\Put(
      *     path="/admin/providers/{id}/toggle-active",
      *     summary="切換教練啟用狀態",
+     *     description="啟用或停用指定教練帳號。停用時會撤銷該帳號的全部 token，並清除公開課程列表快取（啟用時同樣清除）；快取清除失敗不影響切換結果；若快取仍可讀寫，列表最遲於快取 TTL（180 秒）後反映（快取服務整個不可用時不在此保證範圍）",
      *     operationId="toggleProviderActive",
      *     tags={"Admin 教練管理"},
      *     security={{"bearerAuth": {}}},

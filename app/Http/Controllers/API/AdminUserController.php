@@ -4,15 +4,19 @@ namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\AccountStatusService;
 use Illuminate\Http\Request;
 
 class AdminUserController extends Controller
 {
+    public function __construct(private readonly AccountStatusService $accountStatus) {}
+
     private function checkAdmin()
     {
         if (auth()->user()->role !== 'admin') {
             return response()->json(['status' => false, 'message' => '無權限存取'], 403);
         }
+
         return null;
     }
 
@@ -23,7 +27,9 @@ class AdminUserController extends Controller
 
     public function members(Request $request)
     {
-        if ($err = $this->checkAdmin()) return $err;
+        if ($err = $this->checkAdmin()) {
+            return $err;
+        }
 
         $query = User::where('role', 'member')->with('memberProfile');
 
@@ -38,22 +44,24 @@ class AdminUserController extends Controller
 
         return response()->json([
             'status' => true,
-            'data'   => $paginated->items(),
-            'meta'   => [
-                'total'        => $paginated->total(),
-                'per_page'     => $paginated->perPage(),
+            'data' => $paginated->items(),
+            'meta' => [
+                'total' => $paginated->total(),
+                'per_page' => $paginated->perPage(),
                 'current_page' => $paginated->currentPage(),
-                'last_page'    => $paginated->lastPage(),
+                'last_page' => $paginated->lastPage(),
             ],
         ]);
     }
 
     public function member(int $id)
     {
-        if ($err = $this->checkAdmin()) return $err;
+        if ($err = $this->checkAdmin()) {
+            return $err;
+        }
 
         $user = $this->findUser($id, 'member');
-        if (!$user) {
+        if (! $user) {
             return response()->json(['status' => false, 'message' => '用戶不存在'], 404);
         }
 
@@ -62,23 +70,27 @@ class AdminUserController extends Controller
 
     public function toggleMemberActive(int $id)
     {
-        if ($err = $this->checkAdmin()) return $err;
+        if ($err = $this->checkAdmin()) {
+            return $err;
+        }
 
         $user = $this->findUser($id, 'member');
-        if (!$user) {
+        if (! $user) {
             return response()->json(['status' => false, 'message' => '用戶不存在'], 404);
         }
 
-        $user->is_active = !$user->is_active;
-        $user->save();
+        $isActive = $this->accountStatus->toggleActive($user);
 
-        $msg = $user->is_active ? '帳號已啟用' : '帳號已停用';
-        return response()->json(['status' => true, 'message' => $msg, 'data' => ['is_active' => $user->is_active]]);
+        $msg = $isActive ? '帳號已啟用' : '帳號已停用';
+
+        return response()->json(['status' => true, 'message' => $msg, 'data' => ['is_active' => $isActive]]);
     }
 
     public function providers(Request $request)
     {
-        if ($err = $this->checkAdmin()) return $err;
+        if ($err = $this->checkAdmin()) {
+            return $err;
+        }
 
         $query = User::where('role', 'provider')->with('providerProfile');
 
@@ -93,22 +105,24 @@ class AdminUserController extends Controller
 
         return response()->json([
             'status' => true,
-            'data'   => $paginated->items(),
-            'meta'   => [
-                'total'        => $paginated->total(),
-                'per_page'     => $paginated->perPage(),
+            'data' => $paginated->items(),
+            'meta' => [
+                'total' => $paginated->total(),
+                'per_page' => $paginated->perPage(),
                 'current_page' => $paginated->currentPage(),
-                'last_page'    => $paginated->lastPage(),
+                'last_page' => $paginated->lastPage(),
             ],
         ]);
     }
 
     public function provider(int $id)
     {
-        if ($err = $this->checkAdmin()) return $err;
+        if ($err = $this->checkAdmin()) {
+            return $err;
+        }
 
         $user = $this->findUser($id, 'provider');
-        if (!$user) {
+        if (! $user) {
             return response()->json(['status' => false, 'message' => '用戶不存在'], 404);
         }
 
@@ -117,18 +131,20 @@ class AdminUserController extends Controller
 
     public function toggleProviderActive(int $id)
     {
-        if ($err = $this->checkAdmin()) return $err;
+        if ($err = $this->checkAdmin()) {
+            return $err;
+        }
 
         $user = $this->findUser($id, 'provider');
-        if (!$user) {
+        if (! $user) {
             return response()->json(['status' => false, 'message' => '用戶不存在'], 404);
         }
 
-        $user->is_active = !$user->is_active;
-        $user->save();
+        $isActive = $this->accountStatus->toggleActive($user);
 
-        $msg = $user->is_active ? '帳號已啟用' : '帳號已停用';
-        return response()->json(['status' => true, 'message' => $msg, 'data' => ['is_active' => $user->is_active]]);
+        $msg = $isActive ? '帳號已啟用' : '帳號已停用';
+
+        return response()->json(['status' => true, 'message' => $msg, 'data' => ['is_active' => $isActive]]);
     }
 
     // toggleProviderVerified 已移除：驗證狀態變更一律走 AdminVerificationController 的審核狀態機
