@@ -131,6 +131,15 @@ class GoogleTokenExchangeTest extends TestCase
         $this->assertSame(0, PersonalAccessToken::count());
     }
 
+    public function test_code_is_rejected_when_user_was_deactivated(): void
+    {
+        $code = $this->issueCode();
+        $this->member->update(['is_active' => false]);
+
+        $this->assertInvalidCode($this->exchange(['code' => $code, 'nonce' => self::NONCE]));
+        $this->assertSame(0, PersonalAccessToken::count());
+    }
+
     public function test_missing_fields_return_422_in_project_format(): void
     {
         $this->exchange(['nonce' => self::NONCE])

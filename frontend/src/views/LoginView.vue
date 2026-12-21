@@ -18,6 +18,7 @@ const OAUTH_ERROR_MESSAGES = {
   oauth_failed: 'OAuth 授權失敗，請重新嘗試',
   oauth_email_exists: '此 Email 已註冊，請改用密碼登入',
   oauth_email_unverified: '此 Google 帳號的 Email 尚未驗證，無法登入',
+  account_disabled: '此帳號已被停用',
 }
 const oauthError = OAUTH_ERROR_MESSAGES[route.query.error] || ''
 

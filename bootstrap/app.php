@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->trustProxies(at: ['*']);
         $middleware->alias([
+            'active' => \App\Http\Middleware\EnsureActiveUser::class,
             'admin' => \App\Http\Middleware\EnsureAdmin::class,
             'member' => \App\Http\Middleware\EnsureMember::class,
             'provider' => \App\Http\Middleware\EnsureProvider::class,

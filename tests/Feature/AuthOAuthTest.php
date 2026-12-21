@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Models\MemberProfile;
 use App\Models\SocialAccount;
 use App\Models\User;
+use Illuminate\Cache\Events\KeyWritten;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Testing\TestResponse;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
@@ -69,6 +71,25 @@ class AuthOAuthTest extends TestCase
         Socialite::shouldReceive('driver->user')->andReturn($googleUser);
 
         return $this->startOAuthSession('state-1')->get('/api/auth/google/callback?state=state-1');
+    }
+
+    /**
+     * 被動監聽快取寫入，回傳以 oauth_code: 開頭的鍵清單的參考。
+     * 不用 Cache::spy()（會攔下真實寫入，後續 exchange 取不到代碼）；
+     * 也不用 Event::fake()（會擋掉其他事件）。必須以參考捕捉才收集得到。
+     *
+     * @return array<int, string>
+     */
+    private function &listenLoginCodeWrites(): array
+    {
+        $written = [];
+        Event::listen(KeyWritten::class, function (KeyWritten $e) use (&$written) {
+            if (str_starts_with($e->key, 'oauth_code:')) {
+                $written[] = $e->key;
+            }
+        });
+
+        return $written;
     }
 
     private function configureGoogle(): void
@@ -201,10 +222,13 @@ class AuthOAuthTest extends TestCase
     {
         $member = User::factory()->create(['role' => 'member']);
         SocialAccount::create(['user_id' => $member->id, 'provider' => 'google', 'provider_id' => 'g-1']);
+        $written = &$this->listenLoginCodeWrites();
 
         $response = $this->callbackWith($this->fakeGoogleUser('g-1', $member->email));
 
         $response->assertRedirectContains('/auth/callback#code=');
+        // 正向對照：證明監聽確實觀測得到代碼寫入，負向斷言不是因為觀測不到而假通過
+        $this->assertCount(1, $written);
         $this->assertSame(1, User::count());
         $this->assertSame(1, SocialAccount::count());
         $this->assertSame($member->id, $this->exchangeAndFetchProfileId($response));
@@ -230,9 +254,31 @@ class AuthOAuthTest extends TestCase
         $provider = User::factory()->create(['role' => 'provider']);
         SocialAccount::create(['user_id' => $provider->id, 'provider' => 'google', 'provider_id' => 'g-2']);
 
+        $written = &$this->listenLoginCodeWrites();
+
         $response = $this->callbackWith($this->fakeGoogleUser('g-2', $provider->email));
 
         $response->assertStatus(403)->assertJson(['status' => false]);
+        $this->assertSame([], $written);
+    }
+
+    public function test_bound_deactivated_member_is_redirected_with_error_and_no_login_code(): void
+    {
+        $member = User::factory()->create(['role' => 'member', 'is_active' => false]);
+        SocialAccount::create(['user_id' => $member->id, 'provider' => 'google', 'provider_id' => 'g-off']);
+        $written = &$this->listenLoginCodeWrites();
+        $users = User::count();
+        $accounts = SocialAccount::count();
+
+        $response = $this->callbackWith($this->fakeGoogleUser('g-off', $member->email));
+
+        $response->assertStatus(302);
+        $response->assertRedirectContains('/login?error=account_disabled');
+        $this->assertStringNotContainsString('#code=', (string) $response->headers->get('Location'));
+        $this->assertSame([], $written);
+        $this->assertSame(0, $member->tokens()->count());
+        $this->assertSame($users, User::count());
+        $this->assertSame($accounts, SocialAccount::count());
     }
 
     // ── 不自動綁定同 email 的既有帳號（S2 核心）────────────────

@@ -4,10 +4,15 @@ namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\AccountStatusService;
 use Illuminate\Http\Request;
 
 class AdminUserController extends Controller
 {
+    public function __construct(private readonly AccountStatusService $accountStatus)
+    {
+    }
+
     private function checkAdmin()
     {
         if (auth()->user()->role !== 'admin') {
@@ -69,11 +74,10 @@ class AdminUserController extends Controller
             return response()->json(['status' => false, 'message' => '用戶不存在'], 404);
         }
 
-        $user->is_active = !$user->is_active;
-        $user->save();
+        $isActive = $this->accountStatus->toggleActive($user);
 
-        $msg = $user->is_active ? '帳號已啟用' : '帳號已停用';
-        return response()->json(['status' => true, 'message' => $msg, 'data' => ['is_active' => $user->is_active]]);
+        $msg = $isActive ? '帳號已啟用' : '帳號已停用';
+        return response()->json(['status' => true, 'message' => $msg, 'data' => ['is_active' => $isActive]]);
     }
 
     public function providers(Request $request)
@@ -124,11 +128,10 @@ class AdminUserController extends Controller
             return response()->json(['status' => false, 'message' => '用戶不存在'], 404);
         }
 
-        $user->is_active = !$user->is_active;
-        $user->save();
+        $isActive = $this->accountStatus->toggleActive($user);
 
-        $msg = $user->is_active ? '帳號已啟用' : '帳號已停用';
-        return response()->json(['status' => true, 'message' => $msg, 'data' => ['is_active' => $user->is_active]]);
+        $msg = $isActive ? '帳號已啟用' : '帳號已停用';
+        return response()->json(['status' => true, 'message' => $msg, 'data' => ['is_active' => $isActive]]);
     }
 
     // toggleProviderVerified 已移除：驗證狀態變更一律走 AdminVerificationController 的審核狀態機

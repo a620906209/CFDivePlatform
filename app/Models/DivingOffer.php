@@ -58,14 +58,16 @@ class DivingOffer extends Model
     }
 
     /**
-     * 公開端點可見性：未通過審核（approved）教練的課程不對外曝光。
+     * 公開端點可見性：未通過審核（approved）或已停用教練的課程不對外曝光。
      * provider_id 為 null 的課程（平台自有資料）不受此限制。
      */
     public function scopeVisibleToPublic(Builder $query): Builder
     {
         return $query->where(function (Builder $visible) {
             $visible->whereNull('provider_id')
-                ->orWhereHas('provider.providerProfile', fn (Builder $profile) => $profile->where('verification_status', VerificationStatus::Approved->value));
+                ->orWhereHas('provider', fn (Builder $provider) => $provider
+                    ->where('is_active', true)
+                    ->whereHas('providerProfile', fn (Builder $profile) => $profile->where('verification_status', VerificationStatus::Approved->value)));
         });
     }
 

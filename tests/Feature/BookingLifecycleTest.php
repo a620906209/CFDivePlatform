@@ -5,9 +5,11 @@ namespace Tests\Feature;
 use App\Enums\BookingStatus;
 use App\Enums\ScheduleStatus;
 use App\Models\Booking;
+use App\Models\BookingMessage;
 use App\Models\CourseSchedule;
 use App\Models\DivingOffer;
 use App\Models\ProviderProfile;
+use App\Models\Review;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -183,6 +185,103 @@ class BookingLifecycleTest extends TestCase
             ->assertOk();
 
         $this->assertSame(BookingStatus::Completed, $booking->fresh()->status);
+    }
+
+    public function test_cannot_book_deactivated_provider_course(): void
+    {
+        $provider = $this->makeProvider();
+        $schedule = $this->makeSchedule($this->makeOffer($provider));
+        $provider->update(['is_active' => false]);
+
+        $this->actingAs($this->makeMember())->postJson('/api/member/bookings', [
+            'schedule_id'  => $schedule->id,
+            'participants' => 1,
+        ])->assertStatus(422)
+          ->assertJsonPath('message', '此課程目前不開放預約');
+
+        $this->assertSame(0, Booking::count());
+        $this->assertSame(0, $schedule->fresh()->current_participants);
+    }
+
+    public function test_existing_bookings_keep_working_after_provider_is_deactivated(): void
+    {
+        // 測試環境連不到 Reverb，聊天訊息的廣播改用 null driver
+        config(['broadcasting.default' => 'null']);
+        $admin    = User::factory()->create(['role' => 'admin']);
+        $provider = $this->makeProvider();
+        $offer    = $this->makeOffer($provider);
+        $member   = $this->makeMember();
+
+        $confirmedSchedule = $this->makeSchedule($offer, ['current_participants' => 1]);
+        $confirmed = $this->makeBooking($member, $confirmedSchedule, BookingStatus::Confirmed);
+        $pendingSchedule = $this->makeSchedule($offer, ['scheduled_date' => now()->addDays(8)->toDateString()]);
+        $pending = $this->makeBooking($member, $pendingSchedule, BookingStatus::Pending);
+
+        // 以 admin toggle 端點停用，不直接改欄位
+        $this->actingAs($admin)
+            ->putJson("/api/admin/providers/{$provider->id}/toggle-active")
+            ->assertOk()
+            ->assertJsonPath('data.is_active', false);
+
+        $this->assertSame(BookingStatus::Confirmed, $confirmed->fresh()->status);
+        $this->assertSame(BookingStatus::Pending, $pending->fresh()->status);
+
+        // 會員仍可讀寫聊天室
+        $member->createToken('after-deactivation');
+        $this->actingAs($member)->getJson("/api/bookings/{$confirmed->id}/messages")->assertOk();
+        $messages = BookingMessage::count();
+        $this->actingAs($member)
+            ->postJson("/api/bookings/{$confirmed->id}/messages", ['type' => 'text', 'content' => '教練你好'])
+            ->assertStatus(201);
+        $this->assertSame($messages + 1, BookingMessage::count());
+
+        // pending 逾期仍由排程失效
+        $pending->forceFill(['created_at' => now()->subHours(49)])->save();
+        $this->artisan('app:expire-pending-bookings')->assertSuccessful();
+        $this->assertSame(BookingStatus::Expired, $pending->fresh()->status);
+
+        // confirmed 自動完成，完成後仍可評價
+        $confirmedSchedule->update(['scheduled_date' => now()->subDay()->toDateString()]);
+        $this->artisan('app:complete-finished-bookings')->assertSuccessful();
+        $this->assertSame(BookingStatus::Completed, $confirmed->fresh()->status);
+
+        $reviews = Review::count();
+        $this->actingAs($member)->postJson('/api/member/reviews', [
+            'diving_offer_id' => $offer->id,
+            'rating'          => 5,
+            'comment'         => '很棒',
+        ])->assertStatus(201);
+        $this->assertSame($reviews + 1, Review::count());
+    }
+
+    public function test_review_allowed_and_new_booking_blocked_after_provider_unverification(): void
+    {
+        $provider  = $this->makeProvider();
+        $offer     = $this->makeOffer($provider);
+        $schedule  = $this->makeSchedule($offer, ['current_participants' => 1]);
+        $otherSlot = $this->makeSchedule($offer, ['scheduled_date' => now()->addDays(9)->toDateString()]);
+        $member    = $this->makeMember();
+        $booking   = $this->makeBooking($member, $schedule, BookingStatus::Confirmed);
+
+        $provider->providerProfile->update(['verification_status' => 'rejected', 'rejection_reason' => '測試撤銷']);
+
+        $this->actingAs($provider)->putJson("/api/provider/bookings/{$booking->id}/complete")->assertOk();
+        $this->assertSame(BookingStatus::Completed, $booking->fresh()->status);
+
+        $reviews = Review::count();
+        $this->actingAs($member)->postJson('/api/member/reviews', [
+            'diving_offer_id' => $offer->id,
+            'rating'          => 4,
+            'comment'         => '撤銷驗證後仍可評價',
+        ])->assertStatus(201);
+        $this->assertSame($reviews + 1, Review::count());
+
+        $bookings = Booking::count();
+        $this->actingAs($member)->postJson('/api/member/bookings', [
+            'schedule_id'  => $otherSlot->id,
+            'participants' => 1,
+        ])->assertStatus(422)->assertJsonPath('message', '此課程目前不開放預約');
+        $this->assertSame($bookings, Booking::count());
     }
 
     // ── Provider 確認 / 拒絕 ─────────────────────────────────

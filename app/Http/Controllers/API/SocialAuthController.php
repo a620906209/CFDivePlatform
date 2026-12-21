@@ -106,6 +106,11 @@ class SocialAuthController extends Controller
                         'message' => '只有會員可以使用 Google 登入',
                     ], 403);
                 }
+
+                // 在產生登入代碼之前擋下：停用的會員不該有可兌換的代碼
+                if (! $user->is_active) {
+                    return $this->redirectToLoginWithError('account_disabled');
+                }
             } elseif (User::where('email', $email)->exists()) {
                 // 不自動綁定：否則先以受害者 email 註冊密碼帳號的人，可在受害者改用 Google 登入後持續存取同一帳號
                 return $this->redirectToLoginWithError('oauth_email_exists');
@@ -147,7 +152,7 @@ class SocialAuthController extends Controller
         }
 
         $user = User::find($payload['user_id']);
-        if ($user === null || $user->role !== 'member') {
+        if ($user === null || $user->role !== 'member' || ! $user->is_active) {
             return $this->invalidLoginCodeResponse();
         }
 
