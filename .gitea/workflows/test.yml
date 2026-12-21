@@ -31,6 +31,10 @@ jobs:
       - name: Install Composer dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
+      # doctrine/annotations（composer.json 直接相依，用於 @OA 註解）已停止維護且無替代品，只擋已知漏洞
+      - name: Audit Composer dependencies
+        run: composer audit --no-interaction --abandoned=ignore
+
       - name: Generate application key
         run: php artisan key:generate
 
@@ -46,3 +50,30 @@ jobs:
         run: |
           php artisan l5-swagger:generate
           php -r '$docs = json_decode(file_get_contents("storage/api-docs/api-docs.json"), true); $count = count($docs["paths"] ?? []); echo "Swagger paths: {$count}\n"; exit($count > 0 ? 0 : 1);'
+
+  frontend:
+    runs-on: self-hosted
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        run: apk add --no-cache nodejs npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      # vue/no-v-html 為 error：CLAUDE.md 禁止以 v-html 渲染使用者輸入
+      - name: Lint
+        run: npm run lint
+
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+
+      - name: Build
+        run: npm run build
