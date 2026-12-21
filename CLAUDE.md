@@ -173,19 +173,23 @@ MSYS_NO_PATHCONV=1 docker run --rm --entrypoint "" \
 - **破壞性 migration**（刪除、改名、改型別、會更新既有資料）：PR 描述必須標明，並在 merge 前由使用者在 VPS 手動備份（`mysqldump`）；不確定是否破壞性時，視為破壞性
 - **驗證**：測試用 SQLite，不能證明 migration 在 MySQL 上可行（enum、改欄位、外鍵、索引長度行為都不同）。含 migration 的變更，提 PR 前必須執行：
   ```bash
-  bash docker/check-migrations.sh [N]   # N = 本次新增的 migration 數量，預設 1
+  bash docker/check-migrations.sh [N] --seed   # N = 本次新增的 migration 數量，預設 1
   ```
-  腳本會建立一次性的 MySQL 8.0 容器（tmpfs，結束即刪），依序執行 migrate → rollback N 步 → 再 migrate；不讀 `.env`，也不會連到開發或正式資料庫。**不要自行組指令連其他資料庫**
+  腳本會建立一次性的 MySQL 8.0 容器（tmpfs，結束即刪），不讀 `.env` 的 DB 設定，也不會連到開發或正式資料庫。**不要自行組指令連其他資料庫**。`--seed` 會先退回本次變更之前的 schema、以 `DemoSeeder` 塞入資料，再執行新的 migration；只有 DemoSeeder 依賴本次新 schema 而無法執行時，才改用不加 `--seed` 的空資料庫模式，並在回報中註明
+- **demo 資料通過不代表正式資料能通過**：以下變更在 PR 描述中必須說明風險，並附上讓使用者在 VPS 執行的唯讀預檢 SQL（例如查重複值、超長值、孤兒列的 `SELECT`），預檢結果確認為 0 才 merge：
+  - 在既有資料表加 unique 索引
+  - 縮小欄位長度、改型別或 enum 減值（既有資料可能被截斷，或在 strict mode 直接報錯）
+  - 新增外鍵或把欄位改成 `NOT NULL`
 - `down()` 只用於本機回滾與上面的驗證；正式環境部署**永遠不會執行** `down()`，不能把它當成上線失敗時的安全網
 - 含 migration 的 change，規劃必須獨立成一個 PR（見「Git 與 PR 流程」），且需經過 `design-hardener`
 
 ### Queue 與自動部署
 
-部署前已排入佇列的任務，會在部署後由新程式碼反序列化執行（目前是 `ShouldQueue` 的 Notification，`app/Notifications/`）：
+部署前已排入佇列的任務，會在部署後由新程式碼反序列化執行。目前進佇列的是 `ShouldQueue` 的 Notification（`app/Notifications/`）；`app/Events/` 的廣播事件都是 `ShouldBroadcastNow`（同步送出、不進佇列），若改成 `ShouldBroadcast` 就同樣適用以下規則：
 
 - 已上線的 queued 類別（Job、Notification、Listener、Mailable）禁止改名或搬 namespace，也不可移除或改變建構子參數、屬性的型別
 - 需要變更時，新增一個類別；舊類別保留至少一次部署，確認佇列中已無舊任務再刪除
-- 可以新增屬性，但必須在類別上宣告預設值：舊 payload 反序列化時**不會呼叫建構子**，constructor promotion 的參數預設值不會生效，沒有預設值的型別屬性會是未初始化狀態
+- 新增的屬性**不可使用 constructor promotion**，必須宣告為一般屬性並給預設值（舊 payload 反序列化時不會呼叫建構子，參數預設值不會生效）
 
 ---
 
