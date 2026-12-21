@@ -21,7 +21,7 @@ model: github-copilot/gpt-5.6-terra
    - 變更 PHP 程式或其測試時,執行 `php artisan test`。注意 `phpunit.xml` 強制使用 SQLite `:memory:`,因此 `lockForUpdate` 等行鎖行為在測試中不具驗證力;若變更涉及併發控制,必須在 warnings 註明「測試未在 MySQL 驗證併發行為」,不得宣稱併發安全已被測試驗證
    - 變更 PHP 檔案時,對**變更的檔案**執行 `./vendor/bin/pint --test <檔案>`;不要對全專案執行
    - 變更 `openspec/` 時,執行 `openspec validate --specs`
-   - 變更 `frontend/` 時,在 `frontend/` 目錄執行 `npm run build`(前端目前沒有 test 腳本,不要宣稱前端測試通過)
+   - 變更 `frontend/` 時,在 `frontend/` 目錄執行 `npm run lint` 與 `npm run build`(前端目前沒有 test 腳本,不要宣稱前端測試通過)
    - 命令成功啟動且有一項以上失敗時,該項記為 `failed`,並建立對應 blocking issue
    - `vendor/` 或 `node_modules/` 缺失、命令不存在、逾時或環境因素導致無法開始或完成時,該項記為 `blocked`,說明原因,不得宣稱通過
    - 未觸及對應範圍時,不需執行該項,可省略
