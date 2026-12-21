@@ -75,13 +75,17 @@
 - [ ] 3.1 [整合測試] 在 `tests/Feature/AuthOAuthTest.php` 新增「已綁定的會員帳號已停用」：302 導向含 `/login?error=account_disabled`，不含 `#code=`，token、`users`、`social_accounts` 筆數不變；並確認實作前失敗
 - [ ] 3.2 [整合測試] 在 `tests/Feature/GoogleTokenExchangeTest.php` 新增「代碼對應的使用者已被停用」：產生代碼後停用該會員，exchange 回 401「登入代碼無效或已過期」，`personal_access_tokens` 筆數不變；並確認實作前失敗
 - [ ] 3.3 [後端] `SocialAuthController::handleGoogleCallback` 在已綁定分支的角色檢查之後，加上停用檢查 → `redirectToLoginWithError('account_disabled')`；`exchangeGoogleCode` 的失敗條件加上 `! $user->is_active`（design D3）。驗證：3.1、3.2 通過，兩個測試檔的既有測試仍通過
-- [ ] 3.4 [前端] `frontend/src/views/LoginView.vue` 的 `OAUTH_ERROR_MESSAGES` 加入 `account_disabled: '此帳號已被停用'`。驗證：`npm --prefix frontend run lint`、`npm --prefix frontend run build` 通過；`grep -n "crypto.getRandomValues(new Uint8Array(32))" frontend/src/views/LoginView.vue` 有結果，且 `grep -n "Math.random" frontend/src/views/LoginView.vue` 沒有結果（design「測試例外」的 nonce 亂數來源檢查）；畫面文字依 design「測試例外」以 6.5 的人工步驟驗證
-- [ ] 3.5 [後端][整合測試] `app/Docs/AuthSupplementDoc.php` 的 callback 錯誤代碼列表加入 `account_disabled`（swagger-auth-supplement）。驗證：新增 `tests/Feature/SwaggerDocTest.php`（或加入既有的文件測試），以 `\OpenApi\Generator::scan([app_path()])` 在記憶體中產生文件（不寫入 `storage/api-docs`），斷言 `/auth/google/callback` 的說明同時包含 `oauth_failed`、`oauth_email_exists`、`oauth_email_unverified`、`account_disabled` 四個代碼；另以 OpenAPI 物件逐欄斷言兩個 Scenario 的文件契約：
+- [ ] 3.4 [前端] `frontend/src/views/LoginView.vue` 的 `OAUTH_ERROR_MESSAGES` 加入 `account_disabled: '此帳號已被停用'`。驗證：`npm --prefix frontend run lint`、`npm --prefix frontend run build` 通過；nonce 的亂數來源以 6.5 的執行期探針驗證（design「測試例外」）；畫面文字依 design「測試例外」以 6.5 的人工步驟驗證
+- [ ] 3.5 [後端][整合測試] `app/Docs/AuthSupplementDoc.php` 的 callback 錯誤代碼列表加入 `account_disabled`，exchange 的 401 說明加入「已停用」（swagger-auth-supplement、oauth-token-exchange）。驗證：新增 `tests/Feature/SwaggerDocTest.php`（或加入既有的文件測試），以 `\OpenApi\Generator::scan([app_path()])` 在記憶體中產生文件（不寫入 `storage/api-docs`），斷言 `/auth/google/callback` 的說明同時包含 `oauth_failed`、`oauth_email_exists`、`oauth_email_unverified`、`account_disabled` 四個代碼；另以 OpenAPI 物件逐欄斷言兩個 Scenario 的文件契約：
   - `GET /auth/google/redirect`：query 參數 `nonce` 為 `required=true`，schema `pattern` 為 `^[0-9a-f]{64}$`；有 302 回應，其說明包含 `oauth_failed`；operation 說明包含「瀏覽器直接導航」與「不是 XHR」
   - `GET /auth/google/callback`：有 302 回應；說明包含 `#code=` 與 `/login?error=`
-  - `POST /auth/google/exchange`：requestBody 的 `required` 含 `code`、`nonce`；回應有 200（`data.token` 屬性存在）、401、422、429；operation 沒有 `security`（或為空），即不需 bearerAuth
+  - `POST /auth/google/exchange`：requestBody 的 `required` 含 `code`、`nonce`；operation 沒有 `security`（或為空），即不需 bearerAuth；回應契約：
+    - 200：schema 有 `status`（boolean）與 `data`，`data` 有 `token`（string）
+    - 401：schema 有 `status`（boolean）與 `message`，`message` 的 example 為「登入代碼無效或已過期」；回應說明包含「已停用」
+    - 422：schema 有 `status`、`message`、`errors`
+    - 429：存在，說明包含「頻率限制」
   - `PUT /member/change-password`、`/provider/change-password`、`/admin/change-password`：各自的 `security` 含 `bearerAuth`；requestBody 的 `required` 等於 `current_password`、`password`、`password_confirmation`；有 422 回應
-  - 這些斷言屬於本任務的 [整合測試] 部分。實作前，callback 代碼的斷言因缺少 `account_disabled` 而失敗；其他斷言是既有文件的回歸保護，不是紅燈測試，在回報中註明
+  - 這些斷言屬於本任務的 [整合測試] 部分。實作前，callback 代碼的斷言因缺少 `account_disabled`、exchange 401 說明的斷言因缺少「已停用」而失敗；其他斷言是既有文件的回歸保護，不是紅燈測試，在回報中註明
 
 ## 4. 停用教練的課程（provider-verification）
 
@@ -118,7 +122,7 @@
 - [ ] 6.2 以 Google 綁定的測試會員重複 6.1：Google 登入後回到登入頁，顯示「此帳號已被停用」
 - [ ] 6.3 停用一位測試教練：公開課程列表立即不顯示其課程，直接開啟課程詳情頁得到「找不到」；重新啟用後恢復顯示
 - [ ] 6.4 重新啟用 6.1、6.2 的測試會員，確認可以正常登入
-- [ ] 6.5 以瀏覽器開啟 `/login?error=account_disabled`，畫面顯示「此帳號已被停用」；`/login?error=oauth_email_exists`、`/login?error=oauth_email_unverified` 仍顯示原本的提示；開啟 `/login?error=unknown_code` 不顯示任何提示；以錯誤密碼登入顯示錯誤訊息且不跳轉、以正確密碼登入導向 `/courses`、點擊「以 Google 登入」前先開 DevTools 的 Network（勾選 Preserve log），點擊後第一個請求是後端 `/api/auth/google/redirect?nonce=<值>`，`<值>` 為 64 個小寫十六進位字元，且在 DevTools Application → Session Storage 中 `oauth_nonce` 的值與它完全相同（OAuth 流程可在 Google 頁面中止）；以正確密碼登入後 Session Storage 有 `token`；於本機環境以測試帳號在 1 分鐘內送出第 11 次登入，畫面顯示頻率限制的錯誤訊息（不在正式環境做，避免觸發帳號鎖定）（可在部署前以本機 `npm --prefix frontend run dev` 先做一次）
+- [ ] 6.5 以瀏覽器開啟 `/login?error=account_disabled`，畫面顯示「此帳號已被停用」；`/login?error=oauth_email_exists`、`/login?error=oauth_email_unverified` 仍顯示原本的提示；開啟 `/login?error=unknown_code` 不顯示任何提示；以錯誤密碼登入顯示錯誤訊息且不跳轉、以正確密碼登入導向 `/courses`、Google nonce 執行期探針：開啟登入頁後，在 DevTools 的 Network 與 Console 都勾選 Preserve log，於 Console 執行 `const o = crypto.getRandomValues.bind(crypto); crypto.getRandomValues = a => { const r = o(a); console.log('nonce-probe', r.constructor.name, r.length, Array.from(r, b => b.toString(16).padStart(2, '0')).join('')); return r }`，再點擊「以 Google 登入」。判定：Console 恰有一行 `nonce-probe Uint8Array 32 <hex>`；Network 中第一個請求為後端 `/api/auth/google/redirect?nonce=<值>`，`<值>` 與 `<hex>` 完全相同（證明導向網址的 nonce 就是密碼學亂數 API 這次產生的 32 bytes，改用其他亂數來源時兩者不會相同或不會出現探針輸出）；按上一頁回到登入頁，DevTools Application → Session Storage 中 `oauth_nonce` 也與 `<值>` 相同（OAuth 流程可在 Google 頁面中止）；以正確密碼登入後 Session Storage 有 `token`；於本機環境以測試帳號在 1 分鐘內送出第 11 次登入，畫面顯示頻率限制的錯誤訊息（不在正式環境做，避免觸發帳號鎖定）（可在部署前以本機 `npm --prefix frontend run dev` 先做一次）
 
 ## Workflow follow-up
 
