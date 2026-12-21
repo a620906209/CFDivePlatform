@@ -2,7 +2,9 @@
 
 ## Purpose
 驗證三角色（member / provider / admin）認證流程的測試覆蓋契約：登入／註冊／登出、帳號鎖定（P2）、OAuth state 驗證、token refresh 與登入頻率限制。此規格定義測試套件必須覆蓋的場景，任何認證行為變更時，對應測試必須同步失敗以攔截回歸。
+
 ## Requirements
+
 ### Requirement: Auth 登入／註冊／登出測試覆蓋（三角色）
 測試套件 SHALL 對 member、provider、admin 三個角色各自驗證以下場景，確保回歸時能即時偵測。
 
@@ -142,10 +144,9 @@
 - **THEN** 後端 redirect 至包含 `error=oauth_failed` 的 URL；Socialite 的 `user()` 不被呼叫
 
 #### Scenario: State 正確時完成 OAuth 登入
-- **WHEN** callback 帶的 `state` 與 session 中 `oauth_state` 一致，且 Socialite 回傳有效 Google user
-- **THEN** 後端完成登入，redirect 至前端並附帶 token（URL fragment `#token=...`）
+- **WHEN** callback 帶的 `state` 與 session 中 `oauth_state` 一致，session 中有發起登入時的 nonce，且 Socialite 回傳 `email_verified` 為 true 的有效 Google user
+- **THEN** 後端完成登入，redirect 至前端並附帶一次性代碼（URL fragment `#code=...`），URL 不含 `token=`
 
 #### Scenario: State 成功驗證後從 session 消耗
 - **WHEN** callback 帶正確 `state` 完成一次登入後，再次以相同 `state` 呼叫 callback
 - **THEN** session 中已無 `oauth_state`，視為 state 缺失，redirect 至 `error=oauth_failed`
-
