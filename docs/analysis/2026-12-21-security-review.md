@@ -22,7 +22,7 @@
 |---|--------|------|------|----------------|------------------|
 | S1 | 🔴 高 | 已確認 | 停用帳號（`is_active=false`）無法真正停權：舊 token、refresh、Google 登入、廣播頻道與公開課程都不受影響 | 是 | `enforce-account-deactivation` |
 | S2 | 🔴 高 | 已確認 | Google OAuth 以 email 自動綁定既有帳號，可預先佔用帳號後接管（pre-account takeover） | 是 | `harden-oauth-account-linking` |
-| S3 | 🟡 中 | 已確認 | `GET /api/admin/check-member|check-provider/{id}` 回傳 `password_hash` | 是（小） | `remove-password-hash-exposure` |
+| S3 | 🟡 中 | 已確認 | `GET /api/admin/check-member|check-provider/{id}` 回傳 `password_hash` | 是（小） | `remove-password-hash-exposure`（✅ 2026-12-21 已修復，PR #90/#91） |
 | S4 | 🟡 中 | 已確認 | 帳號鎖定可被拿來鎖死他人帳號（DoS），且 423 回應與耗時差異可用來列舉帳號（**規格本身有缺陷**） | 是 | `harden-account-lockout` |
 | S5 | 🟡 中 | 已確認 | 評價資格可由教練自行製造（手動 complete 沒有時間限制），加上無 email 驗證，可用分身灌評價與投票（**規格本身有缺陷**） | 是 | `restrict-manual-booking-completion` |
 | S6 | 🟢 低 | 已確認 | `test.yml` 在 `pull_request` 時跑在部署用的 self-hosted host 模式 runner 上（可存取 docker socket 與正式環境目錄）；目前只有本人能發 PR（2026-12-21 確認，已關閉 OpenID 自助註冊） | 否（CI 設定）＋ 文件 | — |
@@ -160,6 +160,8 @@
 ---
 
 ## S3　admin 查詢端點回傳 `password_hash`
+
+> ✅ **已修復（2026-12-21）**：OpenSpec change `remove-password-hash-exposure`（PR #90 規劃、#91 實作）移除回應中的 `password_hash`，並以 `tests/Feature/AdminCheckUserTest.php` 驗證；端點本身保留。
 
 **現況（證據）** `AuthController.php:62-68`（`checkUser`，供 `routes/api.php` 的 `/admin/check-member/{id}`、`/admin/check-provider/{id}` 使用）
 ```php
