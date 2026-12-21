@@ -33,5 +33,5 @@
 
 #### Scenario: 列表查詢期間停用教練，之後的列表不含其課程
 - **GIVEN** approved 且啟用中的教練 P 有 1 門課程，公開列表快取尚未建立
-- **WHEN** 未登入使用者呼叫 `GET /api/diving-offers`，在該請求查詢 `diving_offers` 資料表之後、寫入快取之前，P 被停用（以 toggle-active 所用的同一個帳號狀態服務完成切換與列表快取失效）；該請求完成後，再呼叫一次 `GET /api/diving-offers`
+- **WHEN** 未登入使用者呼叫 `GET /api/diving-offers`，在該請求讀完列表資料（分頁的筆數查詢與取資料查詢都已執行完畢）之後、寫入快取之前，P 被停用（以 toggle-active 所用的同一個帳號狀態服務完成切換與列表快取失效）；該請求完成後，再呼叫一次 `GET /api/diving-offers`
 - **THEN** 第一次回應可以含 P 的課程；第二次回應 200，且不含 P 的課程

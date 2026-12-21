@@ -2,7 +2,7 @@
 
 ### Requirement: 課程列表快取
 
-`GET /api/diving-offers` SHALL 快取搜尋結果，TTL 3 分鐘，並以「列表世代 token」管理失效：token 是存於快取、不設 TTL 的隨機字串，列表請求 MUST 在查詢資料庫之前讀取 token 並將其納入 cache key；使列表快取失效的動作 MUST 在資料變更 commit 之後把 token 換成新的隨機值，且不使用 cache tag。查詢資料庫之後、寫入快取之前若發生失效，該請求寫入的結果 MUST NOT 被失效之後開始的列表請求讀到。Cache key 除世代 token 外，MUST 只由正規化後的 `q`、`region`、`tag`、`per_page`、`page` 組成（`per_page`、`page` 依「課程列表 API」的規則正規化；`q`、`region`、`tag` 未帶入或為空字串時視為未篩選），其他 query 參數不影響 cache key；驗證失敗（HTTP 422）的請求 MUST NOT 寫入快取。快取內容 MUST 只包含純量與陣列（不存物件），使得在會序列化的快取 store（如 Redis）上命中快取時，回傳內容與未命中時完全相同。
+`GET /api/diving-offers` SHALL 快取搜尋結果，TTL 3 分鐘，並以「列表世代 token」管理失效：token 是存於快取、不設 TTL 的隨機字串，列表請求 MUST 在查詢資料庫之前讀取 token 並將其納入 cache key；使列表快取失效的動作 MUST 在資料變更 commit 之後把 token 換成新的隨機值，且不使用 cache tag。讀完列表資料之後、寫入快取之前若發生失效，該請求寫入的結果 MUST NOT 被失效之後開始的列表請求讀到。Cache key 除世代 token 外，MUST 只由正規化後的 `q`、`region`、`tag`、`per_page`、`page` 組成（`per_page`、`page` 依「課程列表 API」的規則正規化；`q`、`region`、`tag` 未帶入或為空字串時視為未篩選），其他 query 參數不影響 cache key；驗證失敗（HTTP 422）的請求 MUST NOT 寫入快取。快取內容 MUST 只包含純量與陣列（不存物件），使得在會序列化的快取 store（如 Redis）上命中快取時，回傳內容與未命中時完全相同。
 
 #### Scenario: 相同搜尋條件命中快取
 
@@ -59,5 +59,5 @@
 #### Scenario: 查詢期間發生失效，舊結果不會被之後的請求讀到
 
 - **GIVEN** 已核准且啟用中的教練 P 有 1 門課程 C，列表快取尚未建立
-- **WHEN** 未登入使用者呼叫 `GET /api/diving-offers`，在該請求查詢 `diving_offers` 資料表之後、寫入快取之前，C 的標題被修改並完成列表快取失效（與 `PUT /api/provider/offers/{id}` 相同的步驟）；該請求完成後，再呼叫一次 `GET /api/diving-offers`
+- **WHEN** 未登入使用者呼叫 `GET /api/diving-offers`，在該請求讀完列表資料（分頁的筆數查詢與取資料查詢都已執行完畢）之後、寫入快取之前，C 的標題被修改並完成列表快取失效（與 `PUT /api/provider/offers/{id}` 相同的步驟）；該請求完成後，再呼叫一次 `GET /api/diving-offers`
 - **THEN** 第一次回應可以是修改前的標題；第二次回應 200，`data` 中 C 的標題為修改後的值

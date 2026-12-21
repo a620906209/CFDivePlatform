@@ -44,13 +44,14 @@
 **為什麼這樣就正確**：把失效動作寫入新 token 的時間點稱為 T。
 
 - 請求在 T 之前讀到舊 token：不論它查到新或舊資料，都寫進舊 token 的 key。T 之後沒有人會再讀這個 key，它最多 180 秒後過期。
-- 請求在 T 之後讀到新 token：它的查詢發生在 T 之後，而 T 在資料變更 commit 之後，所以查到的一定是新資料（列表查詢是 autocommit 的單一 SELECT，看得到已 commit 的資料）。
+- 請求在 T 之後讀到新 token：它的查詢發生在 T 之後，而 T 在資料變更 commit 之後，所以查到的一定是新資料（列表的分頁筆數查詢與取資料查詢都是 autocommit 的 SELECT，看得到已 commit 的資料）。
 
 **為什麼用隨機值，不用遞增計數器**：
 
 - token 項目可能被 Redis 淘汰或被手動清除。計數器重新從 0 開始時，可能撞上 180 秒內仍存在的舊 key，讓舊結果復活。
 - 隨機 UUID 不會重複，任何時間點寫入的新值都只會指向空的 key。
 - 同理，`rememberForever` 在 token 遺失時，兩個請求可能各自寫入不同的新值，後寫的覆蓋先寫的。這最多讓先寫的那份快取成為孤兒，不會讀到舊資料，所以不需要用 `Cache::add` 或鎖。
+- `rememberForever` 的寫入也可能落在 `invalidate()` 之後，把新 token 蓋回成該請求產生的值 X。這仍然安全：`rememberForever` 是先寫入 token 再回傳，請求在拿到 X 之後才查詢，所以它的查詢在 X 寫入之後、也就在 `invalidate()` 與 commit 之後，查到的是新資料；以 X 為前綴的 key 只會存新資料，以被蓋掉的 token 為前綴的 key 則成為孤兒。
 
 **替代方案（不採用）**：
 
@@ -87,4 +88,4 @@
 - **[每次列表請求多一次快取讀取]** 讀 token 需要多一次 Redis GET。
   - → 成本很低，可以接受。
 - **[測試限制]** 測試使用 array store，不是 Redis。
-  - → 正確性靠的是 key 的設計，不依賴 store 的 tag 行為。競態測試在 array store 上能重現舊實作的錯誤（見 Context），足以作為回歸測試。Redis 上的行為列入第 6 組人工驗證。
+  - → 正確性靠的是 key 的設計，不依賴 store 的 tag 行為。競態測試在 array store 上能重現舊實作的錯誤（見 Context），足以作為回歸測試。Redis 上的行為列入 tasks 第 5 組人工驗證。
