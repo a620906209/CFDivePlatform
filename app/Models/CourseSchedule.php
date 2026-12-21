@@ -21,10 +21,10 @@ class CourseSchedule extends Model
     ];
 
     protected $casts = [
-        'scheduled_date'       => 'date',
-        'max_participants'     => 'integer',
+        'scheduled_date' => 'date',
+        'max_participants' => 'integer',
         'current_participants' => 'integer',
-        'status'               => ScheduleStatus::class,
+        'status' => ScheduleStatus::class,
     ];
 
     /** @return BelongsTo<DivingOffer, $this> */
@@ -53,7 +53,7 @@ class CourseSchedule extends Model
     protected function startTime(): Attribute
     {
         return Attribute::make(
-            get: fn($value) => $value ? substr($value, 0, 5) : $value,
+            get: fn ($value) => $value ? substr($value, 0, 5) : $value,
         );
     }
 }

@@ -37,6 +37,7 @@ class SocialAccount extends Model
 
     /**
      * 取得此社交帳號的使用者
+     *
      * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo

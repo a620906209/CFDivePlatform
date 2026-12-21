@@ -3,12 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 class CourseImage extends Model
 {
     public $timestamps = false;
+
     const CREATED_AT = 'created_at';
 
     protected $fillable = [

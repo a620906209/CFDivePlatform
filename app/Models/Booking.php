@@ -20,17 +20,17 @@ class Booking extends Model
 
     protected $casts = [
         'participants' => 'integer',
-        'total_price'  => 'integer',
-        'status'       => BookingStatus::class,
+        'total_price' => 'integer',
+        'status' => BookingStatus::class,
     ];
 
     const VALID_TRANSITIONS = [
-        'pending'            => ['confirmed', 'rejected', 'expired', 'member_cancelled'],
-        'confirmed'          => ['completed', 'member_cancelled', 'provider_cancelled'],
-        'completed'          => [],
-        'rejected'           => [],
-        'expired'            => [],
-        'member_cancelled'   => [],
+        'pending' => ['confirmed', 'rejected', 'expired', 'member_cancelled'],
+        'confirmed' => ['completed', 'member_cancelled', 'provider_cancelled'],
+        'completed' => [],
+        'rejected' => [],
+        'expired' => [],
+        'member_cancelled' => [],
         'provider_cancelled' => [],
     ];
 
@@ -38,6 +38,7 @@ class Booking extends Model
     {
         $current = $this->status->value;
         $allowed = self::VALID_TRANSITIONS[$current] ?? [];
+
         return in_array($newStatus->value, $allowed);
     }
 

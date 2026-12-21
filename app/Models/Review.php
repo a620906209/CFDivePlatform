@@ -19,9 +19,9 @@ class Review extends Model
     ];
 
     protected $casts = [
-        'rating'        => 'integer',
+        'rating' => 'integer',
         'helpful_count' => 'integer',
-        'is_edited'     => 'boolean',
+        'is_edited' => 'boolean',
     ];
 
     /** @return BelongsTo<DivingOffer, $this> */

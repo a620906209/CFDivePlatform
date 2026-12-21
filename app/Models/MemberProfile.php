@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *     schema="MemberProfile",
  *     title="會員個人資料",
  *     description="會員的詳細個人資料",
+ *
  *     @OA\Property(property="id", type="integer", format="int64", example=1, description="資料ID"),
  *     @OA\Property(property="user_id", type="integer", format="int64", example=1, description="關聯的使用者ID"),
  *     @OA\Property(property="birthday", type="string", format="date", example="1990-01-01", description="生日"),
@@ -58,16 +59,13 @@ class MemberProfile extends Model
 
     /**
      * 獲取擁有此會員資料的用戶
+     *
      * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
-
-
-
-
 
     /**
      * 取得會員年齡
@@ -76,17 +74,17 @@ class MemberProfile extends Model
      */
     public function getAge()
     {
-        if (!$this->birthday) {
+        if (! $this->birthday) {
             return null;
         }
-        
+
         return now()->diffInYears($this->birthday);
     }
 
     /**
      * 設定會員生日
      *
-     * @param string|null $date
+     * @param  string|null  $date
      * @return void
      */
     public function setBirthday($date)
@@ -98,8 +96,8 @@ class MemberProfile extends Model
     /**
      * 更新會員緊急聯絡資訊
      *
-     * @param string $contact
-     * @param string $phone
+     * @param  string  $contact
+     * @param  string  $phone
      * @return void
      */
     public function updateEmergencyContact($contact, $phone)

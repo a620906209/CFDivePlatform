@@ -18,7 +18,7 @@ class ReviewEdit extends Model
 
     protected $casts = [
         'old_rating' => 'integer',
-        'edited_at'  => 'datetime',
+        'edited_at' => 'datetime',
     ];
 
     /** @return BelongsTo<Review, $this> */

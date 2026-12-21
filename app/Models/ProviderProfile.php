@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *     schema="ProviderProfile",
  *     title="服務提供者資料",
  *     description="服務提供者的詳細資料",
+ *
  *     @OA\Property(property="id", type="integer", format="int64", example=1, description="資料ID"),
  *     @OA\Property(property="user_id", type="integer", format="int64", example=1, description="關聯的使用者ID"),
  *     @OA\Property(property="business_name", type="string", example="藍海潛水中心", description="業者名稱"),
@@ -66,7 +67,7 @@ class ProviderProfile extends Model
         'social_media',
         'logo_url',
         'banner_url',
-        'is_active'
+        'is_active',
     ];
 
     protected $casts = [
@@ -86,6 +87,7 @@ class ProviderProfile extends Model
 
     /**
      * 與用戶的關聯
+     *
      * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
