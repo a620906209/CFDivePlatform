@@ -93,7 +93,9 @@
 - **WHEN** 瀏覽器被導向 `/login?error=oauth_email_unverified`
 - **THEN** 頁面顯示「此 Google 帳號的 Email 尚未驗證，無法登入」提示
 
----
+#### Scenario: 帳號已停用
+- **WHEN** 瀏覽器被導向 `/login?error=account_disabled`
+- **THEN** 頁面顯示「此帳號已被停用」提示
 
 ### Requirement: Google OAuth Callback 處理
 前端 SHALL 在 `/auth/callback` 路由讀取 URL fragment（`#code=<value>`）中的一次性代碼，連同 sessionStorage 中發起登入時的 nonce 呼叫 `POST /api/auth/google/exchange` 換取 Sanctum token，將 token 存入 sessionStorage 並導航至 `/courses`。讀取後 SHALL 立即從 sessionStorage 移除 nonce，並清除網址上的 fragment。前端 SHALL NOT 再接受 URL 中直接帶入的 token。

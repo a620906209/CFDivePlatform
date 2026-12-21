@@ -63,6 +63,7 @@ context: |
   - 路由集中於 `routes/api.php`；admin 群組以 `admin` middleware 保護
   - member / provider 路由群組以 `member`／`provider` middleware 保護（role-authorization spec）；
     middleware 只擋跨角色，資源所有權仍需在 Controller 內檢查
+  - 所有 `auth:sanctum` 路由都掛 `active` middleware（account-deactivation spec），順序為 auth:sanctum → active → 角色；新增需登入的路由時不可遺漏
 
   ## API 回應格式
   成功：`{ status: true, message?: "...", data: {...} 或 [...] }`
