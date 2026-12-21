@@ -68,6 +68,26 @@ class AdminCheckUserTest extends TestCase
         }
     }
 
+    public function test_user_without_profile_returns_null_profile(): void
+    {
+        $admin = $this->createAdmin();
+
+        foreach (self::ENDPOINTS as $role => $endpoint) {
+            $target = User::factory()->create(['role' => $role]);
+
+            // 確認前提成立：若 factory 或 model 事件自動建立 profile，此測試就測不到 null 分支
+            $this->assertNull($role === 'member' ? $target->memberProfile : $target->providerProfile);
+
+            $response = $this->actingAs($admin)->getJson($endpoint.$target->id)
+                ->assertStatus(200)
+                ->assertJsonPath('data.id', $target->id);
+
+            // assertJsonPath('profile', null) 在 key 不存在時也會通過，因此明確檢查 key 存在且值為 null
+            $this->assertArrayHasKey('profile', $response->json());
+            $this->assertNull($response->json('profile'));
+        }
+    }
+
     public function test_response_does_not_expose_password_hash(): void
     {
         $admin = $this->createAdmin();
