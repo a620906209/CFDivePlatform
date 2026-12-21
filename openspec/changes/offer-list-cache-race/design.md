@@ -73,8 +73,9 @@
 
 ## 安全確認
 
-- **輸入驗證**：沒有新增或修改端點參數。列表的 key 仍只由 `index` 既有驗證與正規化後的參數組成。
-- **資料庫**：沒有新增查詢或寫入，Eloquent 用法不變。
+- **輸入驗證**：沒有新增或修改端點參數。`DivingOfferController::index` 在 Controller 層以 `Validator::make($request->query(), ...)` 驗證（`q`、`region`、`tag` 為 `nullable|string|max:100`，另有 `per_page`、`page`），失敗直接回 422，在讀取 token 與查詢之前。外部輸入只進入 Query Builder 的參數綁定（`where`、`like` 綁定值），以及 `md5(serialize($params))` 產生的 cache key 雜湊；沒有拼接進 raw SQL 或 shell。token 是伺服器端產生的 UUID，不來自外部輸入。
+- **資料庫**：列表查詢維持 Eloquent（`DivingOffer::query()->visibleToPublic()` 加 `paginate`），本次不新增查詢或寫入。6 個失效點的資料寫入沿用現有程式碼（`AccountStatusService` 的 toggle 在既有 `DB::transaction()` 內，其餘為單表寫入），本次只把 commit 後的 `flush()` 換成 `invalidate()`，不改變 transaction 範圍；快取操作不是資料庫寫入，不放進 transaction。N+1：列表呼叫 `formatOffer($o, false)`，不讀取 `courseImages` 等關聯，本次不改查詢與格式化，風險不變；既有列表測試已建立多筆資料，`preventLazyLoading` 會攔下新增的延遲載入。
+- **SQL／shell 拼接**：沒有 raw SQL，沒有 shell 呼叫。
 - **權限**：沒有新增或修改路由，middleware 不變（`GET /api/diving-offers` 公開；provider 與 admin 路由維持 `auth:sanctum` + `active` + 角色）。
 - **前端**：不影響。
 - **輸出與日誌**：token 是隨機 UUID，不含使用者資料，不寫進回應也不寫進 log。
@@ -85,7 +86,7 @@
   - → 可接受，不需要處理。
 - **[部署切換]** 部署後新程式碼改讀 token key，舊的 tagged 項目不再被讀取，最多 180 秒後過期。Redis 中的 tag 索引 `tag:diving_offers:entries` 可能殘留。
   - → 不影響功能；需要時可在 VPS 執行 `php artisan cache:prune-stale-tags` 清理。沒有 migration，也沒有 queued 類別異動。
-  - 容器替換期間新舊程式碼可能短暫並存：兩邊的 key 空間不相交，不會讀到對方的資料；但舊程式碼的 `flush()` 不會換 token，新程式碼的 `invalidate()` 也不清舊 tag 項目，這段期間的異動最多晚 180 秒反映，與快取 TTL 上限相同。回滾到舊版時，token key 只會成為不再被讀取的孤兒。
+  - 容器替換期間新舊程式碼可能短暫並存（spec 已把這段期間列為「最遲 TTL 後反映」的例外）：兩邊的 key 空間不相交，不會讀到對方的資料；但舊程式碼的 `flush()` 不會換 token，新程式碼的 `invalidate()` 也不清舊 tag 項目，這段期間的異動最多晚 180 秒反映，與快取 TTL 上限相同。回滾到舊版時，token key 只會成為不再被讀取的孤兒。
 - **[Redis 不可用]** 讀取 token 與讀寫列表快取屬於同一個故障域：Redis 不可用時列表回 500，與現行 `Cache::tags()->remember()` 相同，沒有新增失敗路徑。
 - **[Redis 淘汰 key]** 目前 compose 的 redis 未設 `maxmemory`，不會淘汰；日後若改為 `allkeys-*` 政策而淘汰 token，下一個請求會建立新 token，效果等同列表快取全部失效，不會讀到舊資料；`volatile-*` 政策不會淘汰沒有 TTL 的 token。
 - **[每次列表請求多一次快取讀取]** 讀 token 需要多一次 Redis GET。
