@@ -30,10 +30,20 @@
 - [ ] 3.2 [整合測試] `DivingOfferCacheTest` 的 `test_provider_creating/updating/deleting_an_offer_clears_cached_list`：對應「Provider 異動課程時清除快取」。改為斷言行為：暖快取後異動（回應 201／200／200），第二次 `GET /api/diving-offers` 反映新增、修改、刪除的結果；不再檢查 tag。
 - [ ] 3.3 [整合測試] `DivingOfferCacheTest` 新增 `test_invalidation_replaces_generation_token`：對應「失效時 token 換成新值」。先以 `GET /api/diving-offers` 暖快取並記下當時的 `key($params)`，呼叫 `invalidate()` 後：token 快取值不同、新的 `key($params)` 與舊 key 不同、舊 key 的快取項目仍存在（`Cache::has`），但以相同參數再次 `GET` 會查詢 `diving_offers`（以 `DB::listen` 計數 > 0），證明舊項目不再被讀取。
 - [ ] 3.4 [整合測試] `DivingOfferCacheTest` 新增 `test_missing_generation_token_is_recreated`：對應「世代 token 遺失時自動重建」。`Cache::forget(OfferListCache::GENERATION_KEY)` 後呼叫列表：回 200、`data` 正確，`Cache::has(GENERATION_KEY)` 為 true。
-- [ ] 3.5 [整合測試] `tests/Feature/DivingOfferListingTest.php` 第 205–206 行一帶：驗證失敗不寫入快取的斷言改為：請求前 `Cache::has(OfferListCache::GENERATION_KEY)` 為 false，422 回應後仍為 false（422 在讀取 token 之前就回應，所以不會建立 token，也不會寫入列表 key）。不要在測試中呼叫 `key()` 取 key 再檢查，那樣會自行建立 token，斷言在新舊程式碼上都會通過。對應 api-cache-layer「課程列表快取」中 422 不寫入快取的要求。
+- [ ] 3.5 [整合測試] `tests/Feature/DivingOfferListingTest.php` 第 205–206 行一帶：驗證失敗不寫入快取的斷言改為兩項：
+  - 未建立 token：請求前 `Cache::has(OfferListCache::GENERATION_KEY)` 為 false，422 回應後仍為 false。
+  - 未寫入任何列表項目：請求期間以 `Event::listen(\Illuminate\Cache\Events\KeyWritten::class, ...)` 記錄所有寫入的 key，斷言其中沒有任何 key 含 `diving_offers`（同時涵蓋 token、新格式列表 key 與舊的 tagged key；只比對這個字串，避開 rate limiter 等其他快取寫入）。
+  - 不要在測試中呼叫 `key()` 取 key 再檢查，那樣會自行建立 token，斷言在新舊程式碼上都會通過。對應 api-cache-layer「課程列表快取」中 422 不寫入快取的要求。
 - [ ] 3.6 [整合測試] `tests/Feature/AdminVerificationTest.php` 新增 `test_approve_makes_offer_visible_in_cached_list` 與 `test_reject_hides_offer_from_cached_list`：對應 provider-verification「通過審核」與「撤銷已通過教練」。暖快取 → 呼叫 approve／reject 端點（回 200）→ 列表立即反映。這兩項同時驗證 controller 有呼叫 `invalidate()`，補足 1.3 直接改資料的部分。
 - [ ] 3.7 [整合測試] `tests/Feature/AdminUserManagementTest.php` 既有的「停用／重新啟用後列表立即更新」「清除失敗不影響 toggle 結果（含 179／181 秒）」「清除在 commit 之後」測試維持通過，不需修改；若因 key 格式變更而失敗，只調整取 key 的方式，不改斷言。
 - [ ] 3.8 [整合測試] `tests/Feature/DivingOfferVisibilityTest.php` 既有測試維持通過，對應 provider-verification「未通過審核教練的課程不對公開端點曝光」的四個 scenario。
+- [ ] 3.9 [整合測試] 失效順序：對 Provider 三種異動與 Admin 兩種裁決，各驗證「換 token 時資料已寫入」，對應 api-cache-layer「使列表快取失效的動作 MUST 在資料變更 commit 之後」與 provider-verification「裁決後 SHALL 使公開課程列表快取失效」。
+  - 測試放在 `tests/Feature/DivingOfferCacheTest.php`（`test_provider_{store,update,destroy}_invalidates_after_write`）與 `tests/Feature/AdminVerificationTest.php`（`test_{approve,reject}_invalidates_after_write`）。
+  - 以 `$this->mock(OfferListCache::class)` 取代容器中的服務，`invalidate()` 設為 `once()`，並以 `andReturnUsing` 在被呼叫的當下斷言：
+    - `DB::transactionLevel()` 等於測試開始時記下的基準值（沿用 `AdminUserManagementTest` 第 200–220 行的做法；`RefreshDatabase` 會讓基準值不是 0）。
+    - 以新的查詢獨立讀到新狀態：store 為新課程已存在、update 為標題已是新值、destroy 為課程已不存在、approve／reject 為 `ProviderProfile::verification_status` 已是新值。
+  - 端點回應 201／200，且斷言 callback 實際執行過一次（計數器），避免 mock 未被呼叫時測試空轉通過。
+  - mutation 檢查：暫時把任一個 controller 的 `invalidate()` 移到寫入之前，確認對應測試失敗，再還原；在工作紀錄寫下結果。
 
 ## 4. 驗證
 

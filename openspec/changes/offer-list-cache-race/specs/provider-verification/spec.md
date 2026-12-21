@@ -30,7 +30,7 @@ Admin SHALL 能查詢審核佇列（`GET /api/admin/verifications?status=pending
 - **THEN** 第二次回應 200，且包含 P 的課程
 
 ### Requirement: 未通過審核教練的課程不對公開端點曝光
-公開課程端點（`GET /api/diving-offers` 列表、`GET /api/diving-offers/{id}` 詳情、`/{id}/schedules`、`/{id}/reviews`）SHALL 僅回傳符合以下任一條件的課程：(a) `provider_id` 為 null（平台自有資料）；(b) 課程所屬教練 `verification_status = 'approved'`，且教練帳號為啟用狀態（`users.is_active = true`）。其餘情況（unsubmitted / pending / rejected、無 ProviderProfile，或教練帳號已停用）的課程在列表中排除、詳情與子端點回傳 404。列表經過 180 秒快取：教練狀態改變後，列表以 api-cache-layer「課程列表快取」的失效機制反映，失效成功後開始的列表查詢 SHALL 符合上述條件（自所有服務實例都執行新版本起適用，部署切換期間的例外見 api-cache-layer「課程列表快取」）；詳情與子端點不經快取，一律立即符合。
+公開課程端點（`GET /api/diving-offers` 列表、`GET /api/diving-offers/{id}` 詳情、`/{id}/schedules`、`/{id}/reviews`）SHALL 僅回傳符合以下任一條件的課程：(a) `provider_id` 為 null（平台自有資料）；(b) 課程所屬教練 `verification_status = 'approved'`，且教練帳號為啟用狀態（`users.is_active = true`）。其餘情況（unsubmitted / pending / rejected、無 ProviderProfile，或教練帳號已停用）的課程在列表中排除、詳情與子端點回傳 404。列表經過 180 秒快取：教練狀態改變後，列表以 api-cache-layer「課程列表快取」的失效機制反映，失效成功後開始的列表查詢 SHALL 符合上述條件（自所有服務實例都執行新版本起適用，部署切換期間不在保證範圍內，見 api-cache-layer「課程列表快取」）；詳情與子端點不經快取，一律立即符合。
 
 #### Scenario: approved 教練的課程正常曝光
 - **WHEN** 匿名使用者請求公開課程端點

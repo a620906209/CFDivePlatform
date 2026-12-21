@@ -86,7 +86,7 @@
   - → 可接受，不需要處理。
 - **[部署切換]** 部署後新程式碼改讀 token key，舊的 tagged 項目不再被讀取，最多 180 秒後過期。Redis 中的 tag 索引 `tag:diving_offers:entries` 可能殘留。
   - → 不影響功能；需要時可在 VPS 執行 `php artisan cache:prune-stale-tags` 清理。沒有 migration，也沒有 queued 類別異動。
-  - 容器替換期間新舊程式碼可能短暫並存（spec 已把這段期間列為「最遲 TTL 後反映」的例外）：兩邊的 key 空間不相交，不會讀到對方的資料；但舊程式碼的 `flush()` 不會換 token，新程式碼的 `invalidate()` 也不清舊 tag 項目，這段期間的異動最多晚 180 秒反映，與快取 TTL 上限相同。回滾到舊版時，token key 只會成為不再被讀取的孤兒。
+  - 容器替換期間新舊程式碼可能短暫並存（spec 把這段期間排除在保證範圍之外，不做自動化驗證）：兩邊的 key 空間不相交，不會讀到對方的資料；但舊程式碼的 `flush()` 不會換 token，新程式碼的 `invalidate()` 也不清舊 tag 項目，依兩邊快取項目的 TTL 推論，這段期間的異動預期最多晚 180 秒反映；這是風險評估，不是規格保證。回滾到舊版時，token key 只會成為不再被讀取的孤兒。
 - **[Redis 不可用]** 讀取 token 與讀寫列表快取屬於同一個故障域：Redis 不可用時列表回 500，與現行 `Cache::tags()->remember()` 相同，沒有新增失敗路徑。
 - **[Redis 淘汰 key]** 目前 compose 的 redis 未設 `maxmemory`，不會淘汰；日後若改為 `allkeys-*` 政策而淘汰 token，下一個請求會建立新 token，效果等同列表快取全部失效，不會讀到舊資料；`volatile-*` 政策不會淘汰沒有 TTL 的 token。
 - **[每次列表請求多一次快取讀取]** 讀 token 需要多一次 Redis GET。
