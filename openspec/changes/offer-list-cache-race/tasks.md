@@ -47,10 +47,10 @@
 
 ## 4. 驗證
 
-- [ ] 4.1 容器執行完整 `php artisan test`，0 failed、0 skipped。
-- [ ] 4.2 容器執行 `./vendor/bin/pint --test`（改到的檔案，以整個檔案為單位）；有格式變動時另開 `style:` commit。
-- [ ] 4.3 容器執行 `./vendor/bin/phpstan analyse --memory-limit=1G`，不新增 baseline 與 ignore。
-- [ ] 4.4 `openspec validate --specs --strict` 通過。
+- [x] 4.1 容器執行完整 `php artisan test`，0 failed、0 skipped。
+- [x] 4.2 容器執行 `./vendor/bin/pint --test`（改到的檔案，以整個檔案為單位）；有格式變動時另開 `style:` commit。
+- [x] 4.3 容器執行 `./vendor/bin/phpstan analyse --memory-limit=1G`，不新增 baseline 與 ignore。
+- [x] 4.4 `openspec validate --specs --strict` 通過。
 - [ ] 4.5 PR 描述包含：沒有 migration；部署後舊的 tagged 快取最多 180 秒後過期，可選擇執行 `php artisan cache:prune-stale-tags`；測試使用 array store，Redis 上的行為以第 5 組人工確認；本 change 移除 S1 的已知限制。
 
 ## 5. 正式環境人工驗證（merge 後）

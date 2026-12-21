@@ -20,6 +20,7 @@ trait FiresDuringOfferListQuery
     {
         $fired = 0;
 
+        // 以 SQLite 的雙引號識別字辨識；測試若改在 MySQL（反引號）執行，觸發次數會是 0，各測試的觸發次數斷言會直接失敗
         DB::listen(function ($query) use ($trigger, $mutation, &$fired) {
             if ($fired > 0 || ! str_contains($query->sql, 'from "diving_offers"')) {
                 return;
