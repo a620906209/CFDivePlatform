@@ -21,15 +21,15 @@
 | # | 嚴重度 | 信心 | 項目 | 是否走 OpenSpec | 建議 change 名稱 |
 |---|--------|------|------|----------------|------------------|
 | S1 | 🔴 高 | 已確認 | 停用帳號（`is_active=false`）無法真正停權：舊 token、refresh、Google 登入、廣播頻道與公開課程都不受影響 | 是 | `enforce-account-deactivation` |
-| S2 | 🔴 高 | 已確認 | Google OAuth 以 email 自動綁定既有帳號，可預先佔用帳號後接管（pre-account takeover） | 是 | `harden-oauth-account-linking` |
+| S2 | 🔴 高 | 已確認 | Google OAuth 以 email 自動綁定既有帳號，可預先佔用帳號後接管（pre-account takeover） | 是 | `harden-oauth-account-linking`（✅ 2026-12-21 已修復，PR #100/#101） |
 | S3 | 🟡 中 | 已確認 | `GET /api/admin/check-member|check-provider/{id}` 回傳 `password_hash` | 是（小） | `remove-password-hash-exposure`（✅ 2026-12-21 已修復，PR #90/#91） |
 | S4 | 🟡 中 | 已確認 | 帳號鎖定可被拿來鎖死他人帳號（DoS），且 423 回應與耗時差異可用來列舉帳號（**規格本身有缺陷**） | 是 | `harden-account-lockout` |
 | S5 | 🟡 中 | 已確認 | 評價資格可由教練自行製造（手動 complete 沒有時間限制），加上無 email 驗證，可用分身灌評價與投票（**規格本身有缺陷**） | 是 | `restrict-manual-booking-completion` |
 | S6 | 🟢 低 | 已確認 | `test.yml` 在 `pull_request` 時跑在部署用的 self-hosted host 模式 runner 上（可存取 docker socket 與正式環境目錄）；目前只有本人能發 PR（2026-12-21 確認，已關閉 OpenID 自助註冊） | 否（CI 設定）＋ 文件 | — |
 | S7 | 🟡 中 | 疑似 | 圖片上傳只限制檔案大小、不限制像素，GD 解碼可耗盡記憶體（decompression bomb），且上傳端點沒有 rate limit | 是（小） | `limit-image-dimensions` |
 | S8 | 🟢 低 | 已確認 | 密碼與 token 生命週期：密碼最短 6 碼、改密碼不撤銷其他 token、改 email 不需目前密碼、admin 登入沒有鎖定與 email 正規化 | 是 | 可併入 `harden-account-lockout` |
-| S9 | 🟢 低 | 已確認 | OAuth 前端 callback 接受任意 `#token=`，可被誘導登入攻擊者帳號（login CSRF） | 是（小） | 併入 `harden-oauth-account-linking` |
-| S10 | 🟢 低 | 已確認 | Google access／refresh token 明文存放，且申請了用不到的 offline 權限 | 是（小） | 併入 `harden-oauth-account-linking` |
+| S9 | 🟢 低 | 已確認 | OAuth 前端 callback 接受任意 `#token=`，可被誘導登入攻擊者帳號（login CSRF） | 是（小） | 併入 `harden-oauth-account-linking`（✅ 2026-12-21 已修復，PR #100/#101） |
+| S10 | 🟢 低 | 已確認 | Google access／refresh token 明文存放，且申請了用不到的 offline 權限 | 是（小） | 併入 `harden-oauth-account-linking`（✅ 2026-12-21 已修復，PR #100/#101） |
 | S11 | 🟢 低 | 已確認 | 多個文字欄位沒有長度上限（評價、課程描述、教練資料） | 是（小） | `add-text-length-limits` |
 | S12 | 🟢 低 | 疑似 | php-fpm（`app:9000`）加入外部 `proxy_net`，Redis 沒有密碼 | 否（compose 設定） | — |
 | S13 | 🟢 低 | 疑似 | 後端與前端 nginx 都沒有安全標頭（CSP、X-Frame-Options、nosniff 等） | 否（nginx 設定） | — |
@@ -109,6 +109,8 @@
 ---
 
 ## S2　Google OAuth 以 email 自動綁定既有帳號（pre-account takeover）
+
+> ✅ **已修復（2026-12-21）**：OpenSpec change `harden-oauth-account-linking`（PR #100 規劃、#101 實作）採方案 A：同 email 的既有帳號不再自動綁定（導向 `oauth_email_exists`），只接受 `email_verified === true`；以 `tests/Feature/AuthOAuthTest.php` 驗證。
 
 **現況（證據）**
 - 註冊不做 email 驗證，註冊成功後立即發 token：`AuthController.php:264-311`。整個專案沒有 email 驗證或密碼重設的路由。
@@ -389,6 +391,8 @@ GD 以 truecolor 解碼需要約 3.6 GB，因此在 512 MB 時觸發 fatal error
 
 ## S9　OAuth 前端 callback 的 login CSRF（低）
 
+> ✅ **已修復（2026-12-21）**：OpenSpec change `harden-oauth-account-linking`（PR #100／#101）改為 callback 只發出綁定 nonce 的一次性代碼，前端以 `POST /api/auth/google/exchange` 換 token，不再接受 `#token=`；以 `tests/Feature/GoogleTokenExchangeTest.php` 驗證。
+
 **現況（證據）** `frontend/src/views/AuthCallbackView.vue:12-21` 直接把 URL fragment 裡的 token 存進 sessionStorage，沒有任何與這次登入流程的綁定。
 ```js
 const token = new URLSearchParams(window.location.hash.substring(1)).get('token')
@@ -410,6 +414,8 @@ sessionStorage.setItem('token', token)
 ---
 
 ## S10　Google token 明文存放與不必要的 offline 權限（低）
+
+> ✅ **已修復（2026-12-21）**：OpenSpec change `harden-oauth-account-linking`（PR #100／#101）不再申請 offline 權限、不保存 Google token，並以 data migration 清空既有 token（正式環境確認殘留 0 筆）；以 `tests/Feature/ClearGoogleTokensMigrationTest.php` 驗證。
 
 **現況（證據）**
 - `SocialAuthController.php:26` 申請了 `'access_type' => 'offline', 'prompt' => 'consent'`。

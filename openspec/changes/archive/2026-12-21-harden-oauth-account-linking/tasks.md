@@ -115,18 +115,18 @@
 - [x] 7.1 [整合測試] 容器內執行完整 `php artisan test`，全部通過；對本次改動的 PHP 檔案逐檔執行 `./vendor/bin/pint --test`（格式化另開 `style:` commit）；`./vendor/bin/phpstan analyse --memory-limit=1G` 通過，且不新增 baseline 項目
 - [x] 7.2 [整合測試] `bash docker/check-migrations.sh 1 --seed` 通過（data migration 在 MySQL 8 上執行成功）
 - [x] 7.3 [整合測試] `openspec validate harden-oauth-account-linking --strict` 通過
-- [ ] 7.4 [整合測試] 手動驗收（本機或部署後），對應 member-portal-ui Scenario「Google OAuth 登入」「OAuth callback 成功取得 token」「URL 中不留存 token」：
+- [x] 7.4 [整合測試] 手動驗收（本機或部署後），對應 member-portal-ui Scenario「Google OAuth 登入」「OAuth callback 成功取得 token」「URL 中不留存 token」：
   - 點「以 Google 登入」，網址帶 `nonce=`。
   - 完成授權後導到 `/courses`，網址列沒有 `code=`，sessionStorage 沒有 `oauth_nonce`，且有 `token`。
   - 在 callback 頁重新整理、兩個分頁同時發起 Google 登入：失敗的一方導到 `/login?error=oauth_failed`，重試可成功（design Risks）。
-- [ ] 7.5 [整合測試] 手動驗收，對應 Scenario「OAuth callback 缺少 token」「exchange 失敗」「URL 直接帶入 token 不會登入」：
+- [x] 7.5 [整合測試] 手動驗收，對應 Scenario「OAuth callback 缺少 token」「exchange 失敗」「URL 直接帶入 token 不會登入」：
   - 直接開以下網址，都導到 `/login?error=oauth_failed`，且 sessionStorage 沒有 `token`：
     - `/auth/callback`
     - `/auth/callback#code=abc`，sessionStorage 沒有 `oauth_nonce`（不應送出 exchange 請求，可在 Network 面板確認）
     - `/auth/callback#code=abc`，sessionStorage 有任意 `oauth_nonce`（exchange 回 401）
     - `/auth/callback#token=xyz`
-- [ ] 7.6 [整合測試] 手動驗收，對應 Scenario「Google 帳號的 email 已被註冊」「Google 帳號的 email 未驗證」：開 `/login?error=oauth_email_exists` 與 `/login?error=oauth_email_unverified`，顯示對應的提示文字
-- [ ] 7.7 [整合測試] 手動迴歸，對應 member-portal-ui Scenario「Email/Password 登入成功」「登入失敗」「超過登入頻率限制」：密碼登入成功後導到 `/courses`；錯誤密碼顯示錯誤訊息；1 分鐘內第 11 次請求觸發 429 時顯示錯誤訊息
+- [x] 7.6 [整合測試] 手動驗收，對應 Scenario「Google 帳號的 email 已被註冊」「Google 帳號的 email 未驗證」：開 `/login?error=oauth_email_exists` 與 `/login?error=oauth_email_unverified`，顯示對應的提示文字
+- [x] 7.7 [整合測試] 手動迴歸，對應 member-portal-ui Scenario「Email/Password 登入成功」「登入失敗」「超過登入頻率限制」：密碼登入成功後導到 `/courses`；錯誤密碼顯示錯誤訊息；1 分鐘內第 11 次請求觸發 429 時顯示錯誤訊息
 
 ## Workflow follow-up
 
